@@ -1,5 +1,7 @@
 import { render, screen } from "@testing-library/react";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryRouter, RouterProvider } from "react-router";
+import { crearClienteConsultas } from "@/datos/consultas";
 import type { Session } from "@supabase/supabase-js";
 import { SesionContext, type EstadoSesion } from "@/features/auth/contexto";
 import { crearRutas } from "./router";
@@ -10,9 +12,11 @@ const sesionFalsa = { user: { id: "u1", email: "usuario-a@prueba.local" } } as S
 function abrir(ruta: string, estado: Partial<EstadoSesion> = {}) {
   const router = createMemoryRouter(crearRutas(), { initialEntries: [ruta] });
   render(
-    <SesionContext value={{ cargando: false, sesion: null, recuperando: false, ...estado }}>
-      <RouterProvider router={router} />
-    </SesionContext>,
+    <QueryClientProvider client={crearClienteConsultas()}>
+      <SesionContext value={{ cargando: false, sesion: null, recuperando: false, ...estado }}>
+        <RouterProvider router={router} />
+      </SesionContext>
+    </QueryClientProvider>,
   );
   return router;
 }

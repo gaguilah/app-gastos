@@ -1048,13 +1048,69 @@
       "descripcionLarga": "The description can be up to 500 characters."
     },
     "acciones": {
-      "eliminar": "Delete"
+      "eliminar": "Delete",
+      "detalle": "View details",
+      "editar": "Edit",
+      "duplicar": "Duplicate"
     },
     "avisos": {
       "guardado": "Expense saved.",
       "actualizado": "Changes saved.",
       "sobranteNegativo": "Saved, but that period's close now has a negative leftover.",
-      "verCierre": "See close"
+      "verCierre": "See close",
+      "eliminado": "Expense deleted."
+    },
+    "resumen_one": "{{rango}} · {{count}} expense · {{total}}",
+    "resumen_other": "{{rango}} · {{count}} expenses · {{total}}",
+    "errorMensaje": "We couldn't load your expenses. Nothing was lost; try again in a moment.",
+    "vacio": {
+      "titulo": "No expenses in this period yet",
+      "mensaje": "Log your first expense: start with the amount, and the date is already today."
+    },
+    "sinLugar": "No place",
+    "ajuste": "Balance adjustment",
+    "verMas": "Show more",
+    "bloqueo": {
+      "ajuste": "A balance adjustment can't be edited: it keeps the balance you counted.",
+      "otroModulo": "It's changed from its own section."
+    },
+    "columnas": {
+      "fecha": "Date",
+      "gasto": "Expense",
+      "categoria": "Category",
+      "origen": "Source",
+      "valor": "Amount",
+      "acciones": "Actions"
+    },
+    "ordenar": {
+      "fecha": "Sort by date",
+      "valor": "Sort by amount"
+    },
+    "paginas": {
+      "titulo": "Expense pages",
+      "mostrando_one": "Showing {{mostrados}} of {{count}} expense",
+      "mostrando_other": "Showing {{mostrados}} of {{count}} expenses",
+      "anterior": "Previous",
+      "siguiente": "Next"
+    },
+    "detalle": {
+      "titulo": "Expense details",
+      "fecha": "Date",
+      "lugar": "Place",
+      "origen": "Source",
+      "canal": "Channel",
+      "descripcion": "Description",
+      "registrado": "Logged"
+    },
+    "eliminar": {
+      "titulo": "Delete “{{titulo}}”?",
+      "disponibleSube": "The {{valor}} expense leaves the period and what's available goes up to {{disponible}}.",
+      "sale": "The {{valor}} expense leaves your records.",
+      "bolsaSube": "{{nombre}} goes back to {{saldo}}.",
+      "conservaLugar": "The place “{{lugar}}” and the category are kept.",
+      "conserva": "The category is kept.",
+      "noDeshacer": "This can't be undone.",
+      "eliminar": "Delete expense"
     }
   }
 }

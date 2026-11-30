@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { toast } from "sonner";
 import { crearClienteConsultas } from "@/datos/consultas";
 import { supabase } from "@/datos/supabase";
+import { ponerMovil } from "@/test/setup";
 import { Gastos } from "./Gastos";
 
 const categoria = (id: string, nombre: string, tipo: string) => ({
@@ -56,8 +57,71 @@ const tablas: Record<string, unknown> = {
   uso_lugares: [],
 };
 
+const fila = (extra: Record<string, unknown>) => ({
+  descripcion: null,
+  created_at: "2026-11-25T14:00:00Z",
+  categoria_id: "ali",
+  subcategoria_id: null,
+  categoria_nombre: "Alimentación",
+  subcategoria_nombre: null,
+  categoria_icono: "utensils",
+  categoria_color: "#0f766e",
+  lugar_id: null,
+  lugar_nombre: null,
+  bolsa_id: null,
+  medio_id: "deb",
+  canal_id: null,
+  origen_nombre: "Débito",
+  canal_nombre: null,
+  es_ajuste: false,
+  de_otro_modulo: false,
+  total_filas: 3,
+  total_valor: 228_900,
+  ...extra,
+});
+
+let filas: unknown[];
+const disponibleInicial = tablas.disponible_periodo;
 const rpc = vi.fn();
 let advertencia = false;
+
+function datosLista() {
+  filas = [
+    fila({
+      id: "g1",
+      titulo: "Almuerzo",
+      fecha: "2026-11-25",
+      valor: 28_000,
+      lugar_id: "pf",
+      lugar_nombre: "La Puerta Falsa",
+      bolsa_id: "neq",
+      medio_id: null,
+      origen_nombre: "Nequi",
+      canal_id: "bre",
+      canal_nombre: "Bre-B",
+    }),
+    fila({
+      id: "g2",
+      titulo: "Taxi al centro",
+      fecha: "2026-11-25",
+      valor: 14_500,
+      categoria_nombre: "Transporte",
+      bolsa_id: "efe",
+      medio_id: null,
+      origen_nombre: "Efectivo",
+    }),
+    fila({
+      id: "g3",
+      titulo: "Conteo de Efectivo",
+      fecha: "2026-11-24",
+      valor: 186_400,
+      es_ajuste: true,
+      bolsa_id: "efe",
+      medio_id: null,
+      origen_nombre: "Efectivo",
+    }),
+  ];
+}
 
 function falsoSupabase() {
   const ok = <T,>(data: T) => Promise.resolve({ data, error: null });
@@ -71,12 +135,16 @@ function falsoSupabase() {
     });
     return cadena;
   };
+  const respuesta = (data: unknown) => Object.assign(ok(data), { single: () => ok(data) });
   Object.assign(supabase, {
     from: vi.fn((tabla: string) => ({ select: () => consulta(tabla) })),
     rpc: rpc.mockImplementation((nombre: string) => {
-      if (nombre === "sugerir_lugares") return ok([{ id: "exi", nombre: "Éxito Calle 80" }]);
-      if (nombre === "advertencia_sobrante") return ok(advertencia);
-      return ok("g-nuevo");
+      if (nombre === "sugerir_lugares") return respuesta([{ id: "exi", nombre: "Éxito Calle 80" }]);
+      if (nombre === "advertencia_sobrante") return respuesta(advertencia);
+      if (nombre === "rango_filtro") return respuesta({ desde: "2026-11-01", hasta: "2026-11-30" });
+      if (nombre === "buscar_gastos") return respuesta(filas);
+      if (nombre === "eliminar_gasto") return respuesta(null);
+      return respuesta("g-nuevo");
     }),
   });
 }
@@ -109,6 +177,8 @@ async function llenar(dialogo: HTMLElement, { fecha = "2026-11-25", valor = "48.
 beforeEach(() => {
   vi.clearAllMocks();
   advertencia = false;
+  datosLista();
+  tablas.disponible_periodo = disponibleInicial;
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-25T15:00:00Z") });
   falsoSupabase();
 });
@@ -204,5 +274,116 @@ describe("Registrar gasto", () => {
       ),
     );
     expect(rpc).toHaveBeenCalledWith("advertencia_sobrante", { p_fecha: "2026-10-30" });
+  });
+});
+
+const abrirMenu = async (nombre: string) =>
+  fireEvent.pointerDown(await screen.findByRole("button", { name: `Acciones de «${nombre}»` }), {
+    button: 0,
+    ctrlKey: false,
+  });
+
+describe("Lista de gastos", () => {
+  it("en el móvil: tarjetas por día con su total y «lugar · origen · canal»", async () => {
+    ponerMovil(true);
+    abrir("/gastos");
+    const hoy = await screen.findByRole("region", { name: "Hoy" });
+    expect(within(hoy).getByText("$42.500")).toBeVisible();
+    expect(within(hoy).getByText("La Puerta Falsa · Nequi · Bre-B")).toBeVisible();
+    expect(within(hoy).getByText("Efectivo")).toBeVisible();
+    expect(screen.getByRole("region", { name: "Ayer" })).toHaveTextContent("Ajuste de saldo");
+    expect(screen.getByText("1 – 30 nov 2026 · 3 gastos · $228.900")).toBeVisible();
+    expect(rpc).toHaveBeenCalledWith(
+      "buscar_gastos",
+      expect.objectContaining({ p_desde: "2026-11-01", p_hasta: "2026-11-30", p_limite: 50 }),
+    );
+  });
+
+  it("en computador: tabla paginada que se ordena por valor", async () => {
+    abrir("/gastos");
+    const fila = (await screen.findByText("Almuerzo")).closest("tr")!;
+    expect(within(fila).getByText("Nequi · Bre-B")).toBeVisible();
+    expect(within(fila).getByText("La Puerta Falsa")).toBeVisible();
+    expect(screen.getByText("Mostrando 3 de 3 gastos")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Ordenar por valor" }));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenLastCalledWith(
+        "buscar_gastos",
+        expect.objectContaining({ p_orden: "valor", p_limite: 25, p_desplazamiento: 0 }),
+      ),
+    );
+  });
+
+  it("vacío: invita a registrar", async () => {
+    filas = [];
+    abrir("/gastos");
+    expect(await screen.findByText("Aún no hay gastos en este período")).toBeVisible();
+  });
+
+  it("un ajuste de saldo no se edita ni se duplica, pero sí se elimina", async () => {
+    abrir("/gastos");
+    await abrirMenu("Conteo de Efectivo");
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).getByRole("menuitem", { name: /Editar/ })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(within(menu).getByRole("menuitem", { name: /Eliminar/ })).not.toHaveAttribute(
+      "aria-disabled",
+    );
+  });
+
+  it("ver detalle y de ahí editar con los datos del gasto", async () => {
+    abrir("/gastos");
+    await abrirMenu("Almuerzo");
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Ver detalle/ }));
+    const detalle = await screen.findByRole("dialog", { name: "Detalle del gasto" });
+    expect(within(detalle).getByText("Miércoles, 25 de noviembre de 2026")).toBeVisible();
+    fireEvent.click(within(detalle).getByRole("button", { name: "Editar" }));
+    const formulario = await screen.findByRole("dialog", { name: "Editar gasto" });
+    expect(within(formulario).getByLabelText("Título")).toHaveValue("Almuerzo");
+    expect(within(formulario).getByRole("combobox", { name: "Lugar" })).toHaveValue(
+      "La Puerta Falsa",
+    );
+  });
+
+  it("duplicar copia el gasto con la fecha de hoy", async () => {
+    abrir("/gastos");
+    await abrirMenu("Taxi al centro");
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Duplicar/ }));
+    const formulario = await screen.findByRole("dialog", { name: "Nuevo gasto" });
+    expect(within(formulario).getByLabelText("Título")).toHaveValue("Taxi al centro");
+    expect(within(formulario).getByLabelText("Fecha")).toHaveValue("2026-11-25");
+    fireEvent.click(within(formulario).getByRole("button", { name: "Guardar gasto" }));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith(
+        "guardar_gasto",
+        expect.objectContaining({ p_id: undefined, p_titulo: "Taxi al centro", p_bolsa_id: "efe" }),
+      ),
+    );
+  });
+
+  it("eliminar dice cuánto sube el disponible y qué se conserva", async () => {
+    tablas.disponible_periodo = [
+      {
+        periodo_id: "nov",
+        fecha_inicio: "2026-11-01",
+        fecha_fin: "2026-11-30",
+        presupuesto: 1_000_000,
+        disponible: 500_000,
+      },
+    ];
+    abrir("/gastos");
+    await abrirMenu("Almuerzo");
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Eliminar/ }));
+    const dialogo = await screen.findByRole("alertdialog", { name: "¿Eliminar «Almuerzo»?" });
+    await waitFor(() =>
+      expect(dialogo).toHaveTextContent(
+        "El gasto de $28.000 sale del período y el disponible sube a $528.000. Nequi vuelve a $440.300. El lugar «La Puerta Falsa» y la categoría se conservan.",
+      ),
+    );
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Eliminar gasto" }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("eliminar_gasto", { p_id: "g1" }));
   });
 });

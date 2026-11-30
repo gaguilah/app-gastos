@@ -1048,13 +1048,69 @@
       "descripcionLarga": "La descripción puede tener hasta 500 caracteres."
     },
     "acciones": {
-      "eliminar": "Eliminar"
+      "eliminar": "Eliminar",
+      "detalle": "Ver detalle",
+      "editar": "Editar",
+      "duplicar": "Duplicar"
     },
     "avisos": {
       "guardado": "Gasto guardado.",
       "actualizado": "Cambios guardados.",
       "sobranteNegativo": "Quedó guardado, pero el cierre de ese período quedó con un sobrante negativo.",
-      "verCierre": "Ver cierre"
+      "verCierre": "Ver cierre",
+      "eliminado": "Gasto eliminado."
+    },
+    "resumen_one": "{{rango}} · {{count}} gasto · {{total}}",
+    "resumen_other": "{{rango}} · {{count}} gastos · {{total}}",
+    "errorMensaje": "No pudimos cargar tus gastos. Nada se perdió; vuelve a intentarlo en un momento.",
+    "vacio": {
+      "titulo": "Aún no hay gastos en este período",
+      "mensaje": "Registra tu primer gasto: empieza por el valor y la fecha ya es hoy."
+    },
+    "sinLugar": "Sin lugar",
+    "ajuste": "Ajuste de saldo",
+    "verMas": "Ver más",
+    "bloqueo": {
+      "ajuste": "Un ajuste de saldo no se edita: guarda el saldo que contaste.",
+      "otroModulo": "Se cambia desde su módulo."
+    },
+    "columnas": {
+      "fecha": "Fecha",
+      "gasto": "Gasto",
+      "categoria": "Categoría",
+      "origen": "Origen",
+      "valor": "Valor",
+      "acciones": "Acciones"
+    },
+    "ordenar": {
+      "fecha": "Ordenar por fecha",
+      "valor": "Ordenar por valor"
+    },
+    "paginas": {
+      "titulo": "Páginas de gastos",
+      "mostrando_one": "Mostrando {{mostrados}} de {{count}} gasto",
+      "mostrando_other": "Mostrando {{mostrados}} de {{count}} gastos",
+      "anterior": "Anterior",
+      "siguiente": "Siguiente"
+    },
+    "detalle": {
+      "titulo": "Detalle del gasto",
+      "fecha": "Fecha",
+      "lugar": "Lugar",
+      "origen": "Origen",
+      "canal": "Canal",
+      "descripcion": "Descripción",
+      "registrado": "Registrado"
+    },
+    "eliminar": {
+      "titulo": "¿Eliminar «{{titulo}}»?",
+      "disponibleSube": "El gasto de {{valor}} sale del período y el disponible sube a {{disponible}}.",
+      "sale": "El gasto de {{valor}} sale de tus registros.",
+      "bolsaSube": "{{nombre}} vuelve a {{saldo}}.",
+      "conservaLugar": "El lugar «{{lugar}}» y la categoría se conservan.",
+      "conserva": "La categoría se conserva.",
+      "noDeshacer": "Esta acción no se puede deshacer.",
+      "eliminar": "Eliminar gasto"
     }
   }
 }
