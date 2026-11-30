@@ -165,7 +165,17 @@
       "sobrante_origen_invalido": "Elige si destinas el sobrante del salario o el del presupuesto.",
       "sobrante_destino_invalido": "Elige una bolsa o una meta.",
       "sobrante_insuficiente": "No puedes destinar más de lo que sobró.",
-      "destino_no_existe": "Ese destino ya no existe."
+      "destino_no_existe": "Ese destino ya no existe.",
+      "gasto_titulo_vacio": "Escribe un título para reconocer el gasto.",
+      "gasto_valor_invalido": "Escribe un valor mayor que cero.",
+      "gasto_fecha_invalida": "Elige la fecha del gasto.",
+      "gasto_origen_invalido": "Elige una bolsa o un medio directo.",
+      "gasto_canal_invalido": "Ese canal ya no está disponible.",
+      "gasto_categoria_invalida": "Elige una categoría de gasto.",
+      "gasto_no_existe": "Ese gasto ya no existe.",
+      "gasto_de_otro_modulo": "Este gasto se cambia desde su módulo (periódicos, deudas o préstamos).",
+      "gasto_es_ajuste": "Un ajuste de saldo no se edita; elimínalo y ajusta el saldo otra vez desde Bolsas.",
+      "filtro_periodo_invalido": "Ese período no es válido."
     }
   },
   "selector": {
@@ -998,6 +1008,20 @@
       "titulo": "¿Quitar este destino?",
       "descripcion": "{{valor}} sale de {{nombre}} y vuelve a «No destinado».",
       "quitar": "Quitar"
+    }
+  },
+  "gastos": {
+    "lugar": {
+      "sugeridos": "Lugares sugeridos",
+      "crear": "Crear «{{nombre}}»",
+      "usos_one": "{{count}} gasto",
+      "usos_other": "{{count}} gastos"
+    },
+    "origen": {
+      "bolsas": "Origen · Bolsas",
+      "medio": "O un medio directo",
+      "canal": "Canal (opcional)",
+      "ninguno": "Ninguno"
     }
   }
 }

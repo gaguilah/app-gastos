@@ -165,7 +165,17 @@
       "sobrante_origen_invalido": "Choose whether you're allocating the salary or the budget left over.",
       "sobrante_destino_invalido": "Choose a wallet or a goal.",
       "sobrante_insuficiente": "You can't allocate more than what was left over.",
-      "destino_no_existe": "That allocation no longer exists."
+      "destino_no_existe": "That allocation no longer exists.",
+      "gasto_titulo_vacio": "Type a title so you can recognize the expense.",
+      "gasto_valor_invalido": "Type an amount greater than zero.",
+      "gasto_fecha_invalida": "Pick the expense's date.",
+      "gasto_origen_invalido": "Pick a wallet or a direct method.",
+      "gasto_canal_invalido": "That channel is no longer available.",
+      "gasto_categoria_invalida": "Pick an expense category.",
+      "gasto_no_existe": "That expense no longer exists.",
+      "gasto_de_otro_modulo": "This expense is changed from its own section (recurring, debts or loans).",
+      "gasto_es_ajuste": "A balance adjustment can't be edited; delete it and adjust the balance again from Wallets.",
+      "filtro_periodo_invalido": "That period isn't valid."
     }
   },
   "selector": {
@@ -998,6 +1008,20 @@
       "titulo": "Remove this allocation?",
       "descripcion": "{{valor}} leaves {{nombre}} and goes back to «Not allocated».",
       "quitar": "Remove"
+    }
+  },
+  "gastos": {
+    "lugar": {
+      "sugeridos": "Suggested places",
+      "crear": "Create “{{nombre}}”",
+      "usos_one": "{{count}} expense",
+      "usos_other": "{{count}} expenses"
+    },
+    "origen": {
+      "bolsas": "Source · Wallets",
+      "medio": "Or a direct method",
+      "canal": "Channel (optional)",
+      "ninguno": "None"
     }
   }
 }
