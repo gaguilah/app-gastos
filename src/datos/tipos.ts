@@ -1864,6 +1864,46 @@ export type Database = {
         };
       };
       bolsa_en_uso_por_reglas: { Args: { p_bolsa_id: string }; Returns: boolean };
+      buscar_gastos: {
+        Args: {
+          p_categorias?: string[];
+          p_desde: string;
+          p_desplazamiento?: number;
+          p_formas?: string[];
+          p_hasta: string;
+          p_limite?: number;
+          p_lugar?: string;
+          p_monto_max?: number;
+          p_monto_min?: number;
+          p_orden?: string;
+          p_texto?: string;
+        };
+        Returns: {
+          bolsa_id: string;
+          canal_id: string;
+          canal_nombre: string;
+          categoria_color: string;
+          categoria_icono: string;
+          categoria_id: string;
+          categoria_nombre: string;
+          created_at: string;
+          de_otro_modulo: boolean;
+          descripcion: string;
+          es_ajuste: boolean;
+          fecha: string;
+          id: string;
+          lugar_id: string;
+          lugar_nombre: string;
+          medio_id: string;
+          origen_nombre: string;
+          subcategoria_id: string;
+          subcategoria_nombre: string;
+          titulo: string;
+          total_filas: number;
+          total_valor: number;
+          valor: number;
+        }[];
+      };
       calcular_periodo: {
         Args: { p_dia: number; p_hoy: string };
         Returns: {
@@ -2078,6 +2118,7 @@ export type Database = {
       eliminar_categoria: { Args: { p_id: string }; Returns: string };
       eliminar_destino: { Args: { p_movimiento_id: string }; Returns: undefined };
       eliminar_forma_pago: { Args: { p_id: string }; Returns: string };
+      eliminar_gasto: { Args: { p_id: string }; Returns: undefined };
       eliminar_lugar: { Args: { p_id: string }; Returns: string };
       eliminar_meta: {
         Args: { p_bolsa_id?: string; p_fecha?: string; p_meta_id: string };
@@ -2136,10 +2177,63 @@ export type Database = {
         Returns: string;
       };
       fin_periodo_desde: { Args: { p_dia: number; p_inicio: string }; Returns: string };
+      gasto_editable: {
+        Args: { p_ajuste?: boolean; p_id: string };
+        Returns: {
+          afecta_presupuesto: boolean;
+          bolsa_id: string | null;
+          canal_id: string | null;
+          categoria_color: string | null;
+          categoria_icono: string | null;
+          categoria_id: string;
+          categoria_nombre: string;
+          created_at: string;
+          cuota_id: string | null;
+          descripcion: string | null;
+          es_ajuste: boolean;
+          estado: string;
+          fecha: string;
+          fecha_programada: string | null;
+          id: string;
+          lugar_id: string | null;
+          medio_id: string | null;
+          prestamo_id: string | null;
+          regla_id: string | null;
+          saldo_real: number | null;
+          subcategoria_id: string | null;
+          subcategoria_nombre: string | null;
+          titulo: string;
+          user_id: string;
+          valor: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "gastos";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       generar_aportes_de: { Args: { p_hoy: string; p_user_id: string }; Returns: number };
       generar_cuotas_de: { Args: { p_hoy: string; p_user_id: string }; Returns: number };
       generar_periodicos_de: { Args: { p_hoy: string; p_user_id: string }; Returns: number };
       generar_plan_cuotas: { Args: { p_deuda_id: string }; Returns: number };
+      guardar_gasto: {
+        Args: {
+          p_bolsa_id?: string;
+          p_canal_id?: string;
+          p_categoria_id: string;
+          p_descripcion?: string;
+          p_fecha: string;
+          p_id?: string;
+          p_lugar_id?: string;
+          p_lugar_nombre?: string;
+          p_medio_id?: string;
+          p_subcategoria_id?: string;
+          p_titulo: string;
+          p_valor: number;
+        };
+        Returns: string;
+      };
       hoy_bogota: { Args: Record<PropertyKey, never>; Returns: string };
       inicializar_usuario: { Args: { p_user_id: string }; Returns: undefined };
       marcar_distintos: {
@@ -2219,6 +2313,13 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      periodo_en: {
+        Args: { p_fecha: string };
+        Returns: {
+          desde: string;
+          hasta: string;
+        }[];
+      };
       ponerse_al_dia: { Args: Record<PropertyKey, never>; Returns: Json };
       posibles_duplicados: {
         Args: { p_entidad: string };
@@ -2238,6 +2339,13 @@ export type Database = {
           p_intervalo: number;
         };
         Returns: string;
+      };
+      rango_filtro: {
+        Args: { p_hoy?: string; p_opcion: string };
+        Returns: {
+          desde: string;
+          hasta: string;
+        }[];
       };
       reanudar_meta: { Args: { p_hoy?: string; p_meta_id: string }; Returns: undefined };
       reanudar_regla: {
