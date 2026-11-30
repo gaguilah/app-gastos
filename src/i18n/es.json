@@ -1022,6 +1022,39 @@
       "medio": "O un medio directo",
       "canal": "Canal (opcional)",
       "ninguno": "Ninguno"
+    },
+    "titulo": "Gastos",
+    "registrar": "Registrar gasto",
+    "formulario": {
+      "nuevo": "Nuevo gasto",
+      "editar": "Editar gasto",
+      "valor": "Valor",
+      "titulo": "Título",
+      "tituloEjemplo": "Ej.: Mercado de la semana",
+      "fecha": "Fecha",
+      "lugar": "Lugar",
+      "categoria": "Categoría",
+      "descripcion": "Descripción (opcional)",
+      "descripcionEjemplo": "Algo que quieras recordar de este gasto",
+      "guardar": "Guardar gasto",
+      "guardarCambios": "Guardar cambios",
+      "valorRequerido": "Escribe el valor del gasto.",
+      "tituloRequerido": "Escribe un título para reconocer el gasto.",
+      "tituloLargo": "El título puede tener hasta 120 caracteres.",
+      "fechaRequerida": "Elige la fecha del gasto.",
+      "fechaFutura": "La fecha no puede ser futura.",
+      "categoriaRequerida": "Elige una categoría.",
+      "origenRequerido": "Elige una bolsa o un medio directo.",
+      "descripcionLarga": "La descripción puede tener hasta 500 caracteres."
+    },
+    "acciones": {
+      "eliminar": "Eliminar"
+    },
+    "avisos": {
+      "guardado": "Gasto guardado.",
+      "actualizado": "Cambios guardados.",
+      "sobranteNegativo": "Quedó guardado, pero el cierre de ese período quedó con un sobrante negativo.",
+      "verCierre": "Ver cierre"
     }
   }
 }

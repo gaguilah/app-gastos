@@ -1022,6 +1022,39 @@
       "medio": "Or a direct method",
       "canal": "Channel (optional)",
       "ninguno": "None"
+    },
+    "titulo": "Expenses",
+    "registrar": "Log expense",
+    "formulario": {
+      "nuevo": "New expense",
+      "editar": "Edit expense",
+      "valor": "Amount",
+      "titulo": "Title",
+      "tituloEjemplo": "E.g. Weekly groceries",
+      "fecha": "Date",
+      "lugar": "Place",
+      "categoria": "Category",
+      "descripcion": "Description (optional)",
+      "descripcionEjemplo": "Anything you want to remember about this expense",
+      "guardar": "Save expense",
+      "guardarCambios": "Save changes",
+      "valorRequerido": "Type the expense's amount.",
+      "tituloRequerido": "Type a title so you can recognize the expense.",
+      "tituloLargo": "The title can be up to 120 characters.",
+      "fechaRequerida": "Pick the expense's date.",
+      "fechaFutura": "The date can't be in the future.",
+      "categoriaRequerida": "Pick a category.",
+      "origenRequerido": "Pick a wallet or a direct method.",
+      "descripcionLarga": "The description can be up to 500 characters."
+    },
+    "acciones": {
+      "eliminar": "Delete"
+    },
+    "avisos": {
+      "guardado": "Expense saved.",
+      "actualizado": "Changes saved.",
+      "sobranteNegativo": "Saved, but that period's close now has a negative leftover.",
+      "verCierre": "See close"
     }
   }
 }
