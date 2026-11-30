@@ -34,6 +34,7 @@ for (const locale of ["es-CO", "en-US"]) {
         "/presupuesto",
         "/bolsas",
         "/ingresos",
+        "/gastos",
         "/ahorros",
         "/ruta-que-no-existe",
         ...(esMovil(info.project.name) ? ["/mas"] : []),
@@ -85,6 +86,7 @@ for (const locale of ["es-CO", "en-US"]) {
         ["/presupuesto", /^(Configurar|Cambiar) salario$|^(Set|Change) salary$/],
         ["/bolsas", /^(Nueva bolsa|New wallet)$/],
         ["/ingresos", /^(Registrar ingreso|Log income)$/],
+        ["/gastos", /^(Registrar gasto|Log expense)$/],
         ["/ahorros", /^(Nueva meta|New goal)$/],
       ] as const) {
         await page.goto(ruta);
@@ -92,6 +94,15 @@ for (const locale of ["es-CO", "en-US"]) {
         await expect(page.getByRole("dialog")).toBeVisible();
         await sinViolaciones(page);
       }
+    });
+
+    test("los filtros de Gastos no tienen violaciones", async ({ page }) => {
+      await iniciarSesion(page, "/gastos");
+      await page.getByRole("button", { name: /^(Este período|This period)/ }).click();
+      await expect(
+        page.getByRole("dialog").or(page.getByRole("region", { name: /^(Filtros|Filters)$/ })),
+      ).toBeVisible();
+      await sinViolaciones(page);
     });
 
     test("el cierre del período y el diálogo de destinar no tienen violaciones", async ({
