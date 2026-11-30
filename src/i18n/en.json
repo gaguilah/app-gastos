@@ -1111,6 +1111,42 @@
       "conserva": "The category is kept.",
       "noDeshacer": "This can't be undone.",
       "eliminar": "Delete expense"
+    },
+    "filtros": {
+      "titulo": "Filters",
+      "abrir": "Filters",
+      "periodo": {
+        "titulo": "Period",
+        "este": "This period",
+        "anterior": "Previous period",
+        "ultimos3": "Last 3 months",
+        "anio": "This year",
+        "rango": "Custom range"
+      },
+      "desde": "From",
+      "hasta": "To",
+      "rangoInvalido": "The end date must be the same as or after the start date.",
+      "categoria": "Category",
+      "mas": "More…",
+      "menos": "Less",
+      "formaPago": "Payment method",
+      "lugar": "Place",
+      "cualquierLugar": "Any place",
+      "montoDesde": "Amount from",
+      "montoHasta": "Amount to",
+      "montoInvalido": "The maximum amount must be greater than or equal to the minimum.",
+      "limpiar": "Clear",
+      "ver_one": "Show {{count}} expense",
+      "ver_other": "Show {{count}} expenses",
+      "aplicar": "Apply filters",
+      "activos_one": "{{count}} filter",
+      "activos_other": "{{count}} filters",
+      "quitar": "Clear filters"
+    },
+    "buscar": "Search by title or place",
+    "vacioFiltros": {
+      "titulo": "No expenses match these filters",
+      "mensaje": "Try another period or remove a filter. You can also record a new expense."
     }
   }
 }

@@ -55,6 +55,10 @@ const tablas: Record<string, unknown> = {
     { id: "bre", nombre: "Bre-B", clase: "canal" },
   ],
   uso_lugares: [],
+  uso_formas_pago: [],
+  lugares: [{ id: "pf", nombre: "La Puerta Falsa" }],
+  personas: [],
+  uso_personas: [],
 };
 
 const fila = (extra: Record<string, unknown>) => ({
@@ -130,6 +134,7 @@ function falsoSupabase() {
       eq: () => cadena,
       not: () => cadena,
       in: () => cadena,
+      neq: () => cadena,
       order: () => cadena,
       single: () => ok(tablas[tabla]),
     });
@@ -385,5 +390,88 @@ describe("Lista de gastos", () => {
     );
     fireEvent.click(within(dialogo).getByRole("button", { name: "Eliminar gasto" }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("eliminar_gasto", { p_id: "g1" }));
+  });
+});
+
+describe("Filtros y búsqueda", () => {
+  const ultimaBusqueda = () =>
+    rpc.mock.calls.filter(([nombre]) => nombre === "buscar_gastos").at(-1)?.[1] as Record<
+      string,
+      unknown
+    >;
+
+  it("lee los filtros de la dirección y los manda a la búsqueda", async () => {
+    abrir("/gastos?periodo=anterior&cat=ali&forma=deb&lugar=pf&min=1000&q=taxi");
+    expect(
+      await screen.findByRole("button", { name: "Período anterior · 4 filtros" }),
+    ).toBeVisible();
+    expect(screen.getByRole("searchbox", { name: "Buscar por título o lugar" })).toHaveValue(
+      "taxi",
+    );
+    await waitFor(() =>
+      expect(ultimaBusqueda()).toMatchObject({
+        p_categorias: ["ali"],
+        p_formas: ["deb"],
+        p_lugar: "pf",
+        p_monto_min: 1000,
+        p_texto: "taxi",
+      }),
+    );
+    expect(rpc).toHaveBeenCalledWith("rango_filtro", { p_opcion: "anterior" });
+  });
+
+  it("el panel aplica categoría y forma de pago y cuenta lo que mostrará", async () => {
+    const router = abrir("/gastos");
+    fireEvent.click(await screen.findByRole("button", { name: "Este período" }));
+    const panel = screen.getByRole("region", { name: "Filtros" });
+    fireEvent.click(await within(panel).findByRole("button", { name: "Transporte" }));
+    fireEvent.click(await within(panel).findByRole("button", { name: "Débito" }));
+    expect(within(panel).getByRole("button", { name: "Transporte" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(within(panel).queryByRole("button", { name: "Salario" })).toBeNull();
+    fireEvent.click(await within(panel).findByRole("button", { name: "Ver 3 gastos" }));
+    await waitFor(() => expect(router.state.location.search).toBe("?cat=tra&forma=deb"));
+    expect(screen.queryByRole("region", { name: "Filtros" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Este período · 2 filtros" })).toBeVisible();
+  });
+
+  it("un rango personalizado pide sus dos fechas en orden", async () => {
+    abrir("/gastos");
+    fireEvent.click(await screen.findByRole("button", { name: "Este período" }));
+    const panel = screen.getByRole("region", { name: "Filtros" });
+    fireEvent.click(within(panel).getByRole("button", { name: "Rango personalizado" }));
+    expect(within(panel).getByRole("button", { name: "Aplicar filtros" })).toBeDisabled();
+    fireEvent.change(within(panel).getByLabelText("Desde"), { target: { value: "2026-11-20" } });
+    fireEvent.change(within(panel).getByLabelText("Hasta"), { target: { value: "2026-11-10" } });
+    expect(
+      within(panel).getByText("La fecha final debe ser igual o posterior a la inicial."),
+    ).toBeVisible();
+    expect(within(panel).getByRole("button", { name: "Aplicar filtros" })).toBeDisabled();
+  });
+
+  it("la búsqueda espera a que se deje de escribir", async () => {
+    const router = abrir("/gastos");
+    const buscar = await screen.findByRole("searchbox", { name: "Buscar por título o lugar" });
+    fireEvent.change(buscar, { target: { value: "taxi" } });
+    await waitFor(() => expect(router.state.location.search).toBe("?q=taxi"));
+    await waitFor(() => expect(ultimaBusqueda()).toMatchObject({ p_texto: "taxi" }));
+  });
+
+  it("sin resultados con filtros: ofrece quitarlos", async () => {
+    filas = [];
+    const router = abrir("/gastos?cat=ali");
+    expect(await screen.findByText("No hay gastos con estos filtros")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Quitar filtros" }));
+    await waitFor(() => expect(router.state.location.search).toBe(""));
+  });
+
+  it("en el móvil los filtros se abren en una hoja", async () => {
+    ponerMovil(true);
+    abrir("/gastos");
+    fireEvent.click(await screen.findByRole("button", { name: "Este período" }));
+    const hoja = await screen.findByRole("dialog", { name: "Filtros" });
+    expect(within(hoja).getByRole("button", { name: "Limpiar" })).toBeVisible();
   });
 });

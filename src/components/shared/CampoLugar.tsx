@@ -14,6 +14,9 @@ type Props = {
   etiqueta: string;
   valor: ValorLugar;
   alCambiar: (valor: ValorLugar) => void;
+  /** Para filtrar: solo sugiere lugares existentes, sin «Crear». */
+  soloExistentes?: boolean;
+  placeholder?: string;
 };
 
 type Opcion = { clave: string; id: string | null; nombre: string; usos?: number };
@@ -32,7 +35,7 @@ function useRetrasado<T>(valor: T, ms = 250) {
  * Lugar con autocompletado (3.9): sugiere lugares parecidos con su número de gastos y ofrece
  * crear el escrito si no coincide con ninguno. Patrón combobox de ARIA con lista.
  */
-export function CampoLugar({ etiqueta, valor, alCambiar }: Props) {
+export function CampoLugar({ etiqueta, valor, alCambiar, soloExistentes, placeholder }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const [abierto, setAbierto] = useState(false);
@@ -47,7 +50,9 @@ export function CampoLugar({ etiqueta, valor, alCambiar }: Props) {
   );
   const opciones: Opcion[] = [
     ...sugeridos.map((l) => ({ clave: l.id, id: l.id, nombre: l.nombre, usos: l.usos })),
-    ...(escrito && !existe ? [{ clave: "crear", id: null, nombre: escrito }] : []),
+    ...(escrito && !existe && !soloExistentes
+      ? [{ clave: "crear", id: null, nombre: escrito }]
+      : []),
   ];
   const visible = abierto && !valor.id && escrito !== "" && opciones.length > 0;
   const idOpcion = (i: number) => `${id}-opcion-${i}`;
@@ -93,6 +98,7 @@ export function CampoLugar({ etiqueta, valor, alCambiar }: Props) {
           aria-activedescendant={visible ? idOpcion(activa) : undefined}
           className="pl-xl"
           value={texto}
+          placeholder={placeholder}
           onChange={(e) => {
             alCambiar({ id: null, nombre: e.target.value });
             setAbierto(true);

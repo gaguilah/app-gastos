@@ -1111,6 +1111,42 @@
       "conserva": "La categoría se conserva.",
       "noDeshacer": "Esta acción no se puede deshacer.",
       "eliminar": "Eliminar gasto"
+    },
+    "filtros": {
+      "titulo": "Filtros",
+      "abrir": "Filtros",
+      "periodo": {
+        "titulo": "Período",
+        "este": "Este período",
+        "anterior": "Período anterior",
+        "ultimos3": "Últimos 3 meses",
+        "anio": "Este año",
+        "rango": "Rango personalizado"
+      },
+      "desde": "Desde",
+      "hasta": "Hasta",
+      "rangoInvalido": "La fecha final debe ser igual o posterior a la inicial.",
+      "categoria": "Categoría",
+      "mas": "Más…",
+      "menos": "Menos",
+      "formaPago": "Forma de pago",
+      "lugar": "Lugar",
+      "cualquierLugar": "Cualquier lugar",
+      "montoDesde": "Monto desde",
+      "montoHasta": "Monto hasta",
+      "montoInvalido": "El monto máximo debe ser mayor o igual al mínimo.",
+      "limpiar": "Limpiar",
+      "ver_one": "Ver {{count}} gasto",
+      "ver_other": "Ver {{count}} gastos",
+      "aplicar": "Aplicar filtros",
+      "activos_one": "{{count}} filtro",
+      "activos_other": "{{count}} filtros",
+      "quitar": "Quitar filtros"
+    },
+    "buscar": "Buscar por título o lugar",
+    "vacioFiltros": {
+      "titulo": "No hay gastos con estos filtros",
+      "mensaje": "Prueba con otro período o quita algún filtro. También puedes registrar un gasto nuevo."
     }
   }
 }

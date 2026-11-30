@@ -1,9 +1,11 @@
-import { useState } from "react";
-import { Plus, Receipt } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Plus, Receipt, Search, SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Estado, EstadoCarga, EstadoError } from "@/components/shared/Estado";
+import { Ventana } from "@/components/shared/Ventana";
 import {
   filtrosIniciales,
   useGastos,
@@ -17,25 +19,52 @@ import { DialogoDetalleGasto } from "@/features/gastos/components/DialogoDetalle
 import { DialogoEliminarGasto } from "@/features/gastos/components/DialogoEliminarGasto";
 import { FormularioGasto } from "@/features/gastos/components/FormularioGasto";
 import { ListaGastos, type AccionGasto } from "@/features/gastos/components/ListaGastos";
+import { PanelFiltros } from "@/features/gastos/components/PanelFiltros";
+import { filtrosActivos, filtrosAUrl, filtrosDeUrl } from "@/features/gastos/filtrosUrl";
 import { useEsComputador } from "@/lib/useEsComputador";
+import { useEsMovil } from "@/lib/useEsMovil";
 
 type Abierta = { accion: "nuevo" } | { accion: AccionGasto; gasto: Gasto } | null;
 
 /** Filas por página en la tabla del computador y por «Ver más» en móvil y tablet (S9). */
 const POR_PAGINA = 25;
 const POR_TANDA = 50;
+/** Espera antes de buscar mientras se escribe. */
+const RETRASO_BUSQUEDA = 300;
 
 /** Gastos (3.3, 3.13). «Registrar» del menú abre /gastos/nuevo con el formulario encima. */
 export function Gastos() {
   const { t, i18n } = useTranslation();
   const hoy = diaBogota(new Date());
   const esComputador = useEsComputador();
-  const { pathname } = useLocation();
+  const esMovil = useEsMovil();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
+  const [parametros, setParametros] = useSearchParams();
   const [abierta, setAbierta] = useState<Abierta>(null);
-  const [filtros, setFiltros] = useState<Filtros>(filtrosIniciales);
+  const [verFiltros, setVerFiltros] = useState(false);
   const [pagina, setPagina] = useState(0);
   const [tandas, setTandas] = useState(1);
+  // Los filtros viven en la dirección (S7).
+  const filtros = filtrosDeUrl(parametros);
+  const [texto, setTexto] = useState(filtros.texto);
+
+  const aplicar = (nuevos: Filtros) => {
+    setParametros(filtrosAUrl(nuevos), { replace: true });
+    setPagina(0);
+    setTandas(1);
+  };
+  const quitarFiltros = () => {
+    setTexto("");
+    aplicar({ ...filtrosIniciales, orden: filtros.orden });
+  };
+
+  // La búsqueda se aplica cuando se deja de escribir.
+  useEffect(() => {
+    if (texto === filtros.texto) return;
+    const espera = setTimeout(() => aplicar({ ...filtros, texto }), RETRASO_BUSQUEDA);
+    return () => clearTimeout(espera);
+  });
 
   const rango = useRangoFiltro(filtros);
   const consulta = useGastos(
@@ -53,13 +82,30 @@ export function Gastos() {
   const cerrar = (valor: boolean) => {
     if (valor) return;
     setAbierta(null);
-    if (nuevo) void navigate("/gastos", { replace: true });
+    if (nuevo) void navigate({ pathname: "/gastos", search }, { replace: true });
   };
   const registrar = () => setAbierta({ accion: "nuevo" });
 
   const cargando = rango.isPending || consulta.isPending;
   const conError = rango.isError || consulta.isError;
   const reintentar = () => void (rango.isError ? rango.refetch() : consulta.refetch());
+  const activos = filtrosActivos(filtros);
+  const conFiltros = activos > 0 || filtros.periodo !== "este" || filtros.texto.trim() !== "";
+  const resumenFiltros = [
+    t(`gastos.filtros.periodo.${filtros.periodo}`),
+    ...(activos > 0 ? [t("gastos.filtros.activos", { count: activos })] : []),
+  ].join(" · ");
+  const panel = (
+    <PanelFiltros
+      key={parametros.toString()}
+      filtros={filtros}
+      ancho={esComputador}
+      alAplicar={(f) => {
+        aplicar(f);
+        setVerFiltros(false);
+      }}
+    />
+  );
 
   return (
     <main className="flex flex-col gap-lg p-pagina-movil md:p-pagina-tablet xl:p-pagina-pc">
@@ -82,10 +128,67 @@ export function Gastos() {
         </Button>
       </header>
 
+      <div className="flex flex-col gap-sm md:flex-row md:items-end">
+        <label className="relative flex-1">
+          <span className="sr-only">{t("gastos.buscar")}</span>
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-md size-icono -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            type="search"
+            className="pl-xl"
+            placeholder={t("gastos.buscar")}
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+          />
+        </label>
+        <Button
+          variant="secondary"
+          aria-expanded={esMovil ? undefined : verFiltros}
+          onClick={() => setVerFiltros((v) => !v)}
+        >
+          <SlidersHorizontal aria-hidden="true" />
+          {resumenFiltros}
+        </Button>
+      </div>
+      {verFiltros && !esMovil && (
+        <section
+          aria-label={t("gastos.filtros.titulo")}
+          className="rounded-card border bg-card p-md"
+        >
+          {panel}
+        </section>
+      )}
+      {esMovil && (
+        <Ventana
+          abierta={verFiltros}
+          alCambiar={setVerFiltros}
+          titulo={t("gastos.filtros.titulo")}
+          pie={null}
+        >
+          <div className="pb-md">{panel}</div>
+        </Ventana>
+      )}
+
       {cargando ? (
         <EstadoCarga filas={5} />
       ) : conError ? (
         <EstadoError mensaje={t("gastos.errorMensaje")} alReintentar={reintentar} />
+      ) : gastos.length === 0 && conFiltros ? (
+        <Estado
+          Icono={Search}
+          titulo={t("gastos.vacioFiltros.titulo")}
+          mensaje={t("gastos.vacioFiltros.mensaje")}
+        >
+          <Button variant="secondary" onClick={quitarFiltros}>
+            {t("gastos.filtros.quitar")}
+          </Button>
+          <Button onClick={registrar}>
+            <Plus aria-hidden="true" />
+            {t("gastos.registrar")}
+          </Button>
+        </Estado>
       ) : gastos.length === 0 ? (
         <Estado
           Icono={Receipt}
@@ -104,10 +207,7 @@ export function Gastos() {
             hoy={hoy}
             alElegir={(accion, gasto) => setAbierta({ accion, gasto })}
             orden={filtros.orden}
-            alOrdenar={(orden) => {
-              setFiltros((f) => ({ ...f, orden }));
-              setPagina(0);
-            }}
+            alOrdenar={(orden) => aplicar({ ...filtros, orden })}
           />
           {esComputador ? (
             <nav
