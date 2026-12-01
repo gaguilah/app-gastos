@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { enlaceCierreAnterior } from "./apoyo/datos";
 import { iniciarSesion } from "./apoyo/sesion";
 
 const sinViolaciones = async (page: Page) => {
@@ -109,7 +110,7 @@ for (const locale of ["es-CO", "en-US"]) {
       page,
     }) => {
       await iniciarSesion(page, "/presupuesto");
-      await page.getByRole("link", { name: /^(Ver el cierre|See the close) .*oct/i }).click();
+      await (await enlaceCierreAnterior(page)).click();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByRole("region").first()).toBeVisible();
       await sinViolaciones(page);

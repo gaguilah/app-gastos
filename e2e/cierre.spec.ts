@@ -1,13 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
-import { bolsaDePrueba, clienteUsuario, elegirAccion, esperarSaldo, marca } from "./apoyo/datos";
+import {
+  bolsaDePrueba,
+  clienteUsuario,
+  elegirAccion,
+  esperarSaldo,
+  marca,
+  enlaceCierreAnterior,
+  mesAnterior,
+} from "./apoyo/datos";
 import { iniciarSesion } from "./apoyo/sesion";
 
-// Octubre de supabase/seed.sql: salario 4.000.000 con 3.000.000 al presupuesto y 2.500.000 gastados.
+// El mes anterior de supabase/seed.sql (el único período cerrado): salario 4.000.000 con 3.000.000 al presupuesto y 2.500.000 gastados.
 // Las corridas en paralelo destinan solo del salario y a su propia bolsa; el presupuesto lo toca una
 // sola prueba (en un solo proyecto) para que los totales no choquen.
-async function abrirCierreOctubre(page: Page) {
+async function abrirCierreAnterior(page: Page) {
   await iniciarSesion(page, "/presupuesto");
-  await page.getByRole("link", { name: "Ver el cierre de 1 – 31 oct 2026" }).click();
+  await (await enlaceCierreAnterior(page)).click();
   await expect(page.getByRole("heading", { level: 1, name: "Cierre del período" })).toBeVisible();
 }
 
@@ -15,7 +23,7 @@ test.describe("Cierre del período", () => {
   test("informa por separado el sobrante del salario, el del presupuesto y las bolsas", async ({
     page,
   }) => {
-    await abrirCierreOctubre(page);
+    await abrirCierreAnterior(page);
     await expect(page.getByText(/^Cerrado (de nuevo )?el /)).toBeVisible();
     const salario = page.getByRole("region", { name: "Sobrante del salario" });
     await expect(salario).toContainText("$1.000.000");
@@ -31,7 +39,7 @@ test.describe("Cierre del período", () => {
   test("destinar del salario a una bolsa, editarlo y quitarlo", async ({ page }) => {
     const bolsa = `Ahorro ${marca()}`;
     await bolsaDePrueba(bolsa);
-    await abrirCierreOctubre(page);
+    await abrirCierreAnterior(page);
 
     await page.getByRole("button", { name: "Destinar" }).click();
     const dialogo = page.getByRole("dialog", { name: "Destinar sobrante" });
@@ -63,7 +71,7 @@ test.describe("Cierre del período", () => {
   });
 
   test("no deja destinar más de lo que sobra", async ({ page }) => {
-    await abrirCierreOctubre(page);
+    await abrirCierreAnterior(page);
     await page.getByRole("button", { name: "Destinar" }).click();
     const dialogo = page.getByRole("dialog", { name: "Destinar sobrante" });
     await dialogo.getByText("Del salario", { exact: true }).click();
@@ -73,7 +81,7 @@ test.describe("Cierre del período", () => {
   });
 
   test("volver a cerrar guarda la fecha del último cierre", async ({ page }) => {
-    await abrirCierreOctubre(page);
+    await abrirCierreAnterior(page);
     await page.getByRole("button", { name: "Volver a cerrar" }).click();
     await expect(page.getByText("Listo, el cierre quedó al día.")).toBeVisible();
     await expect(page.getByText(/^Cerrado de nuevo el /)).toBeVisible();
@@ -82,11 +90,11 @@ test.describe("Cierre del período", () => {
   test("un gasto atrasado después de destinar deja el sobrante en negativo y se advierte", async ({
     page,
   }, info) => {
-    // Cambia los totales del presupuesto de octubre: un solo proyecto.
-    test.skip(info.project.name !== "computador", "Cambia datos compartidos de octubre");
+    // Cambia los totales del presupuesto del mes anterior: un solo proyecto.
+    test.skip(info.project.name !== "computador", "Cambia datos compartidos del mes anterior");
     const bolsa = `Atrasado ${marca()}`;
     await bolsaDePrueba(bolsa);
-    await abrirCierreOctubre(page);
+    await abrirCierreAnterior(page);
     const presupuesto = page.getByRole("region", { name: "Sobrante del presupuesto" });
     const noDestinado = presupuesto
       .getByText("No destinado")
@@ -105,7 +113,8 @@ test.describe("Cierre del período", () => {
     await expect(dialogo).toBeHidden();
     await expect(noDestinado).toHaveText("$0");
 
-    // Gasto atrasado en octubre (el formulario de gasto llega en la Etapa 7).
+    // Gasto atrasado en el mes anterior.
+    const fecha = mesAnterior();
     const db = await clienteUsuario();
     const categoria = await db
       .from("categorias")
@@ -117,7 +126,7 @@ test.describe("Cierre del período", () => {
       .from("gastos")
       .insert({
         titulo: `Atrasado ${marca()}`,
-        fecha: "2026-10-20",
+        fecha,
         valor: 50_000,
         categoria_id: categoria.data!.id,
         medio_id: medio.data!.id,
@@ -125,7 +134,7 @@ test.describe("Cierre del período", () => {
       .select("id")
       .single();
     if (gasto.error) throw gasto.error;
-    const aviso = await db.rpc("advertencia_sobrante", { p_fecha: "2026-10-20" });
+    const aviso = await db.rpc("advertencia_sobrante", { p_fecha: fecha });
     expect(aviso.data).toBe(true);
 
     try {

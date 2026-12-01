@@ -73,3 +73,21 @@ export async function esperarSaldo(page: Page, bolsa: string, saldo: string) {
   if (!page.url().endsWith("/bolsas")) await page.goto("/bolsas");
   await expect(registro(page, bolsa)).toContainText(saldo);
 }
+
+/** Un día del mes anterior al de hoy (Bogotá), el período que la semilla deja cerrado. */
+export function mesAnterior(dia = 20) {
+  const [anio, mes] = hoyBogota().split("-").map(Number) as [number, number];
+  return new Date(Date.UTC(anio, mes - 2, dia)).toISOString().slice(0, 10);
+}
+
+/** Enlace «Ver el cierre» del período del mes anterior (el de la semilla). */
+export async function enlaceCierreAnterior(page: Page) {
+  const db = await clienteUsuario();
+  const { data, error } = await db
+    .from("periodos")
+    .select("id")
+    .eq("fecha_inicio", mesAnterior(1))
+    .single();
+  if (error) throw error;
+  return page.locator(`a[href="/presupuesto/${data.id}"]`);
+}
