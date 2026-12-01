@@ -1,0 +1,477 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { toast } from "sonner";
+import { crearClienteConsultas } from "@/datos/consultas";
+import { supabase } from "@/datos/supabase";
+import { ponerMovil } from "@/test/setup";
+import { Gastos } from "./Gastos";
+
+const categoria = (id: string, nombre: string, tipo: string) => ({
+  id,
+  nombre,
+  icono: "utensils",
+  color: "#0f766e",
+  tipo,
+  clave_sistema: null,
+  padre_id: null,
+});
+
+const tablas: Record<string, unknown> = {
+  perfiles: {
+    id: "yo",
+    dia_inicio: 1,
+    salario_base: 0,
+    presupuesto_salario_base: 0,
+    categoria_salario_id: null,
+  },
+  disponible_periodo: [
+    { periodo_id: "oct", fecha_inicio: "2026-10-01", fecha_fin: "2026-10-31", presupuesto: 0 },
+    { periodo_id: "nov", fecha_inicio: "2026-11-01", fecha_fin: "2026-11-30", presupuesto: 0 },
+  ],
+  periodos: [
+    { id: "oct", cerrado_at: "2026-11-01T05:00:00Z", recerrado_at: null },
+    { id: "nov", cerrado_at: null, recerrado_at: null },
+  ],
+  bolsas: [
+    { id: "efe", nombre: "Efectivo" },
+    { id: "neq", nombre: "Nequi" },
+  ],
+  saldos_bolsa: [
+    { bolsa_id: "efe", saldo: 35_000 },
+    { bolsa_id: "neq", saldo: 412_300 },
+  ],
+  uso_bolsas: [],
+  categorias: [
+    categoria("ali", "Alimentación", "gasto"),
+    categoria("tra", "Transporte", "gasto"),
+    categoria("sal", "Salario", "ingreso"),
+    categoria("pre", "Préstamo realizado", "prestamo"),
+  ],
+  uso_categorias: [],
+  formas_pago: [
+    { id: "deb", nombre: "Débito", clase: "medio" },
+    { id: "cre", nombre: "Crédito", clase: "medio" },
+    { id: "bre", nombre: "Bre-B", clase: "canal" },
+  ],
+  uso_lugares: [],
+  uso_formas_pago: [],
+  lugares: [{ id: "pf", nombre: "La Puerta Falsa" }],
+  personas: [],
+  uso_personas: [],
+};
+
+const fila = (extra: Record<string, unknown>) => ({
+  descripcion: null,
+  created_at: "2026-11-25T14:00:00Z",
+  categoria_id: "ali",
+  subcategoria_id: null,
+  categoria_nombre: "Alimentación",
+  subcategoria_nombre: null,
+  categoria_icono: "utensils",
+  categoria_color: "#0f766e",
+  lugar_id: null,
+  lugar_nombre: null,
+  bolsa_id: null,
+  medio_id: "deb",
+  canal_id: null,
+  origen_nombre: "Débito",
+  canal_nombre: null,
+  es_ajuste: false,
+  de_otro_modulo: false,
+  total_filas: 3,
+  total_valor: 228_900,
+  ...extra,
+});
+
+let filas: unknown[];
+const disponibleInicial = tablas.disponible_periodo;
+const rpc = vi.fn();
+let advertencia = false;
+
+function datosLista() {
+  filas = [
+    fila({
+      id: "g1",
+      titulo: "Almuerzo",
+      fecha: "2026-11-25",
+      valor: 28_000,
+      lugar_id: "pf",
+      lugar_nombre: "La Puerta Falsa",
+      bolsa_id: "neq",
+      medio_id: null,
+      origen_nombre: "Nequi",
+      canal_id: "bre",
+      canal_nombre: "Bre-B",
+    }),
+    fila({
+      id: "g2",
+      titulo: "Taxi al centro",
+      fecha: "2026-11-25",
+      valor: 14_500,
+      categoria_nombre: "Transporte",
+      bolsa_id: "efe",
+      medio_id: null,
+      origen_nombre: "Efectivo",
+    }),
+    fila({
+      id: "g3",
+      titulo: "Conteo de Efectivo",
+      fecha: "2026-11-24",
+      valor: 186_400,
+      es_ajuste: true,
+      bolsa_id: "efe",
+      medio_id: null,
+      origen_nombre: "Efectivo",
+    }),
+  ];
+}
+
+function falsoSupabase() {
+  const ok = <T,>(data: T) => Promise.resolve({ data, error: null });
+  const consulta = (tabla: string) => {
+    const cadena = Object.assign(ok(tablas[tabla]), {
+      eq: () => cadena,
+      not: () => cadena,
+      in: () => cadena,
+      neq: () => cadena,
+      order: () => cadena,
+      single: () => ok(tablas[tabla]),
+    });
+    return cadena;
+  };
+  const respuesta = (data: unknown) => Object.assign(ok(data), { single: () => ok(data) });
+  Object.assign(supabase, {
+    from: vi.fn((tabla: string) => ({ select: () => consulta(tabla) })),
+    rpc: rpc.mockImplementation((nombre: string) => {
+      if (nombre === "sugerir_lugares") return respuesta([{ id: "exi", nombre: "Éxito Calle 80" }]);
+      if (nombre === "advertencia_sobrante") return respuesta(advertencia);
+      if (nombre === "rango_filtro") return respuesta({ desde: "2026-11-01", hasta: "2026-11-30" });
+      if (nombre === "buscar_gastos") return respuesta(filas);
+      if (nombre === "eliminar_gasto") return respuesta(null);
+      return respuesta("g-nuevo");
+    }),
+  });
+}
+
+function abrir(ruta = "/gastos/nuevo") {
+  const router = createMemoryRouter(
+    [
+      { path: "/gastos", Component: Gastos },
+      { path: "/gastos/nuevo", Component: Gastos },
+      { path: "/presupuesto/:periodoId", Component: () => null },
+    ],
+    { initialEntries: [ruta] },
+  );
+  render(
+    <QueryClientProvider client={crearClienteConsultas()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+  return router;
+}
+
+async function llenar(dialogo: HTMLElement, { fecha = "2026-11-25", valor = "48.000" } = {}) {
+  fireEvent.change(within(dialogo).getByLabelText("Valor"), { target: { value: valor } });
+  fireEvent.change(within(dialogo).getByLabelText("Título"), { target: { value: "Almuerzo" } });
+  fireEvent.change(within(dialogo).getByLabelText("Fecha"), { target: { value: fecha } });
+  fireEvent.click(await within(dialogo).findByRole("radio", { name: /Alimentación/ }));
+  fireEvent.click(await within(dialogo).findByRole("radio", { name: "Débito" }));
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  advertencia = false;
+  datosLista();
+  tablas.disponible_periodo = disponibleInicial;
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-25T15:00:00Z") });
+  falsoSupabase();
+});
+afterEach(() => vi.useRealTimers());
+
+describe("Registrar gasto", () => {
+  it("/gastos/nuevo abre el formulario con la fecha de hoy y solo categorías de gasto", async () => {
+    abrir();
+    const dialogo = await screen.findByRole("dialog", { name: "Nuevo gasto" });
+    expect(within(dialogo).getByLabelText("Fecha")).toHaveValue("2026-11-25");
+    expect(await within(dialogo).findByRole("radio", { name: /Alimentación/ })).toBeVisible();
+    expect(within(dialogo).queryByRole("radio", { name: /Salario/ })).not.toBeInTheDocument();
+    expect(within(dialogo).queryByRole("radio", { name: /Préstamo/ })).not.toBeInTheDocument();
+    expect(await within(dialogo).findByRole("radio", { name: "Débito" })).toBeVisible();
+    expect(within(dialogo).queryByRole("radio", { name: "Crédito" })).not.toBeInTheDocument();
+  });
+
+  it("marca todo lo que falta y no guarda", async () => {
+    abrir();
+    const dialogo = await screen.findByRole("dialog", { name: "Nuevo gasto" });
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar gasto" }));
+    expect(await within(dialogo).findByText("Escribe el valor del gasto.")).toBeVisible();
+    expect(within(dialogo).getByText("Escribe un título para reconocer el gasto.")).toBeVisible();
+    expect(within(dialogo).getByText("Elige una bolsa o un medio directo.")).toBeVisible();
+    expect(within(dialogo).getByText("Elige una categoría.")).toBeVisible();
+    expect(rpc).not.toHaveBeenCalledWith("guardar_gasto", expect.anything());
+  });
+
+  it("rechaza una fecha futura", async () => {
+    abrir();
+    const dialogo = await screen.findByRole("dialog", { name: "Nuevo gasto" });
+    await llenar(dialogo, { fecha: "2026-11-26" });
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar gasto" }));
+    expect(await within(dialogo).findByText("La fecha no puede ser futura.")).toBeVisible();
+  });
+
+  it("guarda con un lugar nuevo y el canal, y vuelve a /gastos", async () => {
+    const exito = vi.spyOn(toast, "success");
+    const router = abrir();
+    const dialogo = await screen.findByRole("dialog", { name: "Nuevo gasto" });
+    await llenar(dialogo);
+    fireEvent.click(within(dialogo).getByRole("radio", { name: "Bre-B" }));
+    fireEvent.change(within(dialogo).getByRole("combobox", { name: "Lugar" }), {
+      target: { value: "Corrientazo La 45" },
+    });
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar gasto" }));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith("guardar_gasto", {
+        p_id: undefined,
+        p_titulo: "Almuerzo",
+        p_fecha: "2026-11-25",
+        p_valor: 48_000,
+        p_categoria_id: "ali",
+        p_subcategoria_id: undefined,
+        p_bolsa_id: undefined,
+        p_medio_id: "deb",
+        p_canal_id: "bre",
+        p_descripcion: undefined,
+        p_lugar_id: undefined,
+        p_lugar_nombre: "Corrientazo La 45",
+      }),
+    );
+    await waitFor(() => expect(router.state.location.pathname).toBe("/gastos"));
+    expect(exito).toHaveBeenCalledWith("Gasto guardado.");
+  });
+
+  it("avisa antes de guardar si la bolsa queda en negativo, y deja guardar", async () => {
+    abrir();
+    const dialogo = await screen.findByRole("dialog", { name: "Nuevo gasto" });
+    await llenar(dialogo);
+    fireEvent.click(await within(dialogo).findByRole("radio", { name: /Efectivo/ }));
+    expect(within(dialogo).getByText(/Efectivo quedaría en −\$13\.000/)).toBeVisible();
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar gasto" }));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith(
+        "guardar_gasto",
+        expect.objectContaining({ p_bolsa_id: "efe", p_medio_id: undefined }),
+      ),
+    );
+  });
+
+  it("un gasto atrasado que deja el sobrante negativo avisa con enlace al cierre", async () => {
+    advertencia = true;
+    const advertir = vi.spyOn(toast, "warning");
+    abrir();
+    const dialogo = await screen.findByRole("dialog", { name: "Nuevo gasto" });
+    await llenar(dialogo, { fecha: "2026-10-30" });
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar gasto" }));
+    await waitFor(() =>
+      expect(advertir).toHaveBeenCalledWith(
+        "Quedó guardado, pero el cierre de ese período quedó con un sobrante negativo.",
+        { action: expect.objectContaining({ label: "Ver cierre" }) },
+      ),
+    );
+    expect(rpc).toHaveBeenCalledWith("advertencia_sobrante", { p_fecha: "2026-10-30" });
+  });
+});
+
+const abrirMenu = async (nombre: string) =>
+  fireEvent.pointerDown(await screen.findByRole("button", { name: `Acciones de «${nombre}»` }), {
+    button: 0,
+    ctrlKey: false,
+  });
+
+describe("Lista de gastos", () => {
+  it("en el móvil: tarjetas por día con su total y «lugar · origen · canal»", async () => {
+    ponerMovil(true);
+    abrir("/gastos");
+    const hoy = await screen.findByRole("region", { name: "Hoy" });
+    expect(within(hoy).getByText("$42.500")).toBeVisible();
+    expect(within(hoy).getByText("La Puerta Falsa · Nequi · Bre-B")).toBeVisible();
+    expect(within(hoy).getByText("Efectivo")).toBeVisible();
+    expect(screen.getByRole("region", { name: "Ayer" })).toHaveTextContent("Ajuste de saldo");
+    expect(screen.getByText("1 – 30 nov 2026 · 3 gastos · $228.900")).toBeVisible();
+    expect(rpc).toHaveBeenCalledWith(
+      "buscar_gastos",
+      expect.objectContaining({ p_desde: "2026-11-01", p_hasta: "2026-11-30", p_limite: 50 }),
+    );
+  });
+
+  it("en computador: tabla paginada que se ordena por valor", async () => {
+    abrir("/gastos");
+    const fila = (await screen.findByText("Almuerzo")).closest("tr")!;
+    expect(within(fila).getByText("Nequi · Bre-B")).toBeVisible();
+    expect(within(fila).getByText("La Puerta Falsa")).toBeVisible();
+    expect(screen.getByText("Mostrando 3 de 3 gastos")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Ordenar por valor" }));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenLastCalledWith(
+        "buscar_gastos",
+        expect.objectContaining({ p_orden: "valor", p_limite: 25, p_desplazamiento: 0 }),
+      ),
+    );
+  });
+
+  it("vacío: invita a registrar", async () => {
+    filas = [];
+    abrir("/gastos");
+    expect(await screen.findByText("Aún no hay gastos en este período")).toBeVisible();
+  });
+
+  it("un ajuste de saldo no se edita ni se duplica, pero sí se elimina", async () => {
+    abrir("/gastos");
+    await abrirMenu("Conteo de Efectivo");
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).getByRole("menuitem", { name: /Editar/ })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(within(menu).getByRole("menuitem", { name: /Eliminar/ })).not.toHaveAttribute(
+      "aria-disabled",
+    );
+  });
+
+  it("ver detalle y de ahí editar con los datos del gasto", async () => {
+    abrir("/gastos");
+    await abrirMenu("Almuerzo");
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Ver detalle/ }));
+    const detalle = await screen.findByRole("dialog", { name: "Detalle del gasto" });
+    expect(within(detalle).getByText("Miércoles, 25 de noviembre de 2026")).toBeVisible();
+    fireEvent.click(within(detalle).getByRole("button", { name: "Editar" }));
+    const formulario = await screen.findByRole("dialog", { name: "Editar gasto" });
+    expect(within(formulario).getByLabelText("Título")).toHaveValue("Almuerzo");
+    expect(within(formulario).getByRole("combobox", { name: "Lugar" })).toHaveValue(
+      "La Puerta Falsa",
+    );
+  });
+
+  it("duplicar copia el gasto con la fecha de hoy", async () => {
+    abrir("/gastos");
+    await abrirMenu("Taxi al centro");
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Duplicar/ }));
+    const formulario = await screen.findByRole("dialog", { name: "Nuevo gasto" });
+    expect(within(formulario).getByLabelText("Título")).toHaveValue("Taxi al centro");
+    expect(within(formulario).getByLabelText("Fecha")).toHaveValue("2026-11-25");
+    fireEvent.click(within(formulario).getByRole("button", { name: "Guardar gasto" }));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith(
+        "guardar_gasto",
+        expect.objectContaining({ p_id: undefined, p_titulo: "Taxi al centro", p_bolsa_id: "efe" }),
+      ),
+    );
+  });
+
+  it("eliminar dice cuánto sube el disponible y qué se conserva", async () => {
+    tablas.disponible_periodo = [
+      {
+        periodo_id: "nov",
+        fecha_inicio: "2026-11-01",
+        fecha_fin: "2026-11-30",
+        presupuesto: 1_000_000,
+        disponible: 500_000,
+      },
+    ];
+    abrir("/gastos");
+    await abrirMenu("Almuerzo");
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Eliminar/ }));
+    const dialogo = await screen.findByRole("alertdialog", { name: "¿Eliminar «Almuerzo»?" });
+    await waitFor(() =>
+      expect(dialogo).toHaveTextContent(
+        "El gasto de $28.000 sale del período y el disponible sube a $528.000. Nequi vuelve a $440.300. El lugar «La Puerta Falsa» y la categoría se conservan.",
+      ),
+    );
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Eliminar gasto" }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("eliminar_gasto", { p_id: "g1" }));
+  });
+});
+
+describe("Filtros y búsqueda", () => {
+  const ultimaBusqueda = () =>
+    rpc.mock.calls.filter(([nombre]) => nombre === "buscar_gastos").at(-1)?.[1] as Record<
+      string,
+      unknown
+    >;
+
+  it("lee los filtros de la dirección y los manda a la búsqueda", async () => {
+    abrir("/gastos?periodo=anterior&cat=ali&forma=deb&lugar=pf&min=1000&q=taxi");
+    expect(
+      await screen.findByRole("button", { name: "Período anterior · 4 filtros" }),
+    ).toBeVisible();
+    expect(screen.getByRole("searchbox", { name: "Buscar por título o lugar" })).toHaveValue(
+      "taxi",
+    );
+    await waitFor(() =>
+      expect(ultimaBusqueda()).toMatchObject({
+        p_categorias: ["ali"],
+        p_formas: ["deb"],
+        p_lugar: "pf",
+        p_monto_min: 1000,
+        p_texto: "taxi",
+      }),
+    );
+    expect(rpc).toHaveBeenCalledWith("rango_filtro", { p_opcion: "anterior" });
+  });
+
+  it("el panel aplica categoría y forma de pago y cuenta lo que mostrará", async () => {
+    const router = abrir("/gastos");
+    fireEvent.click(await screen.findByRole("button", { name: "Este período" }));
+    const panel = screen.getByRole("region", { name: "Filtros" });
+    fireEvent.click(await within(panel).findByRole("button", { name: "Transporte" }));
+    fireEvent.click(await within(panel).findByRole("button", { name: "Débito" }));
+    expect(within(panel).getByRole("button", { name: "Transporte" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(within(panel).queryByRole("button", { name: "Salario" })).toBeNull();
+    fireEvent.click(await within(panel).findByRole("button", { name: "Ver 3 gastos" }));
+    await waitFor(() => expect(router.state.location.search).toBe("?cat=tra&forma=deb"));
+    expect(screen.queryByRole("region", { name: "Filtros" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Este período · 2 filtros" })).toBeVisible();
+  });
+
+  it("un rango personalizado pide sus dos fechas en orden", async () => {
+    abrir("/gastos");
+    fireEvent.click(await screen.findByRole("button", { name: "Este período" }));
+    const panel = screen.getByRole("region", { name: "Filtros" });
+    fireEvent.click(within(panel).getByRole("button", { name: "Rango personalizado" }));
+    expect(within(panel).getByRole("button", { name: "Aplicar filtros" })).toBeDisabled();
+    fireEvent.change(within(panel).getByLabelText("Desde"), { target: { value: "2026-11-20" } });
+    fireEvent.change(within(panel).getByLabelText("Hasta"), { target: { value: "2026-11-10" } });
+    expect(
+      within(panel).getByText("La fecha final debe ser igual o posterior a la inicial."),
+    ).toBeVisible();
+    expect(within(panel).getByRole("button", { name: "Aplicar filtros" })).toBeDisabled();
+  });
+
+  it("la búsqueda espera a que se deje de escribir", async () => {
+    const router = abrir("/gastos");
+    const buscar = await screen.findByRole("searchbox", { name: "Buscar por título o lugar" });
+    fireEvent.change(buscar, { target: { value: "taxi" } });
+    await waitFor(() => expect(router.state.location.search).toBe("?q=taxi"));
+    await waitFor(() => expect(ultimaBusqueda()).toMatchObject({ p_texto: "taxi" }));
+  });
+
+  it("sin resultados con filtros: ofrece quitarlos", async () => {
+    filas = [];
+    const router = abrir("/gastos?cat=ali");
+    expect(await screen.findByText("No hay gastos con estos filtros")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Quitar filtros" }));
+    await waitFor(() => expect(router.state.location.search).toBe(""));
+  });
+
+  it("en el móvil los filtros se abren en una hoja", async () => {
+    ponerMovil(true);
+    abrir("/gastos");
+    fireEvent.click(await screen.findByRole("button", { name: "Este período" }));
+    const hoja = await screen.findByRole("dialog", { name: "Filtros" });
+    expect(within(hoja).getByRole("button", { name: "Limpiar" })).toBeVisible();
+  });
+});

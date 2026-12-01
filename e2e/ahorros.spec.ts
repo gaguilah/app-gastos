@@ -59,6 +59,10 @@ test.describe("Ahorros", () => {
     const formulario = page.getByRole("dialog", { name: "Nueva meta de ahorro" });
     await formulario.getByLabel("Nombre").fill(meta);
     await formulario.getByLabel("Monto a alcanzar").fill("3000000");
+    // Un día del mes distinto al de hoy: así caben 12 aportes en el plazo de 12 meses. Con el día
+    // de hoy entrarían también hoy y el último día del plazo (13 aportes).
+    const dia = (Number(hoyBogota().slice(8)) % 28) + 1;
+    await formulario.getByLabel("Día del mes (1 a 31)").fill(String(dia));
     await expect(formulario).toContainText("Aporte sugerido: $250.000 por mes.");
     await expect(formulario).toContainText("Llegas a la meta el");
     await formulario.getByRole("radio", { name: new RegExp(bolsa) }).click();

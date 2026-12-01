@@ -165,7 +165,17 @@
       "sobrante_origen_invalido": "Elige si destinas el sobrante del salario o el del presupuesto.",
       "sobrante_destino_invalido": "Elige una bolsa o una meta.",
       "sobrante_insuficiente": "No puedes destinar más de lo que sobró.",
-      "destino_no_existe": "Ese destino ya no existe."
+      "destino_no_existe": "Ese destino ya no existe.",
+      "gasto_titulo_vacio": "Escribe un título para reconocer el gasto.",
+      "gasto_valor_invalido": "Escribe un valor mayor que cero.",
+      "gasto_fecha_invalida": "Elige la fecha del gasto.",
+      "gasto_origen_invalido": "Elige una bolsa o un medio directo.",
+      "gasto_canal_invalido": "Ese canal ya no está disponible.",
+      "gasto_categoria_invalida": "Elige una categoría de gasto.",
+      "gasto_no_existe": "Ese gasto ya no existe.",
+      "gasto_de_otro_modulo": "Este gasto se cambia desde su módulo (periódicos, deudas o préstamos).",
+      "gasto_es_ajuste": "Un ajuste de saldo no se edita; elimínalo y ajusta el saldo otra vez desde Bolsas.",
+      "filtro_periodo_invalido": "Ese período no es válido."
     }
   },
   "selector": {
@@ -998,6 +1008,145 @@
       "titulo": "¿Quitar este destino?",
       "descripcion": "{{valor}} sale de {{nombre}} y vuelve a «No destinado».",
       "quitar": "Quitar"
+    }
+  },
+  "gastos": {
+    "lugar": {
+      "sugeridos": "Lugares sugeridos",
+      "crear": "Crear «{{nombre}}»",
+      "usos_one": "{{count}} gasto",
+      "usos_other": "{{count}} gastos"
+    },
+    "origen": {
+      "bolsas": "Origen · Bolsas",
+      "medio": "O un medio directo",
+      "canal": "Canal (opcional)",
+      "ninguno": "Ninguno"
+    },
+    "titulo": "Gastos",
+    "registrar": "Registrar gasto",
+    "formulario": {
+      "nuevo": "Nuevo gasto",
+      "editar": "Editar gasto",
+      "valor": "Valor",
+      "titulo": "Título",
+      "tituloEjemplo": "Ej.: Mercado de la semana",
+      "fecha": "Fecha",
+      "lugar": "Lugar",
+      "categoria": "Categoría",
+      "descripcion": "Descripción (opcional)",
+      "descripcionEjemplo": "Algo que quieras recordar de este gasto",
+      "guardar": "Guardar gasto",
+      "guardarCambios": "Guardar cambios",
+      "valorRequerido": "Escribe el valor del gasto.",
+      "tituloRequerido": "Escribe un título para reconocer el gasto.",
+      "tituloLargo": "El título puede tener hasta 120 caracteres.",
+      "fechaRequerida": "Elige la fecha del gasto.",
+      "fechaFutura": "La fecha no puede ser futura.",
+      "categoriaRequerida": "Elige una categoría.",
+      "origenRequerido": "Elige una bolsa o un medio directo.",
+      "descripcionLarga": "La descripción puede tener hasta 500 caracteres."
+    },
+    "acciones": {
+      "eliminar": "Eliminar",
+      "detalle": "Ver detalle",
+      "editar": "Editar",
+      "duplicar": "Duplicar"
+    },
+    "avisos": {
+      "guardado": "Gasto guardado.",
+      "actualizado": "Cambios guardados.",
+      "sobranteNegativo": "Quedó guardado, pero el cierre de ese período quedó con un sobrante negativo.",
+      "verCierre": "Ver cierre",
+      "eliminado": "Gasto eliminado."
+    },
+    "resumen_one": "{{rango}} · {{count}} gasto · {{total}}",
+    "resumen_other": "{{rango}} · {{count}} gastos · {{total}}",
+    "errorMensaje": "No pudimos cargar tus gastos. Nada se perdió; vuelve a intentarlo en un momento.",
+    "vacio": {
+      "titulo": "Aún no hay gastos en este período",
+      "mensaje": "Registra tu primer gasto: empieza por el valor y la fecha ya es hoy."
+    },
+    "sinLugar": "Sin lugar",
+    "ajuste": "Ajuste de saldo",
+    "verMas": "Ver más",
+    "bloqueo": {
+      "ajuste": "Un ajuste de saldo no se edita: guarda el saldo que contaste.",
+      "otroModulo": "Se cambia desde su módulo."
+    },
+    "columnas": {
+      "fecha": "Fecha",
+      "gasto": "Gasto",
+      "categoria": "Categoría",
+      "origen": "Origen",
+      "valor": "Valor",
+      "acciones": "Acciones"
+    },
+    "ordenar": {
+      "fecha": "Ordenar por fecha",
+      "valor": "Ordenar por valor"
+    },
+    "paginas": {
+      "titulo": "Páginas de gastos",
+      "mostrando_one": "Mostrando {{mostrados}} de {{count}} gasto",
+      "mostrando_other": "Mostrando {{mostrados}} de {{count}} gastos",
+      "anterior": "Anterior",
+      "siguiente": "Siguiente"
+    },
+    "detalle": {
+      "titulo": "Detalle del gasto",
+      "fecha": "Fecha",
+      "lugar": "Lugar",
+      "origen": "Origen",
+      "canal": "Canal",
+      "descripcion": "Descripción",
+      "registrado": "Registrado"
+    },
+    "eliminar": {
+      "titulo": "¿Eliminar «{{titulo}}»?",
+      "disponibleSube": "El gasto de {{valor}} sale del período y el disponible sube a {{disponible}}.",
+      "sale": "El gasto de {{valor}} sale de tus registros.",
+      "bolsaSube": "{{nombre}} vuelve a {{saldo}}.",
+      "conservaLugar": "El lugar «{{lugar}}» y la categoría se conservan.",
+      "conserva": "La categoría se conserva.",
+      "noDeshacer": "Esta acción no se puede deshacer.",
+      "eliminar": "Eliminar gasto"
+    },
+    "filtros": {
+      "titulo": "Filtros",
+      "abrir": "Filtros",
+      "periodo": {
+        "titulo": "Período",
+        "este": "Este período",
+        "anterior": "Período anterior",
+        "ultimos3": "Últimos 3 meses",
+        "anio": "Este año",
+        "rango": "Rango personalizado"
+      },
+      "desde": "Desde",
+      "hasta": "Hasta",
+      "rangoInvalido": "La fecha final debe ser igual o posterior a la inicial.",
+      "categoria": "Categoría",
+      "mas": "Más…",
+      "menos": "Menos",
+      "formaPago": "Forma de pago",
+      "lugar": "Lugar",
+      "cualquierLugar": "Cualquier lugar",
+      "montoDesde": "Monto desde",
+      "montoHasta": "Monto hasta",
+      "montoInvalido": "El monto máximo debe ser mayor o igual al mínimo.",
+      "limpiar": "Limpiar",
+      "ver_one": "Ver {{count}} gasto",
+      "ver_other": "Ver {{count}} gastos",
+      "aplicar": "Aplicar filtros",
+      "activos_one": "{{count}} filtro",
+      "activos_other": "{{count}} filtros",
+      "quitar": "Quitar filtros"
+    },
+    "buscar": "Buscar por título o lugar",
+    "vacioFiltros": {
+      "titulo": "No hay gastos con estos filtros",
+      "mensaje": "Prueba con otro período o quita algún filtro. También puedes registrar un gasto nuevo."
     }
   }
 }

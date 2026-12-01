@@ -42,6 +42,16 @@ const clavesServidor = [
   "aporte.afecta_desde_bolsa",
   "aporte.no_existe",
   "pendiente.ya_confirmado",
+  "gasto.titulo_vacio",
+  "gasto.valor_invalido",
+  "gasto.fecha_invalida",
+  "gasto.origen_invalido",
+  "gasto.canal_invalido",
+  "gasto.categoria_invalida",
+  "gasto.no_existe",
+  "gasto.de_otro_modulo",
+  "gasto.es_ajuste",
+  "filtro.periodo_invalido",
 ] as const;
 
 type ErrorPostgrest = { code?: unknown; message?: unknown };

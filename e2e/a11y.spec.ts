@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { enlaceCierreAnterior } from "./apoyo/datos";
 import { iniciarSesion } from "./apoyo/sesion";
 
 const sinViolaciones = async (page: Page) => {
@@ -34,6 +35,7 @@ for (const locale of ["es-CO", "en-US"]) {
         "/presupuesto",
         "/bolsas",
         "/ingresos",
+        "/gastos",
         "/ahorros",
         "/ruta-que-no-existe",
         ...(esMovil(info.project.name) ? ["/mas"] : []),
@@ -85,6 +87,7 @@ for (const locale of ["es-CO", "en-US"]) {
         ["/presupuesto", /^(Configurar|Cambiar) salario$|^(Set|Change) salary$/],
         ["/bolsas", /^(Nueva bolsa|New wallet)$/],
         ["/ingresos", /^(Registrar ingreso|Log income)$/],
+        ["/gastos", /^(Registrar gasto|Log expense)$/],
         ["/ahorros", /^(Nueva meta|New goal)$/],
       ] as const) {
         await page.goto(ruta);
@@ -94,11 +97,20 @@ for (const locale of ["es-CO", "en-US"]) {
       }
     });
 
+    test("los filtros de Gastos no tienen violaciones", async ({ page }) => {
+      await iniciarSesion(page, "/gastos");
+      await page.getByRole("button", { name: /^(Este período|This period)/ }).click();
+      await expect(
+        page.getByRole("dialog").or(page.getByRole("region", { name: /^(Filtros|Filters)$/ })),
+      ).toBeVisible();
+      await sinViolaciones(page);
+    });
+
     test("el cierre del período y el diálogo de destinar no tienen violaciones", async ({
       page,
     }) => {
       await iniciarSesion(page, "/presupuesto");
-      await page.getByRole("link", { name: /^(Ver el cierre|See the close) .*oct/i }).click();
+      await (await enlaceCierreAnterior(page)).click();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByRole("region").first()).toBeVisible();
       await sinViolaciones(page);

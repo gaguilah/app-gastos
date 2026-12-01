@@ -38,7 +38,7 @@ export function Estado({
       <Icono className="size-icono-estado text-muted-foreground" aria-hidden="true" />
       <Titulo className="text-headline-sm">{titulo}</Titulo>
       {mensaje && <p className="text-body-md text-muted-foreground">{mensaje}</p>}
-      {children && <div className="mt-sm">{children}</div>}
+      {children && <div className="mt-sm flex flex-wrap justify-center gap-sm">{children}</div>}
     </div>
   );
 }

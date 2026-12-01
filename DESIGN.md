@@ -162,7 +162,7 @@ Cada sección se implementa como una tarea propia (sub-issue de su etapa), con s
 | Categorías; Formas de pago, lugares y personas | 5 · Gestión de datos |
 | Presupuesto y período, Ingresos, Bolsas, **Ahorros** (módulo nuevo) | 6 · Presupuesto, ingresos y bolsas |
 | Presupuesto (salario base, período en curso, franja del último día), Cierre del período (`/presupuesto/:periodoId`: sobrantes, destinos, destinar, volver a cerrar), Ingresos («Es salario», «Suma al presupuesto»), Bolsas («Viene del período anterior») | 6A · Ajustes de ingresos y presupuesto (sin sección propia en el lienzo; sigue los componentes de §4) |
-| Gastos | 7 · Gastos y filtros |
+| Gastos (formulario, lista por día o tabla, detalle, eliminar, filtros en hoja, panel o barra; ver plan §7, Etapa 7) | 7 · Gastos y filtros |
 | Gastos periódicos | 8 · Gastos periódicos |
 | Préstamos que hago, Deudas | 9 · Préstamos y deudas |
 | Panel, Resumen | 11 · Panel, reportes y exportación |
