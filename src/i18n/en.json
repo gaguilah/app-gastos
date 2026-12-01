@@ -1163,5 +1163,81 @@
       "titulo": "No expenses match these filters",
       "mensaje": "Try another period or remove a filter. You can also record a new expense."
     }
+  },
+  "periodicos": {
+    "titulo": "Recurring expenses",
+    "formulario": {
+      "nueva": "New rule",
+      "editar": "Edit “{{titulo}}”",
+      "nota": "Each date arrives as pending: it doesn’t count as spent until you confirm it.",
+      "titulo": "Title",
+      "tituloEjemplo": "E.g.: Rent",
+      "valor": "Amount",
+      "frecuencia": "Frequency",
+      "cada": "Every",
+      "unidad": "Unit",
+      "dia": "Day of the month",
+      "diaAyuda": "If a month doesn’t have that day, the last day is used.",
+      "inicia": "Starts",
+      "termina": "Ends",
+      "nunca": "Never",
+      "trasRepeticiones": "After N times",
+      "repeticiones": "Number of times",
+      "hechas_one": "{{count}} was already created: it can’t be fewer.",
+      "hechas_other": "{{count}} were already created: it can’t be fewer.",
+      "lugar": "Place (optional)",
+      "categoria": "Category",
+      "descripcion": "Description (optional)",
+      "crear": "Create rule",
+      "guardar": "Save changes",
+      "tituloRequerido": "Write a title so you can recognize the expense.",
+      "tituloLargo": "The title can be up to 120 characters.",
+      "valorRequerido": "Enter the expense amount.",
+      "intervaloRequerido": "Enter how often (1 or more).",
+      "diaRequerido": "Enter a day between 1 and 31.",
+      "inicioRequerido": "Choose the start date.",
+      "inicioAnterior": "The start date can’t be before the current period.",
+      "repeticionesRequeridas": "Enter 1 or more times.",
+      "categoriaRequerida": "Choose a category.",
+      "origenRequerido": "Choose a wallet or a direct method.",
+      "descripcionLarga": "The description can be up to 500 characters."
+    },
+    "frecuencias": {
+      "diaria": "Daily",
+      "semanal": "Weekly",
+      "quincenal": "Twice a month",
+      "mensual": "Monthly",
+      "bimestral": "Every 2 months",
+      "trimestral": "Quarterly",
+      "anual": "Yearly",
+      "personalizada": "Custom"
+    },
+    "unidades": {
+      "dias": "Days",
+      "semanas": "Weeks",
+      "meses": "Months"
+    },
+    "serie": {
+      "diaria": "Daily",
+      "semanal": "Weekly, {{diaSemana}}",
+      "quincenal": "Twice a month, days {{a}} and {{b}}",
+      "mensual": "Monthly, day {{dia}}",
+      "bimestral": "Every 2 months, day {{dia}}",
+      "trimestral": "Quarterly, day {{dia}}",
+      "anual": "Yearly, {{fecha}}",
+      "cada_n_dias_one": "Every day",
+      "cada_n_dias_other": "Every {{count}} days",
+      "cada_n_semanas_one": "Every week, {{diaSemana}}",
+      "cada_n_semanas_other": "Every {{count}} weeks, {{diaSemana}}",
+      "cada_n_meses_one": "Every month, day {{dia}}",
+      "cada_n_meses_other": "Every {{count}} months, day {{dia}}"
+    },
+    "acciones": {
+      "eliminar": "Delete"
+    },
+    "avisos": {
+      "creada": "Rule created.",
+      "guardada": "Changes saved."
+    }
   }
 }

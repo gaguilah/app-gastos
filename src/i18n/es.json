@@ -1163,5 +1163,81 @@
       "titulo": "No hay gastos con estos filtros",
       "mensaje": "Prueba con otro período o quita algún filtro. También puedes registrar un gasto nuevo."
     }
+  },
+  "periodicos": {
+    "titulo": "Gastos periódicos",
+    "formulario": {
+      "nueva": "Nueva regla",
+      "editar": "Editar «{{titulo}}»",
+      "nota": "Cada fecha llega como pendiente de confirmar: no cuenta en lo gastado hasta que la confirmes.",
+      "titulo": "Título",
+      "tituloEjemplo": "Ej.: Arriendo",
+      "valor": "Valor",
+      "frecuencia": "Frecuencia",
+      "cada": "Cada",
+      "unidad": "Unidad",
+      "dia": "Día del mes",
+      "diaAyuda": "Si un mes no tiene ese día, se usa el último.",
+      "inicia": "Inicia",
+      "termina": "Termina",
+      "nunca": "Nunca",
+      "trasRepeticiones": "Tras N repeticiones",
+      "repeticiones": "Número de repeticiones",
+      "hechas_one": "Ya se generó {{count}}: no pueden ser menos.",
+      "hechas_other": "Ya se generaron {{count}}: no pueden ser menos.",
+      "lugar": "Lugar (opcional)",
+      "categoria": "Categoría",
+      "descripcion": "Descripción (opcional)",
+      "crear": "Crear regla",
+      "guardar": "Guardar cambios",
+      "tituloRequerido": "Escribe un título para reconocer el gasto.",
+      "tituloLargo": "El título puede tener hasta 120 caracteres.",
+      "valorRequerido": "Escribe el valor del gasto.",
+      "intervaloRequerido": "Escribe cada cuántos (1 o más).",
+      "diaRequerido": "Escribe un día entre 1 y 31.",
+      "inicioRequerido": "Elige la fecha de inicio.",
+      "inicioAnterior": "La fecha de inicio no puede ser anterior al período en curso.",
+      "repeticionesRequeridas": "Escribe 1 o más repeticiones.",
+      "categoriaRequerida": "Elige una categoría.",
+      "origenRequerido": "Elige una bolsa o un medio directo.",
+      "descripcionLarga": "La descripción puede tener hasta 500 caracteres."
+    },
+    "frecuencias": {
+      "diaria": "Diaria",
+      "semanal": "Semanal",
+      "quincenal": "Quincenal",
+      "mensual": "Mensual",
+      "bimestral": "Bimestral",
+      "trimestral": "Trimestral",
+      "anual": "Anual",
+      "personalizada": "Personalizada"
+    },
+    "unidades": {
+      "dias": "Días",
+      "semanas": "Semanas",
+      "meses": "Meses"
+    },
+    "serie": {
+      "diaria": "Diaria",
+      "semanal": "Semanal, {{diaSemana}}",
+      "quincenal": "Quincenal, días {{a}} y {{b}}",
+      "mensual": "Mensual, día {{dia}}",
+      "bimestral": "Bimestral, día {{dia}}",
+      "trimestral": "Trimestral, día {{dia}}",
+      "anual": "Anual, {{fecha}}",
+      "cada_n_dias_one": "Cada día",
+      "cada_n_dias_other": "Cada {{count}} días",
+      "cada_n_semanas_one": "Cada semana, {{diaSemana}}",
+      "cada_n_semanas_other": "Cada {{count}} semanas, {{diaSemana}}",
+      "cada_n_meses_one": "Cada mes, día {{dia}}",
+      "cada_n_meses_other": "Cada {{count}} meses, día {{dia}}"
+    },
+    "acciones": {
+      "eliminar": "Eliminar"
+    },
+    "avisos": {
+      "creada": "Regla creada.",
+      "guardada": "Cambios guardados."
+    }
   }
 }

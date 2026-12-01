@@ -1,3 +1,4 @@
+import type { Frecuencia } from "@/dominio/periodicos";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { claveBolsas } from "./bolsas";
 import { claveCierre } from "./cierre";
@@ -7,20 +8,7 @@ import { claveListas } from "./listas";
 import { clavePresupuesto } from "./presupuesto";
 import { supabase } from "./supabase";
 
-/** Frecuencias de una regla (3.6, S2). Las «cada_n_*» usan el intervalo. */
-export const frecuencias = [
-  "diaria",
-  "semanal",
-  "quincenal",
-  "mensual",
-  "bimestral",
-  "trimestral",
-  "anual",
-  "cada_n_dias",
-  "cada_n_semanas",
-  "cada_n_meses",
-] as const;
-export type Frecuencia = (typeof frecuencias)[number];
+export type { Frecuencia } from "@/dominio/periodicos";
 
 /** Datos que describen la serie de fechas de una regla. */
 export type Serie = {

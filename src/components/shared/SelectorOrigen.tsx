@@ -1,9 +1,7 @@
-import { useId, type ReactNode } from "react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useFormasGasto } from "@/datos/gastos";
-import { cn } from "@/lib/utils";
+import { Chip, GrupoChips } from "./GrupoChips";
 import { SelectorBolsa } from "./SelectorBolsa";
 
 /** Origen del pago: una bolsa o un medio directo (nunca los dos), y un canal opcional (3.3). */
@@ -42,7 +40,7 @@ export function SelectorOrigen({ valor, alCambiar, salida, error }: Props) {
         salida={valor.bolsaId ? salida : null}
         error={error}
       />
-      <Grupo
+      <GrupoChips
         id={`${id}-medio`}
         etiqueta={t("gastos.origen.medio")}
         valor={valor.medioId ?? ""}
@@ -53,9 +51,9 @@ export function SelectorOrigen({ valor, alCambiar, salida, error }: Props) {
             {m.nombre}
           </Chip>
         ))}
-      </Grupo>
+      </GrupoChips>
       {Boolean(data?.canales.length) && (
-        <Grupo
+        <GrupoChips
           id={`${id}-canal`}
           etiqueta={t("gastos.origen.canal")}
           valor={valor.canalId ?? SIN_CANAL}
@@ -69,61 +67,8 @@ export function SelectorOrigen({ valor, alCambiar, salida, error }: Props) {
               {c.nombre}
             </Chip>
           ))}
-        </Grupo>
+        </GrupoChips>
       )}
     </div>
-  );
-}
-
-function Grupo({
-  id,
-  etiqueta,
-  valor,
-  alCambiar,
-  children,
-}: {
-  id: string;
-  etiqueta: string;
-  valor: string;
-  alCambiar: (valor: string) => void;
-  children: ReactNode;
-}) {
-  return (
-    <div role="group" aria-labelledby={id} className="flex flex-col gap-xs">
-      <Label id={id} asChild>
-        <span>{etiqueta}</span>
-      </Label>
-      <RadioGroup
-        value={valor}
-        onValueChange={alCambiar}
-        aria-labelledby={id}
-        className="flex flex-wrap gap-sm"
-      >
-        {children}
-      </RadioGroup>
-    </div>
-  );
-}
-
-/** Chip de opción (DESIGN.md §4 · Chip de filtro): 44 px, activo en accent con borde primary. */
-function Chip({
-  valor,
-  activa,
-  children,
-}: {
-  valor: string;
-  activa: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <label
-      className={cn(
-        "flex min-h-touch cursor-pointer items-center gap-sm rounded-chip border px-md text-body-md",
-        activa && "border-primary bg-accent",
-      )}
-    >
-      <RadioGroupItem value={valor} />
-      {children}
-    </label>
   );
 }
