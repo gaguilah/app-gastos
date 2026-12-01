@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { CargandoApp } from "@/components/shared/CargandoApp";
+import { ContadorPendientes } from "./ContadorPendientes";
 import { barraInferior, listaMas, menuLateral } from "./navegacion";
 
 // Clase fija (no función): el Slot del tooltip no combina funciones. El activo se marca con
@@ -30,9 +31,12 @@ function MenuLateral() {
         {menuLateral.map(({ ruta, etiqueta, Icono }) => (
           <Tooltip key={ruta}>
             <TooltipTrigger asChild>
-              <NavLink to={ruta} end className={claseItemLateral}>
+              <NavLink to={ruta} end className={cn(claseItemLateral, "relative")}>
                 <Icono className="size-icono-nav shrink-0" aria-hidden="true" />
                 <span className="truncate md:max-xl:sr-only">{t(etiqueta)}</span>
+                {ruta === "/periodicos" && (
+                  <ContadorPendientes className="ml-auto md:max-xl:absolute md:max-xl:-top-xs md:max-xl:-right-xs" />
+                )}
               </NavLink>
             </TooltipTrigger>
             <TooltipContent side="right" className="xl:hidden">
@@ -96,11 +100,12 @@ function BarraInferior() {
       {reportes && enlace(reportes)}
       <Link
         to="/mas"
-        className={claseItemInferior({ isActive: enMas })}
+        className={cn(claseItemInferior({ isActive: enMas }), "relative")}
         aria-current={enMas ? "page" : undefined}
       >
         <Menu className="size-icono-nav" aria-hidden="true" />
         {t("nav.mas")}
+        <ContadorPendientes className="absolute top-0 right-sm" />
       </Link>
     </nav>
   );

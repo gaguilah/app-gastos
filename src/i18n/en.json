@@ -1233,11 +1233,90 @@
       "cada_n_meses_other": "Every {{count}} months, day {{dia}}"
     },
     "acciones": {
-      "eliminar": "Delete"
+      "eliminar": "Delete",
+      "editar": "Edit",
+      "pausar": "Pause",
+      "reanudar": "Resume"
     },
     "avisos": {
       "creada": "Rule created.",
-      "guardada": "Changes saved."
+      "guardada": "Changes saved.",
+      "pausada": "Rule paused.",
+      "reanudada": "Rule resumed.",
+      "eliminada": "Rule deleted.",
+      "confirmado": "Expense confirmed.",
+      "noConfirmado": "It couldn’t be confirmed. Try again.",
+      "omitido": "Expense skipped."
+    },
+    "nueva": "New rule",
+    "porConfirmar_one": "{{count}} to confirm",
+    "porConfirmar_other": "{{count}} to confirm",
+    "activas_one": "{{count}} active rule",
+    "activas_other": "{{count}} active rules",
+    "errorMensaje": "We couldn’t load your recurring expenses. Nothing was lost; try again in a moment.",
+    "vacio": {
+      "titulo": "No recurring expenses yet",
+      "mensaje": "Create a rule for rent, subscriptions or any expense that repeats.",
+      "crear": "Create rule"
+    },
+    "pendientes": {
+      "titulo": "Awaiting confirmation",
+      "nota": "They don’t count as spent until you confirm them.",
+      "pendiente": "Pending",
+      "confirmar": "Confirm",
+      "ajustar": "Adjust amount and confirm",
+      "omitir": "Skip this time"
+    },
+    "reglas": "Rules",
+    "columnas": {
+      "regla": "Rule",
+      "frecuencia": "Frequency",
+      "proximo": "Next",
+      "valor": "Amount",
+      "estado": "Status",
+      "acciones": "Actions"
+    },
+    "proximo": "Next: {{fecha}}",
+    "avance": "{{hechas}} of {{total}}",
+    "estado": {
+      "activa": "Active",
+      "pausada": "Paused",
+      "terminada": "Finished"
+    },
+    "pausar": {
+      "titulo": "Pause “{{titulo}}”?",
+      "mensaje": "No pending items will be created until you resume it. What’s already logged is kept.",
+      "pausar": "Pause"
+    },
+    "eliminar": {
+      "titulo": "Delete the “{{titulo}}” rule?",
+      "mensaje": "Expenses already confirmed stay in history. The rule stops creating pending items.",
+      "pendientes_one": "Its unconfirmed pending item is deleted.",
+      "pendientes_other": "Its {{count}} unconfirmed pending items are deleted.",
+      "eliminar": "Delete rule"
+    },
+    "ajustar": {
+      "valor": "Amount this time",
+      "reglaDice": "The rule says {{valor}}",
+      "enAdelante": "Use this amount from now on",
+      "confirmar": "Confirm expense"
+    },
+    "omitir": {
+      "titulo": "Skip “{{titulo}}” on {{fecha}}?",
+      "mensaje": "This expense isn’t logged or counted as spent. The rule stays active.",
+      "omitir": "Skip this time"
+    },
+    "periodico": {
+      "diaria": "Daily recurring",
+      "semanal": "Weekly recurring",
+      "quincenal": "Twice-a-month recurring",
+      "mensual": "Monthly recurring",
+      "bimestral": "Every-2-months recurring",
+      "trimestral": "Quarterly recurring",
+      "anual": "Yearly recurring",
+      "cada_n_dias": "Recurring",
+      "cada_n_semanas": "Recurring",
+      "cada_n_meses": "Recurring"
     }
   }
 }

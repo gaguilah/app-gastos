@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryRouter, RouterProvider } from "react-router";
+import { crearClienteConsultas } from "@/datos/consultas";
 import { AuthError, type Session } from "@supabase/supabase-js";
 import { supabase } from "@/datos/supabase";
 import { SesionContext } from "@/features/auth/contexto";
@@ -14,6 +16,7 @@ const sesionFalsa = { user: { id: "u1", email: "usuario-a@prueba.local" } } as S
 // Como SesionProvider: al cerrar sesión, Supabase avisa y la sesión queda en null.
 function abrir() {
   const router = createMemoryRouter(crearRutas(), { initialEntries: ["/", "/ajustes"] });
+  const cliente = crearClienteConsultas();
   function App() {
     const [sesion, setSesion] = useState<Session | null>(sesionFalsa);
     auth.signOut.mockImplementation(async () => {
@@ -21,9 +24,11 @@ function abrir() {
       return { error: null };
     });
     return (
-      <SesionContext value={{ cargando: false, sesion, recuperando: false }}>
-        <RouterProvider router={router} />
-      </SesionContext>
+      <QueryClientProvider client={cliente}>
+        <SesionContext value={{ cargando: false, sesion, recuperando: false }}>
+          <RouterProvider router={router} />
+        </SesionContext>
+      </QueryClientProvider>
     );
   }
   render(<App />);

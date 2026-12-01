@@ -2,6 +2,7 @@ import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router";
 import { useEsMovil } from "@/lib/useEsMovil";
+import { ContadorPendientes } from "./ContadorPendientes";
 import { listaMas } from "./navegacion";
 
 /** «Más» (solo móvil): en tablet y computador el menú lateral ya muestra estos destinos. */
@@ -22,6 +23,7 @@ export function Mas() {
               >
                 <Icono className="size-icono shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span className="flex-1">{t(titulo)}</span>
+                {ruta === "/periodicos" && <ContadorPendientes />}
                 <ChevronRight className="size-icono text-muted-foreground" aria-hidden="true" />
               </Link>
             </li>

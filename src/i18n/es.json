@@ -1233,11 +1233,90 @@
       "cada_n_meses_other": "Cada {{count}} meses, día {{dia}}"
     },
     "acciones": {
-      "eliminar": "Eliminar"
+      "eliminar": "Eliminar",
+      "editar": "Editar",
+      "pausar": "Pausar",
+      "reanudar": "Reanudar"
     },
     "avisos": {
       "creada": "Regla creada.",
-      "guardada": "Cambios guardados."
+      "guardada": "Cambios guardados.",
+      "pausada": "Regla pausada.",
+      "reanudada": "Regla reanudada.",
+      "eliminada": "Regla eliminada.",
+      "confirmado": "Gasto confirmado.",
+      "noConfirmado": "No se pudo confirmar. Inténtalo de nuevo.",
+      "omitido": "Gasto omitido."
+    },
+    "nueva": "Nueva regla",
+    "porConfirmar_one": "{{count}} por confirmar",
+    "porConfirmar_other": "{{count}} por confirmar",
+    "activas_one": "{{count}} regla activa",
+    "activas_other": "{{count}} reglas activas",
+    "errorMensaje": "No pudimos cargar tus gastos periódicos. Nada se perdió; vuelve a intentarlo en un momento.",
+    "vacio": {
+      "titulo": "Aún no tienes gastos periódicos",
+      "mensaje": "Crea una regla para el arriendo, las suscripciones o cualquier gasto que se repita.",
+      "crear": "Crear regla"
+    },
+    "pendientes": {
+      "titulo": "Pendientes de confirmar",
+      "nota": "No cuentan en lo gastado hasta que los confirmes.",
+      "pendiente": "Pendiente",
+      "confirmar": "Confirmar",
+      "ajustar": "Ajustar valor y confirmar",
+      "omitir": "Omitir esta vez"
+    },
+    "reglas": "Reglas",
+    "columnas": {
+      "regla": "Regla",
+      "frecuencia": "Frecuencia",
+      "proximo": "Próximo",
+      "valor": "Valor",
+      "estado": "Estado",
+      "acciones": "Acciones"
+    },
+    "proximo": "Próximo: {{fecha}}",
+    "avance": "{{hechas}} de {{total}}",
+    "estado": {
+      "activa": "Activa",
+      "pausada": "Pausada",
+      "terminada": "Terminada"
+    },
+    "pausar": {
+      "titulo": "¿Pausar «{{titulo}}»?",
+      "mensaje": "No se crearán pendientes hasta que la reanudes. Lo ya registrado se conserva.",
+      "pausar": "Pausar"
+    },
+    "eliminar": {
+      "titulo": "¿Eliminar la regla «{{titulo}}»?",
+      "mensaje": "Los gastos ya confirmados se conservan en el historial. La regla deja de generar pendientes.",
+      "pendientes_one": "Su pendiente sin confirmar se borra.",
+      "pendientes_other": "Sus {{count}} pendientes sin confirmar se borran.",
+      "eliminar": "Eliminar regla"
+    },
+    "ajustar": {
+      "valor": "Valor de esta vez",
+      "reglaDice": "La regla dice {{valor}}",
+      "enAdelante": "Usar este valor en adelante",
+      "confirmar": "Confirmar gasto"
+    },
+    "omitir": {
+      "titulo": "¿Omitir «{{titulo}}» del {{fecha}}?",
+      "mensaje": "No se registra este gasto ni cuenta en lo gastado. La regla sigue activa.",
+      "omitir": "Omitir esta vez"
+    },
+    "periodico": {
+      "diaria": "Periódico diario",
+      "semanal": "Periódico semanal",
+      "quincenal": "Periódico quincenal",
+      "mensual": "Periódico mensual",
+      "bimestral": "Periódico bimestral",
+      "trimestral": "Periódico trimestral",
+      "anual": "Periódico anual",
+      "cada_n_dias": "Periódico",
+      "cada_n_semanas": "Periódico",
+      "cada_n_meses": "Periódico"
     }
   }
 }

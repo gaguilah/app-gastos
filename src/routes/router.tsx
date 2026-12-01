@@ -19,6 +19,7 @@ const pantallas: Partial<Record<string, () => RouteObject["lazy"]>> = {
   "/categorias": () => ({ Component: async () => (await import("./Categorias")).Categorias }),
   "/ingresos": () => ({ Component: async () => (await import("./Ingresos")).Ingresos }),
   "/listas": () => ({ Component: async () => (await import("./Listas")).Listas }),
+  "/periodicos": () => ({ Component: async () => (await import("./Periodicos")).Periodicos }),
   "/presupuesto": () => ({
     Component: async () => (await import("./Presupuesto")).Presupuesto,
   }),

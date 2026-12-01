@@ -228,3 +228,6 @@ export const useConfirmarPendiente = () =>
 
 export const useOmitirPendiente = () =>
   useMutacionPeriodicos((id: string) => llamar("omitir_gasto_pendiente", { p_gasto_id: id }));
+
+/** Número de pendientes por confirmar, para el menú (S14). */
+export const useNumeroPendientes = () => usePendientes().data?.length ?? 0;
