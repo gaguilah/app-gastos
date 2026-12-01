@@ -1,4 +1,14 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Copy, Eye, Pencil, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Check,
+  Copy,
+  Eye,
+  Pencil,
+  SkipForward,
+  Trash2,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,7 +29,8 @@ import { agruparPorDia, detalleGasto } from "@/dominio/gastos";
 import { useEsComputador } from "@/lib/useEsComputador";
 import { bloqueoEdicion } from "../textos";
 
-export type AccionGasto = "detalle" | "editar" | "duplicar" | "eliminar";
+export type AccionGasto =
+  "detalle" | "editar" | "duplicar" | "eliminar" | "confirmar" | "ajustar" | "omitir";
 
 type Props = {
   gastos: Gasto[];
@@ -44,38 +55,63 @@ export function ListaGastos({ gastos, hoy, alElegir, orden, alOrdenar }: Props) 
   const categoria = (g: Gasto) =>
     g.subcategoriaNombre ? `${g.categoriaNombre} › ${g.subcategoriaNombre}` : g.categoriaNombre;
 
+  // Un pendiente no se edita ni se duplica: se confirma, se ajusta o se omite (Etapa 8, S10, S11).
+  const accionesPendiente = (g: Gasto): Accion[] => [
+    {
+      clave: "confirmar",
+      etiqueta: t("periodicos.pendientes.confirmar"),
+      icono: <Check aria-hidden="true" />,
+      alElegir: () => alElegir("confirmar", g),
+    },
+    {
+      clave: "ajustar",
+      etiqueta: t("periodicos.pendientes.ajustar"),
+      icono: <Pencil aria-hidden="true" />,
+      alElegir: () => alElegir("ajustar", g),
+    },
+    {
+      clave: "omitir",
+      etiqueta: t("periodicos.pendientes.omitir"),
+      icono: <SkipForward aria-hidden="true" />,
+      alElegir: () => alElegir("omitir", g),
+    },
+  ];
+
   const menu = (g: Gasto) => {
     const bloqueo = bloqueoEdicion(g);
-    const acciones: Accion[] = [
-      {
-        clave: "detalle",
-        etiqueta: t("gastos.acciones.detalle"),
-        icono: <Eye aria-hidden="true" />,
-        alElegir: () => alElegir("detalle", g),
-      },
-      {
-        clave: "editar",
-        etiqueta: t("gastos.acciones.editar"),
-        icono: <Pencil aria-hidden="true" />,
-        alElegir: () => alElegir("editar", g),
-        deshabilitada: bloqueo ? t(bloqueo) : undefined,
-      },
-      {
-        clave: "duplicar",
-        etiqueta: t("gastos.acciones.duplicar"),
-        icono: <Copy aria-hidden="true" />,
-        alElegir: () => alElegir("duplicar", g),
-        deshabilitada: bloqueo ? t(bloqueo) : undefined,
-      },
-      {
-        clave: "eliminar",
-        etiqueta: t("gastos.acciones.eliminar"),
-        icono: <Trash2 aria-hidden="true" />,
-        alElegir: () => alElegir("eliminar", g),
-        destructiva: true,
-        deshabilitada: g.deOtroModulo ? t("gastos.bloqueo.otroModulo") : undefined,
-      },
-    ];
+    const acciones: Accion[] =
+      g.estado === "pendiente"
+        ? accionesPendiente(g)
+        : [
+            {
+              clave: "detalle",
+              etiqueta: t("gastos.acciones.detalle"),
+              icono: <Eye aria-hidden="true" />,
+              alElegir: () => alElegir("detalle", g),
+            },
+            {
+              clave: "editar",
+              etiqueta: t("gastos.acciones.editar"),
+              icono: <Pencil aria-hidden="true" />,
+              alElegir: () => alElegir("editar", g),
+              deshabilitada: bloqueo ? t(bloqueo) : undefined,
+            },
+            {
+              clave: "duplicar",
+              etiqueta: t("gastos.acciones.duplicar"),
+              icono: <Copy aria-hidden="true" />,
+              alElegir: () => alElegir("duplicar", g),
+              deshabilitada: bloqueo ? t(bloqueo) : undefined,
+            },
+            {
+              clave: "eliminar",
+              etiqueta: t("gastos.acciones.eliminar"),
+              icono: <Trash2 aria-hidden="true" />,
+              alElegir: () => alElegir("eliminar", g),
+              destructiva: true,
+              deshabilitada: g.deOtroModulo ? t("gastos.bloqueo.otroModulo") : undefined,
+            },
+          ];
     return (
       <MenuAcciones
         titulo={g.titulo}
@@ -88,6 +124,9 @@ export function ListaGastos({ gastos, hoy, alElegir, orden, alOrdenar }: Props) 
     <span className="flex flex-wrap items-center gap-sm">
       <span className="text-title">{g.titulo}</span>
       {g.esAjuste && <Badge>{t("gastos.ajuste")}</Badge>}
+      {g.estado === "pendiente" && (
+        <Badge variant="pending">{t("periodicos.pendientes.pendiente")}</Badge>
+      )}
     </span>
   );
   const valor = (g: Gasto) => (

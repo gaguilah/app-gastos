@@ -13,6 +13,18 @@ describe("agruparPorDia", () => {
     ]);
   });
 
+  it("los pendientes salen en su día pero no suman en el total (S10)", () => {
+    const dias = agruparPorDia([
+      { fecha: "2026-11-25", valor: 28_000, estado: "confirmado" },
+      { fecha: "2026-11-25", valor: 120_000, estado: "pendiente" },
+      { fecha: "2026-11-24", valor: 85_000, estado: "pendiente" },
+    ]);
+    expect(dias.map((d) => [d.fecha, d.total, d.gastos.length])).toEqual([
+      ["2026-11-25", 28_000, 2],
+      ["2026-11-24", 0, 1],
+    ]);
+  });
+
   it("sin gastos no hay días", () => {
     expect(agruparPorDia([])).toEqual([]);
   });

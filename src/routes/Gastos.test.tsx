@@ -79,12 +79,17 @@ const fila = (extra: Record<string, unknown>) => ({
   canal_nombre: null,
   es_ajuste: false,
   de_otro_modulo: false,
+  estado: "confirmado",
+  regla_id: null,
+  regla_frecuencia: null,
   total_filas: 3,
+  total_gastos: 3,
   total_valor: 228_900,
   ...extra,
 });
 
 let filas: unknown[];
+let pendientes: unknown[] = [];
 const disponibleInicial = tablas.disponible_periodo;
 const rpc = vi.fn();
 let advertencia = false;
@@ -149,6 +154,9 @@ function falsoSupabase() {
       if (nombre === "rango_filtro") return respuesta({ desde: "2026-11-01", hasta: "2026-11-30" });
       if (nombre === "buscar_gastos") return respuesta(filas);
       if (nombre === "eliminar_gasto") return respuesta(null);
+      if (nombre === "pendientes_por_confirmar") return respuesta(pendientes);
+      if (nombre === "confirmar_gasto_pendiente" || nombre === "omitir_gasto_pendiente")
+        return respuesta(null);
       return respuesta("g-nuevo");
     }),
   });
@@ -182,6 +190,7 @@ async function llenar(dialogo: HTMLElement, { fecha = "2026-11-25", valor = "48.
 beforeEach(() => {
   vi.clearAllMocks();
   advertencia = false;
+  pendientes = [];
   datosLista();
   tablas.disponible_periodo = disponibleInicial;
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-25T15:00:00Z") });
@@ -390,6 +399,120 @@ describe("Lista de gastos", () => {
     );
     fireEvent.click(within(dialogo).getByRole("button", { name: "Eliminar gasto" }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("eliminar_gasto", { p_id: "g1" }));
+  });
+});
+
+describe("Pendientes de una regla (Etapa 8, S10, S11)", () => {
+  /** Lista con un pendiente hoy y un gasto ya confirmado de otra regla. */
+  function conPendiente() {
+    const comunes = { total_filas: 4, total_gastos: 3, total_valor: 228_900 };
+    filas = [
+      fila({
+        id: "p1",
+        titulo: "Gimnasio",
+        fecha: "2026-11-25",
+        valor: 120_000,
+        estado: "pendiente",
+        regla_id: "gim",
+        regla_frecuencia: "mensual",
+        ...comunes,
+      }),
+      ...filas.map((f) => ({ ...(f as object), ...comunes })),
+    ];
+    (filas[1] as Record<string, unknown>).regla_id = "alm";
+    (filas[1] as Record<string, unknown>).regla_frecuencia = "semanal";
+    pendientes = [
+      {
+        id: "p1",
+        titulo: "Gimnasio",
+        fecha: "2026-11-25",
+        valor: 120_000,
+        regla_id: "gim",
+        regla_valor: 125_000,
+        frecuencia: "mensual",
+        categoria_nombre: "Alimentación",
+        categoria_icono: "utensils",
+        categoria_color: "#0f766e",
+        lugar_nombre: null,
+        origen_nombre: "Débito",
+        canal_nombre: null,
+      },
+    ];
+  }
+
+  it("sale en su día con la insignia y no suma en el total del día ni del resumen", async () => {
+    conPendiente();
+    ponerMovil(true);
+    abrir("/gastos");
+    const hoy = await screen.findByRole("region", { name: "Hoy" });
+    expect(within(hoy).getByText("Gimnasio")).toBeVisible();
+    expect(within(hoy).getByText("Pendiente")).toBeVisible();
+    expect(within(hoy).getByText("$42.500")).toBeVisible();
+    expect(screen.getByText("1 – 30 nov 2026 · 3 gastos · $228.900")).toBeVisible();
+  });
+
+  it("su menú es Confirmar, Ajustar u Omitir, sin editar ni duplicar", async () => {
+    conPendiente();
+    abrir("/gastos");
+    await abrirMenu("Gimnasio");
+    const menu = await screen.findByRole("menu");
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((m) => m.textContent),
+    ).toEqual(["Confirmar", "Ajustar valor y confirmar", "Omitir esta vez"]);
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Confirmar" }));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith("confirmar_gasto_pendiente", {
+        p_gasto_id: "p1",
+        p_en_adelante: false,
+      }),
+    );
+  });
+
+  it("ajustar muestra lo que dice la regla y confirma con el valor nuevo", async () => {
+    conPendiente();
+    abrir("/gastos");
+    await abrirMenu("Gimnasio");
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Ajustar valor y confirmar" }));
+    const dialogo = await screen.findByRole("dialog", { name: "Gimnasio" });
+    expect(within(dialogo).getByText("Periódico mensual · Débito")).toBeVisible();
+    expect(await within(dialogo).findByText("La regla dice $125.000")).toBeVisible();
+    fireEvent.change(within(dialogo).getByLabelText("Valor de esta vez"), {
+      target: { value: "130.000" },
+    });
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Confirmar gasto" }));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith("confirmar_gasto_pendiente", {
+        p_gasto_id: "p1",
+        p_valor: 130_000,
+        p_en_adelante: false,
+      }),
+    );
+  });
+
+  it("omitir pide confirmación", async () => {
+    conPendiente();
+    abrir("/gastos");
+    await abrirMenu("Gimnasio");
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Omitir esta vez" }));
+    const dialogo = await screen.findByRole("alertdialog", {
+      name: "¿Omitir «Gimnasio» del Miércoles, 25 de noviembre de 2026?",
+    });
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Omitir esta vez" }));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith("omitir_gasto_pendiente", { p_gasto_id: "p1" }),
+    );
+  });
+
+  it("un gasto ya confirmado de una regla dice de cuál viene y se puede editar", async () => {
+    conPendiente();
+    abrir("/gastos");
+    await abrirMenu("Almuerzo");
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Ver detalle/ }));
+    const detalle = await screen.findByRole("dialog", { name: "Detalle del gasto" });
+    expect(within(detalle).getByText("Alimentación · Periódico semanal")).toBeVisible();
+    expect(within(detalle).getByRole("button", { name: "Editar" })).toBeVisible();
   });
 });
 

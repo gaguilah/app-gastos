@@ -64,9 +64,15 @@ export function DialogoDetalleGasto({ abierta, alCambiar, gasto, alEditar, alDup
               {gasto.esAjuste && <Badge>{t("gastos.ajuste")}</Badge>}
             </span>
             <span className="text-body-sm text-muted-foreground">
-              {gasto.subcategoriaNombre
-                ? `${gasto.categoriaNombre} › ${gasto.subcategoriaNombre}`
-                : gasto.categoriaNombre}
+              {[
+                gasto.subcategoriaNombre
+                  ? `${gasto.categoriaNombre} › ${gasto.subcategoriaNombre}`
+                  : gasto.categoriaNombre,
+                // El gasto confirmado de una regla dice de cuál viene (Etapa 8, S11).
+                gasto.reglaFrecuencia ? t(`periodicos.periodico.${gasto.reglaFrecuencia}`) : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </span>
           </div>
           <span className="font-mono text-amount-kpi tabular-nums">
