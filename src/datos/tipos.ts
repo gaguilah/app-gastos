@@ -1317,6 +1317,7 @@ export type Database = {
           created_at: string;
           descripcion: string | null;
           dia: number | null;
+          eliminada_at: string | null;
           fecha_inicio: string;
           frecuencia: string;
           id: string;
@@ -1340,6 +1341,7 @@ export type Database = {
           created_at?: string;
           descripcion?: string | null;
           dia?: number | null;
+          eliminada_at?: string | null;
           fecha_inicio: string;
           frecuencia: string;
           id?: string;
@@ -1362,6 +1364,7 @@ export type Database = {
           created_at?: string;
           descripcion?: string | null;
           dia?: number | null;
+          eliminada_at?: string | null;
           fecha_inicio?: string;
           frecuencia?: string;
           id?: string;
@@ -1687,6 +1690,39 @@ export type Database = {
         ComputedFields: never;
         Relationships: [];
       };
+      reglas_periodicas_estado: {
+        Row: {
+          bolsa_id: string | null;
+          canal_id: string | null;
+          canal_nombre: string | null;
+          categoria_color: string | null;
+          categoria_icono: string | null;
+          categoria_id: string;
+          categoria_nombre: string;
+          created_at: string;
+          descripcion: string | null;
+          dia: number | null;
+          fecha_inicio: string;
+          frecuencia: string;
+          hechas: number | null;
+          id: string;
+          intervalo: number;
+          lugar_id: string | null;
+          lugar_nombre: string | null;
+          medio_id: string | null;
+          origen_nombre: string | null;
+          pausada: boolean;
+          pendientes: number | null;
+          proxima_fecha: string;
+          repeticiones: number | null;
+          subcategoria_id: string | null;
+          terminada: boolean | null;
+          titulo: string;
+          valor: number;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
       saldos_bolsa: {
         Row: {
           bolsa_id: string;
@@ -1890,16 +1926,20 @@ export type Database = {
           de_otro_modulo: boolean;
           descripcion: string;
           es_ajuste: boolean;
+          estado: string;
           fecha: string;
           id: string;
           lugar_id: string;
           lugar_nombre: string;
           medio_id: string;
           origen_nombre: string;
+          regla_frecuencia: string;
+          regla_id: string;
           subcategoria_id: string;
           subcategoria_nombre: string;
           titulo: string;
           total_filas: number;
+          total_gastos: number;
           total_valor: number;
           valor: number;
         }[];
@@ -1973,7 +2013,7 @@ export type Database = {
         };
       };
       confirmar_gasto_pendiente: {
-        Args: { p_gasto_id: string; p_valor?: number };
+        Args: { p_en_adelante?: boolean; p_gasto_id: string; p_valor?: number };
         Returns: {
           afecta_presupuesto: boolean;
           bolsa_id: string | null;
@@ -2125,6 +2165,7 @@ export type Database = {
         Returns: undefined;
       };
       eliminar_persona: { Args: { p_id: string }; Returns: string };
+      eliminar_regla: { Args: { p_regla_id: string }; Returns: undefined };
       estado_metas: {
         Args: { p_hoy?: string };
         Returns: {
@@ -2215,6 +2256,7 @@ export type Database = {
       };
       generar_aportes_de: { Args: { p_hoy: string; p_user_id: string }; Returns: number };
       generar_cuotas_de: { Args: { p_hoy: string; p_user_id: string }; Returns: number };
+      generar_pendientes_regla: { Args: { p_hoy?: string; p_regla_id: string }; Returns: number };
       generar_periodicos_de: { Args: { p_hoy: string; p_user_id: string }; Returns: number };
       generar_plan_cuotas: { Args: { p_deuda_id: string }; Returns: number };
       guardar_gasto: {
@@ -2228,6 +2270,28 @@ export type Database = {
           p_lugar_id?: string;
           p_lugar_nombre?: string;
           p_medio_id?: string;
+          p_subcategoria_id?: string;
+          p_titulo: string;
+          p_valor: number;
+        };
+        Returns: string;
+      };
+      guardar_regla: {
+        Args: {
+          p_bolsa_id?: string;
+          p_canal_id?: string;
+          p_categoria_id: string;
+          p_descripcion?: string;
+          p_dia?: number;
+          p_fecha_inicio: string;
+          p_frecuencia: string;
+          p_hoy?: string;
+          p_id?: string;
+          p_intervalo?: number;
+          p_lugar_id?: string;
+          p_lugar_nombre?: string;
+          p_medio_id?: string;
+          p_repeticiones?: number;
           p_subcategoria_id?: string;
           p_titulo: string;
           p_valor: number;
@@ -2293,7 +2357,97 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      omitir_gasto_pendiente: {
+        Args: { p_gasto_id: string };
+        Returns: {
+          afecta_presupuesto: boolean;
+          bolsa_id: string | null;
+          canal_id: string | null;
+          categoria_color: string | null;
+          categoria_icono: string | null;
+          categoria_id: string;
+          categoria_nombre: string;
+          created_at: string;
+          cuota_id: string | null;
+          descripcion: string | null;
+          es_ajuste: boolean;
+          estado: string;
+          fecha: string;
+          fecha_programada: string | null;
+          id: string;
+          lugar_id: string | null;
+          medio_id: string | null;
+          prestamo_id: string | null;
+          regla_id: string | null;
+          saldo_real: number | null;
+          subcategoria_id: string | null;
+          subcategoria_nombre: string | null;
+          titulo: string;
+          user_id: string;
+          valor: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "gastos";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       pausar_meta: { Args: { p_meta_id: string }; Returns: undefined };
+      pausar_regla: {
+        Args: { p_regla_id: string };
+        Returns: {
+          afecta_presupuesto: boolean;
+          bolsa_id: string | null;
+          canal_id: string | null;
+          categoria_id: string;
+          created_at: string;
+          descripcion: string | null;
+          dia: number | null;
+          eliminada_at: string | null;
+          fecha_inicio: string;
+          frecuencia: string;
+          id: string;
+          intervalo: number;
+          lugar_id: string | null;
+          medio_id: string | null;
+          pausada: boolean;
+          proxima_fecha: string;
+          repeticiones: number | null;
+          subcategoria_id: string | null;
+          titulo: string;
+          user_id: string;
+          valor: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "reglas_periodicas";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      pendientes_por_confirmar: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          bolsa_id: string;
+          canal_nombre: string;
+          categoria_color: string;
+          categoria_icono: string;
+          categoria_nombre: string;
+          dia: number;
+          fecha: string;
+          frecuencia: string;
+          id: string;
+          intervalo: number;
+          lugar_nombre: string;
+          medio_id: string;
+          origen_nombre: string;
+          regla_id: string;
+          regla_valor: number;
+          titulo: string;
+          valor: number;
+        }[];
+      };
       periodo_cerrado: {
         Args: { p_periodo_id: string };
         Returns: {
@@ -2358,6 +2512,7 @@ export type Database = {
           created_at: string;
           descripcion: string | null;
           dia: number | null;
+          eliminada_at: string | null;
           fecha_inicio: string;
           frecuencia: string;
           id: string;

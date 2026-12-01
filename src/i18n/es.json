@@ -156,7 +156,7 @@
       "aporte_origen_invalido": "Elige de dónde sale el aporte.",
       "aporte_afecta_desde_bolsa": "Un aporte desde una bolsa no afecta el presupuesto.",
       "aporte_no_existe": "Ese aporte ya no existe.",
-      "pendiente_ya_confirmado": "Ese aporte ya se confirmó u omitió.",
+      "pendiente_ya_confirmado": "Ya se confirmó u omitió.",
       "periodo_abierto": "Ese período sigue abierto. Se puede destinar o volver a cerrar cuando termine.",
       "salario_con_bolsa": "El salario no entra a ninguna bolsa.",
       "salario_monto_invalido": "Lo que va al presupuesto debe estar entre $0 y el salario.",
@@ -175,7 +175,22 @@
       "gasto_no_existe": "Ese gasto ya no existe.",
       "gasto_de_otro_modulo": "Este gasto se cambia desde su módulo (periódicos, deudas o préstamos).",
       "gasto_es_ajuste": "Un ajuste de saldo no se edita; elimínalo y ajusta el saldo otra vez desde Bolsas.",
-      "filtro_periodo_invalido": "Ese período no es válido."
+      "filtro_periodo_invalido": "Ese período no es válido.",
+      "regla_no_existe": "Esa regla ya no existe.",
+      "regla_terminada": "Esta regla ya completó sus repeticiones. Solo se puede eliminar.",
+      "regla_titulo_vacio": "Escribe un título para reconocer el gasto.",
+      "regla_valor_invalido": "Escribe un valor mayor que $0.",
+      "regla_frecuencia_invalida": "Elige cada cuánto se repite.",
+      "regla_intervalo_invalido": "Escribe cada cuántos días, semanas o meses (1 o más).",
+      "regla_dia_invalido": "Elige un día entre 1 y 31.",
+      "regla_repeticiones_invalidas": "Las repeticiones deben ser 1 o más, y no menos de las que ya se generaron.",
+      "regla_inicio_invalido": "La fecha de inicio no puede ser anterior al período en curso.",
+      "regla_origen_invalido": "Elige una bolsa o un medio directo.",
+      "regla_canal_invalido": "Ese canal ya no está disponible.",
+      "regla_categoria_invalida": "Elige una categoría de gasto.",
+      "pendiente_no_pendiente": "Ese gasto ya se confirmó u omitió.",
+      "pendiente_no_omitible": "Este pendiente no se puede omitir.",
+      "gasto_pendiente": "Un gasto pendiente se confirma, se ajusta o se omite; no se edita ni se elimina."
     }
   },
   "selector": {

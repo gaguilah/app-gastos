@@ -156,7 +156,7 @@
       "aporte_origen_invalido": "Choose where the contribution comes from.",
       "aporte_afecta_desde_bolsa": "A contribution from a wallet doesn’t affect the budget.",
       "aporte_no_existe": "That contribution no longer exists.",
-      "pendiente_ya_confirmado": "That contribution was already confirmed or skipped.",
+      "pendiente_ya_confirmado": "It was already confirmed or skipped.",
       "periodo_abierto": "That period is still open. You can allocate or close it again once it ends.",
       "salario_con_bolsa": "Your salary doesn't go into any wallet.",
       "salario_monto_invalido": "The amount for the budget must be between $0 and your salary.",
@@ -175,7 +175,22 @@
       "gasto_no_existe": "That expense no longer exists.",
       "gasto_de_otro_modulo": "This expense is changed from its own section (recurring, debts or loans).",
       "gasto_es_ajuste": "A balance adjustment can't be edited; delete it and adjust the balance again from Wallets.",
-      "filtro_periodo_invalido": "That period isn't valid."
+      "filtro_periodo_invalido": "That period isn't valid.",
+      "regla_no_existe": "That rule no longer exists.",
+      "regla_terminada": "This rule already completed its repetitions. It can only be deleted.",
+      "regla_titulo_vacio": "Write a title so you can recognize the expense.",
+      "regla_valor_invalido": "Enter an amount greater than $0.",
+      "regla_frecuencia_invalida": "Choose how often it repeats.",
+      "regla_intervalo_invalido": "Enter every how many days, weeks or months (1 or more).",
+      "regla_dia_invalido": "Choose a day between 1 and 31.",
+      "regla_repeticiones_invalidas": "Repetitions must be 1 or more, and not fewer than those already created.",
+      "regla_inicio_invalido": "The start date can’t be before the current period.",
+      "regla_origen_invalido": "Choose a wallet or a direct method.",
+      "regla_canal_invalido": "That channel is no longer available.",
+      "regla_categoria_invalida": "Choose an expense category.",
+      "pendiente_no_pendiente": "That expense was already confirmed or skipped.",
+      "pendiente_no_omitible": "This pending item can’t be skipped.",
+      "gasto_pendiente": "A pending expense is confirmed, adjusted or skipped; it isn’t edited or deleted."
     }
   },
   "selector": {
