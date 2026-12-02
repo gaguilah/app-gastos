@@ -132,11 +132,9 @@ for (const locale of ["es-CO", "en-US"]) {
       await page
         .getByRole("menuitem", { name: /^(Ajustar valor y confirmar|Adjust amount and confirm)$/ })
         .or(
-          page
-            .getByRole("dialog", { name: titulo })
-            .getByRole("button", {
-              name: /^(Ajustar valor y confirmar|Adjust amount and confirm)$/,
-            }),
+          page.getByRole("dialog", { name: titulo }).getByRole("button", {
+            name: /^(Ajustar valor y confirmar|Adjust amount and confirm)$/,
+          }),
         )
         .click();
       await expect(page.getByRole("checkbox")).toBeVisible();
