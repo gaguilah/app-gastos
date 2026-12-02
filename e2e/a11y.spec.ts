@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { enlaceCierreAnterior } from "./apoyo/datos";
+import { clienteUsuario, enlaceCierreAnterior, hoyBogota, marca } from "./apoyo/datos";
 import { iniciarSesion } from "./apoyo/sesion";
 
 const sinViolaciones = async (page: Page) => {
@@ -9,6 +9,24 @@ const sinViolaciones = async (page: Page) => {
     .analyze();
   expect(r.violations).toEqual([]);
 };
+
+/** Regla mensual desde Débito que empieza hoy: deja un pendiente para revisar. */
+async function reglaConPendiente(titulo: string) {
+  const db = await clienteUsuario();
+  const categoria = await db.from("categorias").select("id").eq("nombre", "Hogar").single();
+  const debito = await db.from("formas_pago").select("id").eq("nombre", "Débito").single();
+  const hoy = hoyBogota();
+  const { error } = await db.rpc("guardar_regla", {
+    p_titulo: titulo,
+    p_valor: 10_000,
+    p_categoria_id: categoria.data!.id,
+    p_medio_id: debito.data!.id,
+    p_frecuencia: "mensual",
+    p_dia: Number(hoy.slice(8)),
+    p_fecha_inicio: hoy,
+  });
+  if (error) throw error;
+}
 
 const esMovil = (proyecto: string) => proyecto.startsWith("movil");
 
@@ -37,6 +55,7 @@ for (const locale of ["es-CO", "en-US"]) {
         "/ingresos",
         "/gastos",
         "/ahorros",
+        "/periodicos",
         "/ruta-que-no-existe",
         ...(esMovil(info.project.name) ? ["/mas"] : []),
       ];
@@ -89,12 +108,39 @@ for (const locale of ["es-CO", "en-US"]) {
         ["/ingresos", /^(Registrar ingreso|Log income)$/],
         ["/gastos", /^(Registrar gasto|Log expense)$/],
         ["/ahorros", /^(Nueva meta|New goal)$/],
+        ["/periodicos", /^(Nueva regla|New rule)$/],
       ] as const) {
         await page.goto(ruta);
         await page.getByRole("button", { name: boton }).first().click();
         await expect(page.getByRole("dialog")).toBeVisible();
         await sinViolaciones(page);
       }
+    });
+
+    test("los pendientes de Periódicos y el diálogo de ajustar no tienen violaciones", async ({
+      page,
+    }) => {
+      const titulo = `Pendiente a11y ${marca()}`;
+      await reglaConPendiente(titulo);
+      await iniciarSesion(page, "/periodicos");
+      const bloque = page.getByRole("region", {
+        name: /^(Pendientes de confirmar|Awaiting confirmation)$/,
+      });
+      await expect(bloque.getByText(titulo, { exact: true })).toBeVisible();
+      await sinViolaciones(page);
+      await bloque.getByRole("button", { name: new RegExp(titulo) }).click();
+      await page
+        .getByRole("menuitem", { name: /^(Ajustar valor y confirmar|Adjust amount and confirm)$/ })
+        .or(
+          page
+            .getByRole("dialog", { name: titulo })
+            .getByRole("button", {
+              name: /^(Ajustar valor y confirmar|Adjust amount and confirm)$/,
+            }),
+        )
+        .click();
+      await expect(page.getByRole("checkbox")).toBeVisible();
+      await sinViolaciones(page);
     });
 
     test("los filtros de Gastos no tienen violaciones", async ({ page }) => {
