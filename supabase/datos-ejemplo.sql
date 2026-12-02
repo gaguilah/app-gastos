@@ -121,7 +121,9 @@ begin
   -- Club de lectura: tuvo un gasto confirmado y luego se eliminó la regla. El gasto sigue en Gastos.
   insert into public.reglas_periodicas (titulo, valor, categoria_id, medio_id, frecuencia, dia,
                                         fecha_inicio, proxima_fecha)
-  values ('Club de lectura', 40000, entretenimiento, debito, 'mensual', 25, hoy - 6, hoy - 6)
+  -- Inicia el 25 del mes anterior para que su primera fecha ya haya pasado, sea cual sea hoy.
+  values ('Club de lectura', 40000, entretenimiento, debito, 'mensual', 25,
+          (inicio_mes - interval '1 month')::date + 24, (inicio_mes - interval '1 month')::date + 24)
   returning id into r;
   perform public.generar_pendientes_regla(r, hoy);
   select id into g from public.gastos where regla_id = r and estado = 'pendiente' order by fecha limit 1;

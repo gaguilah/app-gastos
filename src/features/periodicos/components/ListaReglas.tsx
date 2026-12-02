@@ -126,9 +126,9 @@ export function ListaReglas({ reglas, hoy, alElegir }: Props) {
   }
 
   return (
-    <ul className="grid gap-sm md:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-sm md:grid-cols-2">
       {reglas.map((r) => (
-        <li key={r.id} className="flex flex-col gap-sm rounded-card border bg-card p-md">
+        <li key={r.id} className="flex min-w-0 flex-col gap-sm rounded-card border bg-card p-md">
           <div className="flex items-center gap-sm">
             <div className="min-w-0 flex-1">{nombre(r)}</div>
             {insignia(r)}
