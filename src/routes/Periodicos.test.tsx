@@ -148,7 +148,9 @@ describe("Gastos periódicos", () => {
     expect(await screen.findByText("1 por confirmar · 2 reglas activas")).toBeVisible();
     const pendientesSec = screen.getByRole("region", { name: "Pendientes de confirmar" });
     expect(within(pendientesSec).getByText("Gimnasio")).toBeVisible();
-    expect(within(pendientesSec).getByText("Ayer · Débito")).toBeVisible();
+    // Como las tarjetas de reglas: origen bajo el título, fecha y valor en la línea de abajo.
+    expect(within(pendientesSec).getByText("Débito")).toBeVisible();
+    expect(within(pendientesSec).getByText("Ayer")).toBeVisible();
     expect(within(pendientesSec).getByText("$120.000")).toBeVisible();
     const filas = screen.getAllByRole("row").slice(1);
     expect(within(filas[0]!).getByText("Mensual, día 1")).toBeVisible();
