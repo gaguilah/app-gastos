@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { HandCoins } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { AvisoError } from "@/components/shared/AvisoError";
@@ -10,7 +11,7 @@ import { Campo } from "@/components/shared/Campo";
 import { CampoLugar } from "@/components/shared/CampoLugar";
 import { CampoMonto } from "@/components/shared/CampoMonto";
 import { SelectorCategoria } from "@/components/shared/SelectorCategoria";
-import { SelectorOrigen } from "@/components/shared/SelectorOrigen";
+import { SelectorOrigen, type ValorOrigen } from "@/components/shared/SelectorOrigen";
 import { Ventana } from "@/components/shared/Ventana";
 import { useGuardarGasto, type Gasto } from "@/datos/gastos";
 import { usePresupuesto } from "@/datos/presupuesto";
@@ -70,19 +71,33 @@ type Props = {
   gasto?: Gasto;
   /** En edición, el botón Eliminar del pie. */
   alEliminar?: () => void;
+  /** Atajo «¿Es un préstamo?» (Etapa 9, S2): lleva lo escrito al formulario de préstamo. */
+  alEsPrestamo?: (datos: { valor?: number; fecha: string; origen: ValorOrigen }) => void;
 };
 
 /**
  * Nuevo, editar o duplicar gasto (3.3, DESIGN.md §1 «Pocos toques»): empieza por el valor y la
  * fecha es hoy. Duplicar copia todo con la fecha de hoy (S15).
  */
-export function FormularioGasto({ abierta, alCambiar, hoy, modo, gasto, alEliminar }: Props) {
+export function FormularioGasto({
+  abierta,
+  alCambiar,
+  hoy,
+  modo,
+  gasto,
+  alEliminar,
+  alEsPrestamo,
+}: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const guardar = useGuardarGasto();
   const { data: presupuesto } = usePresupuesto();
   const editar = modo === "editar" && gasto;
-  const { register, handleSubmit, control, formState } = useForm<Entrada, unknown, Valores>({
+  const { register, handleSubmit, control, formState, getValues } = useForm<
+    Entrada,
+    unknown,
+    Valores
+  >({
     resolver: zodResolver(esquema(hoy)),
     defaultValues: {
       valor: gasto?.valor,
@@ -192,6 +207,19 @@ export function FormularioGasto({ abierta, alCambiar, hoy, modo, gasto, alElimin
             />
           )}
         />
+        {alEsPrestamo && modo === "nuevo" && (
+          <Button
+            variant="link"
+            className="h-auto self-start whitespace-normal text-left"
+            onClick={() => {
+              const { valor: v, fecha, origen: o } = getValues();
+              alEsPrestamo({ valor: v, fecha, origen: o });
+            }}
+          >
+            <HandCoins aria-hidden="true" />
+            {t("gastos.atajo.prestamo")}
+          </Button>
+        )}
         <Campo
           etiqueta={t("gastos.formulario.titulo")}
           placeholder={t("gastos.formulario.tituloEjemplo")}

@@ -274,6 +274,22 @@ describe("Registrar gasto", () => {
     );
   });
 
+  it("«¿Es un préstamo?» pasa al formulario de préstamo con el valor, la fecha y el origen", async () => {
+    abrir();
+    const dialogo = await screen.findByRole("dialog", { name: "Nuevo gasto" });
+    await llenar(dialogo, { fecha: "2026-11-20", valor: "80.000" });
+    fireEvent.click(
+      within(dialogo).getByRole("button", {
+        name: "¿Es un préstamo que hiciste? Regístralo en Préstamos",
+      }),
+    );
+    const prestamo = await screen.findByRole("dialog", { name: "Nuevo préstamo" });
+    expect(within(prestamo).getByLabelText("Valor prestado")).toHaveValue("80.000");
+    expect(within(prestamo).getByLabelText("Fecha del préstamo")).toHaveValue("2026-11-20");
+    expect(await within(prestamo).findByRole("radio", { name: "Débito" })).toBeChecked();
+    expect(screen.queryByRole("dialog", { name: "Nuevo gasto" })).not.toBeInTheDocument();
+  });
+
   it("un gasto atrasado que deja el sobrante negativo avisa con enlace al cierre", async () => {
     advertencia = true;
     const advertir = vi.spyOn(toast, "warning");

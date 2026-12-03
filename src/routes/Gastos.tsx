@@ -24,6 +24,10 @@ import { diaBogota, rangoPeriodo } from "@/dominio/fechas";
 import { DialogoDetalleGasto } from "@/features/gastos/components/DialogoDetalleGasto";
 import { DialogoEliminarGasto } from "@/features/gastos/components/DialogoEliminarGasto";
 import { FormularioGasto } from "@/features/gastos/components/FormularioGasto";
+import {
+  FormularioPrestamo,
+  type InicialPrestamo,
+} from "@/features/prestamos/components/FormularioPrestamo";
 import { ListaGastos, type AccionGasto } from "@/features/gastos/components/ListaGastos";
 import { PanelFiltros } from "@/features/gastos/components/PanelFiltros";
 import { filtrosActivos, filtrosAUrl, filtrosDeUrl } from "@/features/gastos/filtrosUrl";
@@ -31,7 +35,10 @@ import { useEsComputador } from "@/lib/useEsComputador";
 import { useEsMovil } from "@/lib/useEsMovil";
 
 type Abierta =
-  { accion: "nuevo" } | { accion: Exclude<AccionGasto, "confirmar">; gasto: Gasto } | null;
+  | { accion: "nuevo" }
+  | { accion: "prestamo"; inicial: InicialPrestamo }
+  | { accion: Exclude<AccionGasto, "confirmar">; gasto: Gasto }
+  | null;
 
 /** Filas por página en la tabla del computador y por «Ver más» en móvil y tablet (S9). */
 const POR_PAGINA = 25;
@@ -97,7 +104,7 @@ export function Gastos() {
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
 
   const nuevo = pathname === "/gastos/nuevo";
-  const ventana: Abierta = nuevo ? { accion: "nuevo" } : abierta;
+  const ventana: Abierta = nuevo && !abierta ? { accion: "nuevo" } : abierta;
   const cerrar = (valor: boolean) => {
     if (valor) return;
     setAbierta(null);
@@ -276,7 +283,16 @@ export function Gastos() {
       )}
 
       {ventana?.accion === "nuevo" && (
-        <FormularioGasto abierta alCambiar={cerrar} hoy={hoy} modo="nuevo" />
+        <FormularioGasto
+          abierta
+          alCambiar={cerrar}
+          hoy={hoy}
+          modo="nuevo"
+          alEsPrestamo={(inicial) => setAbierta({ accion: "prestamo", inicial })}
+        />
+      )}
+      {ventana?.accion === "prestamo" && (
+        <FormularioPrestamo abierta alCambiar={cerrar} hoy={hoy} inicial={ventana.inicial} />
       )}
       {(ventana?.accion === "editar" || ventana?.accion === "duplicar") && (
         <FormularioGasto

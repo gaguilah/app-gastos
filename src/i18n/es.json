@@ -236,7 +236,10 @@
   },
   "selector": {
     "icono": "Ícono",
-    "color": "Color"
+    "color": "Color",
+    "persona": {
+      "crear": "Crear «{{nombre}}»"
+    }
   },
   "iconos": {
     "utensils": "Comida",
@@ -1203,6 +1206,9 @@
     "vacioFiltros": {
       "titulo": "No hay gastos con estos filtros",
       "mensaje": "Prueba con otro período o quita algún filtro. También puedes registrar un gasto nuevo."
+    },
+    "atajo": {
+      "prestamo": "¿Es un préstamo que hiciste? Regístralo en Préstamos"
     }
   },
   "periodicos": {
@@ -1358,6 +1364,119 @@
       "cada_n_dias": "Periódico",
       "cada_n_semanas": "Periódico",
       "cada_n_meses": "Periódico"
+    }
+  },
+  "prestamos": {
+    "titulo": "Préstamos que hago",
+    "nuevo": "Nuevo préstamo",
+    "porCobrar": "Por cobrar {{valor}}",
+    "abiertos_one": "{{count}} abierto",
+    "abiertos_other": "{{count}} abiertos",
+    "errorMensaje": "No pudimos cargar tus préstamos. Nada se perdió; vuelve a intentarlo en un momento.",
+    "vacio": {
+      "titulo": "No has prestado dinero",
+      "mensaje": "Cuando prestes dinero, regístralo aquí para llevar lo que te deben y sus pagos.",
+      "crear": "Registrar préstamo"
+    },
+    "prestadoEl": "Prestado el {{fecha}}",
+    "acordado": "Acordado para el {{fecha}}",
+    "deMonto": "De {{monto}}",
+    "saldoValor": "Saldo {{valor}}",
+    "estado": {
+      "pendiente": "Pendiente",
+      "parcial": "Parcial",
+      "pagado": "Pagado",
+      "no_recuperado": "No recuperado"
+    },
+    "columnas": {
+      "persona": "Persona",
+      "prestado": "Prestado",
+      "monto": "Monto",
+      "saldo": "Saldo",
+      "estado": "Estado",
+      "acciones": "Acciones"
+    },
+    "acciones": {
+      "detalle": "Ver detalle",
+      "pago": "Registrar pago",
+      "pagado": "Marcar como pagado",
+      "editar": "Editar",
+      "no_recuperado": "Marcar como no recuperado",
+      "recuperar": "Volver a por cobrar",
+      "eliminar": "Eliminar"
+    },
+    "formulario": {
+      "nuevo": "Nuevo préstamo",
+      "editar": "Editar préstamo",
+      "nota": "El préstamo sale como un gasto «Préstamo realizado»: descuenta de la bolsa y del presupuesto.",
+      "persona": "Persona",
+      "personaEjemplo": "Ej.: Andrés",
+      "valor": "Valor prestado",
+      "fecha": "Fecha del préstamo",
+      "fechaAcordada": "Fecha acordada de pago (opcional)",
+      "notaCampo": "Nota (opcional)",
+      "yaCobrado": "Ya te pagaron {{valor}}: el valor no puede ser menor.",
+      "guardar": "Guardar préstamo",
+      "guardarCambios": "Guardar cambios",
+      "personaRequerida": "Escribe o elige a quién le prestaste.",
+      "personaLarga": "El nombre puede tener hasta 120 caracteres.",
+      "valorRequerido": "Escribe un valor mayor que $0.",
+      "menorCobrado": "El valor no puede ser menor que lo que ya te pagaron.",
+      "fechaRequerida": "Elige la fecha del préstamo.",
+      "fechaFutura": "La fecha no puede ser futura.",
+      "acordadaAnterior": "La fecha acordada no puede ser anterior al préstamo.",
+      "origenRequerido": "Elige una bolsa o un medio directo.",
+      "notaLarga": "La nota puede tener hasta 500 caracteres."
+    },
+    "pago": {
+      "titulo": "Registrar pago de {{nombre}}",
+      "tituloPagado": "Marcar como pagado · {{nombre}}",
+      "saldoActual": "Te debe {{valor}}.",
+      "valor": "Valor recibido",
+      "fecha": "Fecha del pago",
+      "destino": "Entra a",
+      "quedaria": "Quedaría un saldo de {{valor}}.",
+      "quedaPagado": "El préstamo queda pagado.",
+      "ayuda": "Es dinero tuyo que vuelve: no cuenta en tus estadísticas de ingresos.",
+      "guardar": "Registrar pago",
+      "valorRequerido": "Escribe un valor mayor que $0.",
+      "excedeSaldo": "El pago no puede ser mayor que el saldo.",
+      "fechaRequerida": "Elige la fecha del pago.",
+      "fechaFutura": "La fecha no puede ser futura.",
+      "fechaAnterior": "La fecha no puede ser anterior al préstamo.",
+      "destinoRequerido": "Elige una bolsa o «Ninguna bolsa»."
+    },
+    "noRecuperado": {
+      "titulo": "¿Marcar el préstamo de {{nombre}} como no recuperado?",
+      "mensaje": "El saldo de {{valor}} queda como pérdida. No se descuenta otra vez y puedes deshacerlo desde el menú.",
+      "marcar": "Marcar como no recuperado"
+    },
+    "eliminar": {
+      "titulo": "¿Eliminar el préstamo de {{nombre}}?",
+      "sinPagos": "Se quita el préstamo de {{monto}} y su gasto vuelve a la bolsa y al presupuesto. La persona se conserva.",
+      "conPagos_one": "Se quitan el préstamo de {{monto}} y su pago de {{cobrado}}; la bolsa y el presupuesto quedan como antes. La persona se conserva.",
+      "conPagos_other": "Se quitan el préstamo de {{monto}} y sus {{count}} pagos por {{cobrado}}; la bolsa y el presupuesto quedan como antes. La persona se conserva.",
+      "eliminar": "Eliminar préstamo"
+    },
+    "detalle": {
+      "saldo": "Saldo por cobrar",
+      "avance": "Te han pagado {{cobrado}} de {{monto}}.",
+      "fecha": "Fecha del préstamo",
+      "fechaAcordada": "Fecha acordada",
+      "origen": "Salió de",
+      "nota": "Nota",
+      "pagos": "Pagos recibidos",
+      "sinPagos": "Aún no hay pagos.",
+      "errorPagos": "No pudimos cargar los pagos."
+    },
+    "avisos": {
+      "creado": "Préstamo registrado.",
+      "guardado": "Cambios guardados.",
+      "pago": "Pago registrado.",
+      "pagado": "Préstamo pagado.",
+      "noRecuperado": "Préstamo marcado como no recuperado.",
+      "recuperado": "El préstamo volvió a por cobrar.",
+      "eliminado": "Préstamo eliminado."
     }
   }
 }

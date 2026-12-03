@@ -236,7 +236,10 @@
   },
   "selector": {
     "icono": "Icon",
-    "color": "Color"
+    "color": "Color",
+    "persona": {
+      "crear": "Create «{{nombre}}»"
+    }
   },
   "iconos": {
     "utensils": "Food",
@@ -1203,6 +1206,9 @@
     "vacioFiltros": {
       "titulo": "No expenses match these filters",
       "mensaje": "Try another period or remove a filter. You can also record a new expense."
+    },
+    "atajo": {
+      "prestamo": "Is it a loan you made? Record it in Loans"
     }
   },
   "periodicos": {
@@ -1358,6 +1364,119 @@
       "cada_n_dias": "Recurring",
       "cada_n_semanas": "Recurring",
       "cada_n_meses": "Recurring"
+    }
+  },
+  "prestamos": {
+    "titulo": "Loans I make",
+    "nuevo": "New loan",
+    "porCobrar": "To collect {{valor}}",
+    "abiertos_one": "{{count}} open",
+    "abiertos_other": "{{count}} open",
+    "errorMensaje": "We couldn't load your loans. Nothing was lost; try again in a moment.",
+    "vacio": {
+      "titulo": "You haven't lent any money",
+      "mensaje": "When you lend money, record it here to track what you're owed and its payments.",
+      "crear": "Record loan"
+    },
+    "prestadoEl": "Lent on {{fecha}}",
+    "acordado": "Due {{fecha}}",
+    "deMonto": "Of {{monto}}",
+    "saldoValor": "Balance {{valor}}",
+    "estado": {
+      "pendiente": "Pending",
+      "parcial": "Partial",
+      "pagado": "Paid",
+      "no_recuperado": "Not recovered"
+    },
+    "columnas": {
+      "persona": "Person",
+      "prestado": "Lent",
+      "monto": "Amount",
+      "saldo": "Balance",
+      "estado": "Status",
+      "acciones": "Actions"
+    },
+    "acciones": {
+      "detalle": "View details",
+      "pago": "Record payment",
+      "pagado": "Mark as paid",
+      "editar": "Edit",
+      "no_recuperado": "Mark as not recovered",
+      "recuperar": "Back to to-collect",
+      "eliminar": "Delete"
+    },
+    "formulario": {
+      "nuevo": "New loan",
+      "editar": "Edit loan",
+      "nota": "The loan is recorded as a «Loan made» expense: it comes out of the wallet and the budget.",
+      "persona": "Person",
+      "personaEjemplo": "E.g. Andrés",
+      "valor": "Amount lent",
+      "fecha": "Loan date",
+      "fechaAcordada": "Agreed payment date (optional)",
+      "notaCampo": "Note (optional)",
+      "yaCobrado": "You've been paid {{valor}}: the amount can't be lower.",
+      "guardar": "Save loan",
+      "guardarCambios": "Save changes",
+      "personaRequerida": "Type or choose who you lent to.",
+      "personaLarga": "The name can be up to 120 characters.",
+      "valorRequerido": "Enter an amount greater than $0.",
+      "menorCobrado": "The amount can't be lower than what you've been paid.",
+      "fechaRequerida": "Choose the loan date.",
+      "fechaFutura": "The date can't be in the future.",
+      "acordadaAnterior": "The agreed date can't be before the loan.",
+      "origenRequerido": "Choose a wallet or a direct method.",
+      "notaLarga": "The note can be up to 500 characters."
+    },
+    "pago": {
+      "titulo": "Record payment from {{nombre}}",
+      "tituloPagado": "Mark as paid · {{nombre}}",
+      "saldoActual": "They owe you {{valor}}.",
+      "valor": "Amount received",
+      "fecha": "Payment date",
+      "destino": "Goes to",
+      "quedaria": "Remaining balance would be {{valor}}.",
+      "quedaPagado": "The loan will be paid off.",
+      "ayuda": "It's your own money coming back: it doesn't count in your income statistics.",
+      "guardar": "Record payment",
+      "valorRequerido": "Enter an amount greater than $0.",
+      "excedeSaldo": "The payment can't be greater than the balance.",
+      "fechaRequerida": "Choose the payment date.",
+      "fechaFutura": "The date can't be in the future.",
+      "fechaAnterior": "The date can't be before the loan.",
+      "destinoRequerido": "Choose a wallet or «No wallet»."
+    },
+    "noRecuperado": {
+      "titulo": "Mark {{nombre}}'s loan as not recovered?",
+      "mensaje": "The balance of {{valor}} is recorded as a loss. Nothing is deducted again, and you can undo it from the menu.",
+      "marcar": "Mark as not recovered"
+    },
+    "eliminar": {
+      "titulo": "Delete {{nombre}}'s loan?",
+      "sinPagos": "The {{monto}} loan is removed and its expense goes back to the wallet and the budget. The person is kept.",
+      "conPagos_one": "The {{monto}} loan and its {{cobrado}} payment are removed; the wallet and the budget go back to how they were. The person is kept.",
+      "conPagos_other": "The {{monto}} loan and its {{count}} payments totaling {{cobrado}} are removed; the wallet and the budget go back to how they were. The person is kept.",
+      "eliminar": "Delete loan"
+    },
+    "detalle": {
+      "saldo": "Balance to collect",
+      "avance": "You've been paid {{cobrado}} of {{monto}}.",
+      "fecha": "Loan date",
+      "fechaAcordada": "Agreed date",
+      "origen": "Paid from",
+      "nota": "Note",
+      "pagos": "Payments received",
+      "sinPagos": "No payments yet.",
+      "errorPagos": "We couldn't load the payments."
+    },
+    "avisos": {
+      "creado": "Loan recorded.",
+      "guardado": "Changes saved.",
+      "pago": "Payment recorded.",
+      "pagado": "Loan paid off.",
+      "noRecuperado": "Loan marked as not recovered.",
+      "recuperado": "The loan is back to to-collect.",
+      "eliminado": "Loan deleted."
     }
   }
 }
