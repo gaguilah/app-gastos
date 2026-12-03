@@ -106,8 +106,9 @@ function BotonFila({
   );
 }
 
-const fila =
-  "flex flex-wrap items-center justify-between gap-x-sm gap-y-xs border-t py-xs pr-xs pl-md min-h-touch first:border-t-0";
+// Todas las filas tienen la misma forma (sin saltos de línea según el ancho): texto a la izquierda
+// que se corta con «…», cifras y estado a la derecha, y el hueco de la acción al final.
+const fila = "flex items-center gap-sm border-t py-xs pr-xs pl-md min-h-touch first:border-t-0";
 
 /**
  * Detalle con saldo, avance, última cuota estimada, la lista de cuotas, los abonos y el dinero
@@ -128,6 +129,7 @@ export function DialogoDetalleDeuda({
   const { t, i18n } = useTranslation();
   const cuotas = useCuotas(deuda.id);
   const abonos = useAbonos(deuda.id);
+  const hayDeshacible = cuotas.data?.some((c) => c.deshacible) ?? false;
   const conRecibido = deuda.tipo !== "tarjeta";
   const recibido = useRecibido(conRecibido ? deuda.id : undefined);
   const estado = estadoDeuda(deuda);
@@ -209,30 +211,32 @@ export function DialogoDetalleDeuda({
             <ul className="flex flex-col rounded-card border">
               {cuotas.data.map((c) => (
                 <li key={c.id} className={fila}>
-                  <span className="flex min-w-0 flex-col">
-                    <span className="text-body-md">
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-body-md">
                       {t("deudas.cuota", { n: c.numero, total: cuotas.data.length })}
                     </span>
-                    <span className="text-body-sm text-muted-foreground">
+                    <span className="truncate text-body-sm text-muted-foreground">
                       {fechaLarga(c.fecha, i18n.language)}
                     </span>
                   </span>
-                  <span className="flex items-center gap-sm">
+                  <span className="flex shrink-0 flex-col items-end gap-xs">
                     <span className="font-mono text-body-md whitespace-nowrap tabular-nums">
                       {formatearPesos(c.valor)}
                     </span>
                     <Badge variant={varianteCuota[c.estado]}>
                       {t(`deudas.estadoCuota.${c.estado}`)}
                     </Badge>
-                    {c.deshacible && (
-                      <BotonFila
-                        etiqueta={t("deudas.detalle.deshacerCuota", { n: c.numero })}
-                        alElegir={() => alDeshacerCuota(c)}
-                      >
-                        <Undo2 aria-hidden="true" />
-                      </BotonFila>
-                    )}
                   </span>
+                  {c.deshacible ? (
+                    <BotonFila
+                      etiqueta={t("deudas.detalle.deshacerCuota", { n: c.numero })}
+                      alElegir={() => alDeshacerCuota(c)}
+                    >
+                      <Undo2 aria-hidden="true" />
+                    </BotonFila>
+                  ) : (
+                    hayDeshacible && <span aria-hidden="true" className="size-touch shrink-0" />
+                  )}
                 </li>
               ))}
             </ul>
@@ -246,8 +250,10 @@ export function DialogoDetalleDeuda({
             <ul className="flex flex-col rounded-card border">
               {abonos.data.map((a) => (
                 <li key={a.id} className={fila}>
-                  <span className="text-body-md">{fechaLarga(a.fecha, i18n.language)}</span>
-                  <span className="flex items-center gap-xs">
+                  <span className="min-w-0 flex-1 truncate text-body-md">
+                    {fechaLarga(a.fecha, i18n.language)}
+                  </span>
+                  <span className="flex shrink-0 items-center gap-xs">
                     <span className="font-mono text-body-md whitespace-nowrap tabular-nums">
                       {formatearPesos(a.valor)}
                     </span>
@@ -272,7 +278,7 @@ export function DialogoDetalleDeuda({
             </h3>
             {recibido.data ? (
               <div className={`${fila} rounded-card border`}>
-                <span className="flex min-w-0 flex-col">
+                <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-body-md">
                     {recibido.data.bolsaNombre ?? t("ingresos.formulario.sinBolsa")}
                   </span>
@@ -284,7 +290,7 @@ export function DialogoDetalleDeuda({
                     )}
                   </span>
                 </span>
-                <span className="flex items-center gap-xs">
+                <span className="flex shrink-0 items-center gap-xs">
                   <span className="font-mono text-body-md whitespace-nowrap text-success tabular-nums">
                     {formatearPesos(recibido.data.valor, { signo: true })}
                   </span>

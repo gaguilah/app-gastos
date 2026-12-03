@@ -258,15 +258,17 @@ export function DialogoDetallePrestamo({
               {cobros.data.map((c) => (
                 <li
                   key={c.id}
-                  className="flex flex-wrap items-center justify-between gap-x-sm gap-y-xs border-t py-xs pr-xs pl-md first:border-t-0"
+                  className="flex min-h-touch items-center gap-sm border-t py-xs pr-xs pl-md first:border-t-0"
                 >
-                  <span className="flex min-w-0 flex-col">
-                    <span className="text-body-md">{fechaLarga(c.fecha, i18n.language)}</span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-body-md">
+                      {fechaLarga(c.fecha, i18n.language)}
+                    </span>
                     <span className="truncate text-body-sm text-muted-foreground">
                       {c.bolsaNombre ?? t("ingresos.formulario.sinBolsa")}
                     </span>
                   </span>
-                  <span className="flex items-center gap-xs">
+                  <span className="flex shrink-0 items-center gap-xs">
                     <span className="font-mono text-body-md whitespace-nowrap text-success tabular-nums">
                       {formatearPesos(c.valor, { signo: true })}
                     </span>
