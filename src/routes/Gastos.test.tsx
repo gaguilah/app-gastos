@@ -51,7 +51,7 @@ const tablas: Record<string, unknown> = {
   uso_categorias: [],
   formas_pago: [
     { id: "deb", nombre: "Débito", clase: "medio" },
-    { id: "cre", nombre: "Crédito", clase: "medio" },
+    { id: "cre", nombre: "Crédito", clase: "medio", clave_sistema: "credito" },
     { id: "bre", nombre: "Bre-B", clase: "canal" },
   ],
   uso_lugares: [],

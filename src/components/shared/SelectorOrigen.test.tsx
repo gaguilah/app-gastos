@@ -16,7 +16,7 @@ function falsoSupabase() {
               in: () =>
                 resultado([
                   { id: "m1", nombre: "Débito", clase: "medio" },
-                  { id: "m2", nombre: "Crédito", clase: "medio" },
+                  { id: "m2", nombre: "Crédito", clase: "medio", clave_sistema: "credito" },
                   { id: "m3", nombre: "Transferencia", clase: "medio" },
                   { id: "c1", nombre: "Bre-B", clase: "canal" },
                   { id: "f1", nombre: "Efectivo", clase: "bolsa" },

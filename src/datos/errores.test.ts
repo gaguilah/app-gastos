@@ -24,6 +24,19 @@ describe("claveErrorDatos", () => {
     expect(claveErrorDatos({ code: "23514", message: "otra regla" })).toBe("errores.datoInvalido");
   });
 
+  it("4 dígitos seguidos en una tarjeta o en una deuda dicen que no se guardan datos de tarjetas", () => {
+    const tarjeta =
+      'new row for relation "personas" violates check constraint "personas_tarjeta_digitos_check"';
+    const deuda =
+      'new row for relation "deudas" violates check constraint "deudas_nota_digitos_check"';
+    expect(claveErrorDatos({ code: "23514", message: tarjeta })).toBe(
+      "errores.servidor.persona_digitos_tarjeta",
+    );
+    expect(claveErrorDatos({ code: "23514", message: deuda })).toBe(
+      "errores.servidor.deuda_digitos",
+    );
+  });
+
   it("sin red", () => {
     expect(claveErrorDatos(new TypeError("Failed to fetch"))).toBe("errores.sinRed");
   });

@@ -185,3 +185,24 @@ export function useMarcarDistintos() {
     if (error) throw error;
   });
 }
+
+export type PersonaSugerida = { id: string; nombre: string };
+
+/**
+ * Personas o entidades activas de un tipo, por nombre, para elegir en Préstamos (persona) y Deudas
+ * (banco, tarjeta, persona). Lo escrito que no esté se crea al guardar (Etapa 9, S1 y S9).
+ */
+export function usePersonasDeTipo(tipo: "persona" | "banco" | "tarjeta") {
+  return useQuery({
+    queryKey: [...claveListas, "personas-tipo", tipo],
+    queryFn: async (): Promise<PersonaSugerida[]> => {
+      const { data, error } = await supabase
+        .from("personas")
+        .select("id, nombre")
+        .eq("archivada", false)
+        .eq("tipo", tipo);
+      if (error) throw error;
+      return data.sort((a, b) => a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" }));
+    },
+  });
+}
