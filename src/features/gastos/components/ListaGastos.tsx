@@ -9,6 +9,7 @@ import {
   Pencil,
   SkipForward,
   Trash2,
+  Undo2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
@@ -38,7 +39,9 @@ export type AccionGasto =
   | "confirmar"
   | "ajustar"
   | "omitir"
-  | "ver_modulo";
+  | "ver_modulo"
+  | "deshacer_cuota"
+  | "eliminar_abono";
 
 /** Un gasto de un préstamo, una cuota o un abono solo se cambia en su módulo (Etapa 9, S8 y S14). */
 const moduloDe = (g: Gasto) => (g.prestamoId ? "prestamo" : g.deudaId ? "deuda" : null);
@@ -109,6 +112,26 @@ export function ListaGastos({ gastos, hoy, alElegir, orden, alOrdenar }: Props) 
             icono: <ExternalLink aria-hidden="true" />,
             alElegir: () => alElegir("ver_modulo", g),
           },
+          // Una cuota pagada se deshace y un abono se elimina desde aquí también (S27, S28).
+          ...(modulo === "deuda"
+            ? [
+                g.cuotaNumero
+                  ? {
+                      clave: "deshacer_cuota",
+                      etiqueta: t("gastos.acciones.deshacer_cuota"),
+                      icono: <Undo2 aria-hidden="true" />,
+                      alElegir: () => alElegir("deshacer_cuota", g),
+                      destructiva: true,
+                    }
+                  : {
+                      clave: "eliminar_abono",
+                      etiqueta: t("gastos.acciones.eliminar_abono"),
+                      icono: <Trash2 aria-hidden="true" />,
+                      alElegir: () => alElegir("eliminar_abono", g),
+                      destructiva: true,
+                    },
+              ]
+            : []),
         ];
 
   const menu = (g: Gasto) => {

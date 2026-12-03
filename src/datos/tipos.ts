@@ -29,6 +29,7 @@ export type Database = {
           deuda_id: string;
           fecha: string;
           id: string;
+          modo: string | null;
           nota: string | null;
           user_id: string;
           valor: number;
@@ -39,6 +40,7 @@ export type Database = {
           deuda_id: string;
           fecha: string;
           id?: string;
+          modo?: string | null;
           nota?: string | null;
           user_id?: string;
           valor: number;
@@ -48,6 +50,7 @@ export type Database = {
           deuda_id?: string;
           fecha?: string;
           id?: string;
+          modo?: string | null;
           nota?: string | null;
           user_id?: string;
           valor?: number;
@@ -2325,6 +2328,9 @@ export type Database = {
       };
       eliminar_categoria: { Args: { p_id: string }; Returns: string };
       eliminar_destino: { Args: { p_movimiento_id: string }; Returns: undefined };
+      deshacer_cuota: { Args: { p_gasto_id: string; p_hoy?: string }; Returns: string };
+      eliminar_abono: { Args: { p_abono_id: string; p_hoy?: string }; Returns: undefined };
+      eliminar_cobro: { Args: { p_ingreso_id: string }; Returns: undefined };
       eliminar_deuda: { Args: { p_deuda_id: string }; Returns: undefined };
       eliminar_forma_pago: { Args: { p_id: string }; Returns: string };
       eliminar_gasto: { Args: { p_id: string }; Returns: undefined };
@@ -2335,7 +2341,19 @@ export type Database = {
       };
       eliminar_persona: { Args: { p_id: string }; Returns: string };
       eliminar_prestamo: { Args: { p_prestamo_id: string }; Returns: undefined };
+      eliminar_recibido: { Args: { p_deuda_id: string }; Returns: undefined };
       eliminar_regla: { Args: { p_regla_id: string }; Returns: undefined };
+      editar_cobro: {
+        Args: {
+          p_bolsa_id?: string;
+          p_fecha: string;
+          p_hoy?: string;
+          p_ingreso_id: string;
+          p_suma_presupuesto?: boolean;
+          p_valor: number;
+        };
+        Returns: string;
+      };
       error_origen: {
         Args: {
           p_bolsa_ant?: string;
@@ -2496,6 +2514,15 @@ export type Database = {
           p_nota?: string;
           p_persona_id?: string;
           p_persona_nombre?: string;
+          p_valor: number;
+        };
+        Returns: string;
+      };
+      guardar_recibido: {
+        Args: {
+          p_bolsa_id?: string;
+          p_deuda_id: string;
+          p_suma_presupuesto?: boolean;
           p_valor: number;
         };
         Returns: string;

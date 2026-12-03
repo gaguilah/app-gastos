@@ -1,3 +1,4 @@
+import { Pencil, Plus, Trash2, Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -5,7 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AvisoError } from "@/components/shared/AvisoError";
 import { Ventana } from "@/components/shared/Ventana";
-import { useCuotas, useEliminarDeuda, type Cuota, type Deuda } from "@/datos/deudas";
+import {
+  useAbonos,
+  useCuotas,
+  useEliminarDeuda,
+  useRecibido,
+  type Abono,
+  type Cuota,
+  type Deuda,
+  type Recibido,
+} from "@/datos/deudas";
 import { formatearPesos, porcentajeUsado } from "@/dominio/dinero";
 import { fechaLarga, mesAnio } from "@/dominio/fechas";
 import { estadoDeuda, nombreDeuda, varianteDeuda } from "../estado";
@@ -70,18 +80,56 @@ const varianteCuota: Record<Cuota["estado"], "ok" | "pending" | "neutral"> = {
   futura: "neutral",
 };
 
-type PropsDetalle = Props & { alAbonar: () => void; alEditar: () => void };
+type PropsDetalle = Props & {
+  alAbonar: () => void;
+  alEditar: () => void;
+  alDeshacerCuota: (cuota: Cuota) => void;
+  alEliminarAbono: (abono: Abono) => void;
+  alRecibido: (recibido: Recibido | null) => void;
+  alEliminarRecibido: (recibido: Recibido) => void;
+};
 
-/** Detalle con saldo, avance, última cuota estimada y la lista de cuotas (S21). */
+/** Botón de ícono de una fila del detalle, con su acción en la etiqueta. */
+function BotonFila({
+  etiqueta,
+  alElegir,
+  children,
+}: {
+  etiqueta: string;
+  alElegir: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <Button variant="ghost" size="icon" aria-label={etiqueta} onClick={alElegir}>
+      {children}
+    </Button>
+  );
+}
+
+const fila =
+  "flex flex-wrap items-center justify-between gap-x-sm gap-y-xs border-t py-xs pr-xs pl-md min-h-touch first:border-t-0";
+
+/**
+ * Detalle con saldo, avance, última cuota estimada, la lista de cuotas, los abonos y el dinero
+ * recibido (S21). La última cuota pagada se puede deshacer (S27), un abono eliminar (S28) y el
+ * dinero recibido agregar, corregir o quitar (S29).
+ */
 export function DialogoDetalleDeuda({
   abierta,
   alCambiar,
   deuda,
   alAbonar,
   alEditar,
+  alDeshacerCuota,
+  alEliminarAbono,
+  alRecibido,
+  alEliminarRecibido,
 }: PropsDetalle) {
   const { t, i18n } = useTranslation();
   const cuotas = useCuotas(deuda.id);
+  const abonos = useAbonos(deuda.id);
+  const conRecibido = deuda.tipo !== "tarjeta";
+  const recibido = useRecibido(conRecibido ? deuda.id : undefined);
   const estado = estadoDeuda(deuda);
   const activa = deuda.estado === "activa";
   const avance = [
@@ -160,10 +208,7 @@ export function DialogoDetalleDeuda({
           ) : (
             <ul className="flex flex-col rounded-card border">
               {cuotas.data.map((c) => (
-                <li
-                  key={c.id}
-                  className="flex flex-wrap items-center justify-between gap-x-sm gap-y-xs border-t px-md py-sm first:border-t-0"
-                >
+                <li key={c.id} className={fila}>
                   <span className="flex min-w-0 flex-col">
                     <span className="text-body-md">
                       {t("deudas.cuota", { n: c.numero, total: cuotas.data.length })}
@@ -179,12 +224,97 @@ export function DialogoDetalleDeuda({
                     <Badge variant={varianteCuota[c.estado]}>
                       {t(`deudas.estadoCuota.${c.estado}`)}
                     </Badge>
+                    {c.deshacible && (
+                      <BotonFila
+                        etiqueta={t("deudas.detalle.deshacerCuota", { n: c.numero })}
+                        alElegir={() => alDeshacerCuota(c)}
+                      >
+                        <Undo2 aria-hidden="true" />
+                      </BotonFila>
+                    )}
                   </span>
                 </li>
               ))}
             </ul>
           )}
         </section>
+        {abonos.isSuccess && abonos.data.length > 0 && (
+          <section aria-labelledby="titulo-abonos" className="flex flex-col gap-sm">
+            <h3 id="titulo-abonos" className="text-title">
+              {t("deudas.detalle.abonos")}
+            </h3>
+            <ul className="flex flex-col rounded-card border">
+              {abonos.data.map((a) => (
+                <li key={a.id} className={fila}>
+                  <span className="text-body-md">{fechaLarga(a.fecha, i18n.language)}</span>
+                  <span className="flex items-center gap-xs">
+                    <span className="font-mono text-body-md whitespace-nowrap tabular-nums">
+                      {formatearPesos(a.valor)}
+                    </span>
+                    <BotonFila
+                      etiqueta={t("deudas.detalle.eliminarAbono", {
+                        fecha: fechaLarga(a.fecha, i18n.language),
+                      })}
+                      alElegir={() => alEliminarAbono(a)}
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </BotonFila>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {conRecibido && recibido.isSuccess && (
+          <section aria-labelledby="titulo-recibido" className="flex flex-col gap-sm">
+            <h3 id="titulo-recibido" className="text-title">
+              {t("deudas.detalle.recibido")}
+            </h3>
+            {recibido.data ? (
+              <div className={`${fila} rounded-card border`}>
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-body-md">
+                    {recibido.data.bolsaNombre ?? t("ingresos.formulario.sinBolsa")}
+                  </span>
+                  <span className="text-body-sm text-muted-foreground">
+                    {t(
+                      recibido.data.sumaPresupuesto
+                        ? "deudas.detalle.recibidoSuma"
+                        : "deudas.detalle.recibidoNoSuma",
+                    )}
+                  </span>
+                </span>
+                <span className="flex items-center gap-xs">
+                  <span className="font-mono text-body-md whitespace-nowrap text-success tabular-nums">
+                    {formatearPesos(recibido.data.valor, { signo: true })}
+                  </span>
+                  <BotonFila
+                    etiqueta={t("deudas.detalle.editarRecibido")}
+                    alElegir={() => alRecibido(recibido.data)}
+                  >
+                    <Pencil aria-hidden="true" />
+                  </BotonFila>
+                  <BotonFila
+                    etiqueta={t("deudas.detalle.eliminarRecibido")}
+                    alElegir={() => recibido.data && alEliminarRecibido(recibido.data)}
+                  >
+                    <Trash2 aria-hidden="true" />
+                  </BotonFila>
+                </span>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-sm">
+                <p className="text-body-sm text-muted-foreground">
+                  {t("deudas.detalle.sinRecibido")}
+                </p>
+                <Button variant="secondary" onClick={() => alRecibido(null)}>
+                  <Plus aria-hidden="true" />
+                  {t("deudas.detalle.agregarRecibido")}
+                </Button>
+              </div>
+            )}
+          </section>
+        )}
       </div>
     </Ventana>
   );

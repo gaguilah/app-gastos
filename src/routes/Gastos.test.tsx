@@ -649,6 +649,27 @@ describe("Préstamos y cuotas en Gastos (Etapa 9, S8 y S14)", () => {
         ...comunes,
       }),
       fila({
+        id: "gq",
+        titulo: "Libre inversión",
+        fecha: "2026-11-10",
+        valor: 300_000,
+        de_otro_modulo: true,
+        deuda_id: "d2",
+        cuota_numero: 4,
+        num_cuotas: 24,
+        entidad_nombre: "Banco Uno",
+        ...comunes,
+      }),
+      fila({
+        id: "ga",
+        titulo: "Abono vehículo",
+        fecha: "2026-11-09",
+        valor: 500_000,
+        de_otro_modulo: true,
+        deuda_id: "d3",
+        ...comunes,
+      }),
+      fila({
         id: "gc",
         titulo: "Portátil",
         fecha: "2026-11-24",
@@ -724,5 +745,25 @@ describe("Préstamos y cuotas en Gastos (Etapa 9, S8 y S14)", () => {
     await waitFor(() =>
       expect(rpc).toHaveBeenCalledWith("confirmar_cuota", { p_gasto_id: "gc", p_valor: 120_000 }),
     );
+  });
+
+  it("una cuota pagada se deshace desde Gastos y un abono se elimina", async () => {
+    abrirCon();
+    await abrirMenu("Libre inversión");
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).getByRole("menuitem", { name: "Ver deuda" })).toBeVisible();
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Deshacer confirmación" }));
+    const deshacer = await screen.findByRole("alertdialog", {
+      name: "¿Deshacer la cuota 4 de 24?",
+    });
+    fireEvent.click(within(deshacer).getByRole("button", { name: "Deshacer confirmación" }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("deshacer_cuota", { p_gasto_id: "gq" }));
+
+    await abrirMenu("Abono vehículo");
+    const otro = await screen.findByRole("menu");
+    expect(within(otro).queryByRole("menuitem", { name: "Deshacer confirmación" })).toBeNull();
+    fireEvent.click(within(otro).getByRole("menuitem", { name: "Eliminar abono" }));
+    const eliminar = await screen.findByRole("alertdialog", { name: "¿Eliminar este abono?" });
+    expect(within(eliminar).getByText(/Se quita el abono de \$500\.000/)).toBeVisible();
   });
 });

@@ -6,12 +6,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Estado, EstadoCarga, EstadoError } from "@/components/shared/Estado";
 import { claveErrorDatos } from "@/datos/errores";
-import { useMarcarNoRecuperado, usePrestamos, type Prestamo } from "@/datos/prestamos";
+import { useMarcarNoRecuperado, usePrestamos, type Cobro, type Prestamo } from "@/datos/prestamos";
 import { formatearPesos } from "@/dominio/dinero";
 import { diaBogota } from "@/dominio/fechas";
 import { DialogoPago } from "@/features/prestamos/components/DialogoPago";
 import {
   DialogoDetallePrestamo,
+  DialogoEliminarPago,
   DialogoEliminarPrestamo,
   DialogoNoRecuperado,
 } from "@/features/prestamos/components/DialogosPrestamo";
@@ -23,9 +24,15 @@ import {
 import { estaAbierto } from "@/features/prestamos/estado";
 
 type Abierta =
-  { accion: "nuevo" } | { accion: Exclude<AccionPrestamo, "recuperar">; prestamo: Prestamo } | null;
+  | { accion: "nuevo" }
+  | { accion: Exclude<AccionPrestamo, "recuperar">; prestamo: Prestamo }
+  | { accion: "editar_pago" | "eliminar_pago"; prestamo: Prestamo; cobro: Cobro }
+  | null;
 
-/** Préstamos que hago (3.7, S1 a S7): lo que me deben, con pagos parciales y no recuperados. */
+/**
+ * Préstamos que hago (3.7, S1 a S7 y S26): lo que me deben, con pagos parciales que se pueden
+ * corregir y no recuperados.
+ */
 export function Prestamos() {
   const { t } = useTranslation();
   const prestamos = usePrestamos();
@@ -117,6 +124,29 @@ export function Prestamos() {
           prestamo={ventana.prestamo}
           alPagar={() => setAbierta({ accion: "pago", prestamo: ventana.prestamo })}
           alEditar={() => setAbierta({ accion: "editar", prestamo: ventana.prestamo })}
+          alEditarPago={(cobro) =>
+            setAbierta({ accion: "editar_pago", prestamo: ventana.prestamo, cobro })
+          }
+          alEliminarPago={(cobro) =>
+            setAbierta({ accion: "eliminar_pago", prestamo: ventana.prestamo, cobro })
+          }
+        />
+      )}
+      {ventana?.accion === "editar_pago" && (
+        <DialogoPago
+          abierta
+          alCambiar={cerrar}
+          hoy={hoy}
+          prestamo={ventana.prestamo}
+          cobro={ventana.cobro}
+        />
+      )}
+      {ventana?.accion === "eliminar_pago" && (
+        <DialogoEliminarPago
+          abierta
+          alCambiar={cerrar}
+          prestamo={ventana.prestamo}
+          cobro={ventana.cobro}
         />
       )}
       {(ventana?.accion === "pago" || ventana?.accion === "pagado") && (

@@ -39,7 +39,16 @@ const tablas: Record<string, unknown> = {
     { id: "and", nombre: "Andrés" },
     { id: "lau", nombre: "Laura" },
   ],
-  ingresos: [{ id: "c1", fecha: "2026-11-20", valor: 50_000, bolsa: { nombre: "Nequi" } }],
+  ingresos: [
+    {
+      id: "c1",
+      fecha: "2026-11-20",
+      valor: 50_000,
+      bolsa_id: "neq",
+      suma_presupuesto: true,
+      bolsa: { nombre: "Nequi" },
+    },
+  ],
 };
 
 let prestamos: unknown[];
@@ -252,6 +261,53 @@ describe("Préstamos que hago", () => {
     expect(within(dialogo).getByText("Nequi")).toBeVisible();
     fireEvent.click(within(dialogo).getByRole("button", { name: "Registrar pago" }));
     expect(await screen.findByRole("dialog", { name: "Registrar pago de Andrés" })).toBeVisible();
+  });
+
+  it("un pago recibido se corrige desde el detalle hasta el saldo más lo que ya era", async () => {
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: /^Andrés/ }));
+    const detalle = await screen.findByRole("dialog", { name: "Andrés" });
+    fireEvent.click(await within(detalle).findByRole("button", { name: /^Editar pago del/ }));
+    const dialogo = await screen.findByRole("dialog", { name: "Editar pago de Andrés" });
+    expect(within(dialogo).getByLabelText("Valor recibido")).toHaveValue("50.000");
+    expect(within(dialogo).getByLabelText("Fecha del pago")).toHaveValue("2026-11-20");
+    expect(await within(dialogo).findByRole("radio", { name: /Nequi/ })).toBeChecked();
+    fireEvent.change(within(dialogo).getByLabelText("Valor recibido"), {
+      target: { value: "210.000" },
+    });
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Registrar pago" }));
+    expect(
+      await within(dialogo).findByText("El pago no puede ser mayor que el saldo."),
+    ).toBeVisible();
+    fireEvent.change(within(dialogo).getByLabelText("Valor recibido"), {
+      target: { value: "200.000" },
+    });
+    expect(within(dialogo).getByText("El préstamo queda pagado.")).toBeVisible();
+    fireEvent.click(within(dialogo).getByRole("checkbox", { name: "Suma al presupuesto" }));
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Registrar pago" }));
+    await waitFor(() =>
+      expect(llamada("editar_cobro")).toEqual({
+        p_ingreso_id: "c1",
+        p_valor: 200_000,
+        p_fecha: "2026-11-20",
+        p_bolsa_id: "neq",
+        p_suma_presupuesto: false,
+      }),
+    );
+    expect(llamada("registrar_cobro")).toBeUndefined();
+  });
+
+  it("eliminar un pago avisa a cuánto vuelve el saldo", async () => {
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: /^Andrés/ }));
+    const detalle = await screen.findByRole("dialog", { name: "Andrés" });
+    fireEvent.click(await within(detalle).findByRole("button", { name: /^Eliminar pago del/ }));
+    const dialogo = await screen.findByRole("alertdialog", { name: "¿Eliminar este pago?" });
+    expect(
+      within(dialogo).getByText("Se quita el pago de $50.000. El saldo vuelve a $200.000."),
+    ).toBeVisible();
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Eliminar pago" }));
+    await waitFor(() => expect(llamada("eliminar_cobro")).toEqual({ p_ingreso_id: "c1" }));
   });
 
   it("Nuevo préstamo a una persona escrita la crea al guardar y no ofrece Crédito", async () => {

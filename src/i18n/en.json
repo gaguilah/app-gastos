@@ -231,7 +231,12 @@
       "deuda_abono_excede_saldo": "The extra payment can’t be more than the outstanding balance.",
       "deuda_fecha_abono_invalida": "The date can’t be in the future or before the debt.",
       "deuda_modo_invalido": "Choose whether to shorten the term or lower the installment.",
-      "persona_digitos_tarjeta": "A card name can’t contain numbers of 4 or more digits."
+      "persona_digitos_tarjeta": "A card name can’t contain numbers of 4 or more digits.",
+      "prestamo_pago_no_existe": "That payment no longer exists.",
+      "deuda_cuota_no_confirmada": "That installment isn't confirmed yet.",
+      "deuda_no_ultima_cuota": "Only the last paid installment can be undone.",
+      "deuda_abono_no_existe": "That extra payment no longer exists.",
+      "deuda_recibido_no_existe": "This debt has no money received."
     }
   },
   "selector": {
@@ -1122,7 +1127,9 @@
       "editar": "Edit",
       "duplicar": "Duplicate",
       "ver_prestamo": "View loan",
-      "ver_deuda": "View debt"
+      "ver_deuda": "View debt",
+      "deshacer_cuota": "Undo confirmation",
+      "eliminar_abono": "Delete extra payment"
     },
     "avisos": {
       "guardado": "Expense saved.",
@@ -1460,7 +1467,8 @@
       "fechaRequerida": "Choose the payment date.",
       "fechaFutura": "The date can't be in the future.",
       "fechaAnterior": "The date can't be before the loan.",
-      "destinoRequerido": "Choose a wallet or «No wallet»."
+      "destinoRequerido": "Choose a wallet or «No wallet».",
+      "tituloEditar": "Edit payment from {{nombre}}"
     },
     "noRecuperado": {
       "titulo": "Mark {{nombre}}'s loan as not recovered?",
@@ -1483,7 +1491,9 @@
       "nota": "Note",
       "pagos": "Payments received",
       "sinPagos": "No payments yet.",
-      "errorPagos": "We couldn't load the payments."
+      "errorPagos": "We couldn't load the payments.",
+      "editarPago": "Edit payment of {{fecha}}",
+      "eliminarPago": "Delete payment of {{fecha}}"
     },
     "avisos": {
       "creado": "Loan recorded.",
@@ -1492,7 +1502,14 @@
       "pagado": "Loan paid off.",
       "noRecuperado": "Loan marked as not recovered.",
       "recuperado": "The loan is back to to-collect.",
-      "eliminado": "Loan deleted."
+      "eliminado": "Loan deleted.",
+      "pagoEditado": "Payment updated.",
+      "pagoEliminado": "Payment deleted."
+    },
+    "eliminarPago": {
+      "titulo": "Delete this payment?",
+      "mensaje": "The {{valor}} payment is removed. The balance goes back to {{saldo}}.",
+      "eliminar": "Delete payment"
     }
   },
   "deudas": {
@@ -1678,7 +1695,17 @@
       "noAfecta": "Doesn't affect the budget",
       "nota": "Note",
       "cuotas": "Installments",
-      "errorCuotas": "We couldn't load the installments."
+      "errorCuotas": "We couldn't load the installments.",
+      "deshacerCuota": "Undo confirmation of installment {{n}}",
+      "abonos": "Extra payments",
+      "eliminarAbono": "Delete extra payment of {{fecha}}",
+      "recibido": "Money received",
+      "recibidoSuma": "Added to the budget",
+      "recibidoNoSuma": "Not added to the budget",
+      "editarRecibido": "Edit money received",
+      "eliminarRecibido": "Delete money received",
+      "sinRecibido": "You haven't recorded money received.",
+      "agregarRecibido": "Add"
     },
     "avisos": {
       "creada": "Debt recorded.",
@@ -1686,7 +1713,36 @@
       "cuotaConfirmada": "Installment confirmed.",
       "abono": "Extra payment recorded.",
       "eliminada": "Debt deleted.",
-      "noConfirmada": "We couldn't confirm the installment. Try again."
+      "noConfirmada": "We couldn't confirm the installment. Try again.",
+      "deshecha": "The installment is pending confirmation again.",
+      "abonoEliminado": "Extra payment deleted.",
+      "recibidoGuardado": "Money received saved.",
+      "recibidoEliminado": "Money received deleted."
+    },
+    "deshacer": {
+      "titulo": "Undo installment {{n}} of {{total}}?",
+      "mensaje": "Its {{valor}} expense is removed and it goes back to pending with the planned amount. The remaining installments are recalculated.",
+      "deshacer": "Undo confirmation"
+    },
+    "eliminarAbono": {
+      "titulo": "Delete this extra payment?",
+      "mensaje": "The {{valor}} extra payment of {{fecha}} and its expense are removed. The installments are recalculated as before.",
+      "eliminar": "Delete extra payment"
+    },
+    "recibido": {
+      "titulo": "Add money received",
+      "tituloEditar": "Edit money received",
+      "descripcion": "The money you were given on {{fecha}}.",
+      "valor": "Amount received",
+      "destino": "Went to",
+      "ayuda": "It doesn't count in your income statistics.",
+      "valorRequerido": "Enter an amount greater than $0.",
+      "destinoRequerido": "Choose where the money went."
+    },
+    "eliminarRecibido": {
+      "titulo": "Delete the money received?",
+      "mensaje": "The {{valor}} income is removed. The debt and its installments don't change.",
+      "eliminar": "Delete"
     }
   }
 }

@@ -41,7 +41,7 @@ const tablas: Record<string, unknown> = {
       fecha: "2026-10-18",
       valor: 100_000,
       pagada_at: "x",
-      gastos: [{ estado: "confirmado", valor: 100_000 }],
+      gastos: [{ id: "g1", estado: "confirmado", valor: 100_000 }],
     },
     {
       id: "q2",
@@ -49,10 +49,18 @@ const tablas: Record<string, unknown> = {
       fecha: "2026-11-18",
       valor: 100_000,
       pagada_at: null,
-      gastos: [{ estado: "pendiente", valor: 100_000 }],
+      gastos: [{ id: "g2", estado: "pendiente", valor: 100_000 }],
     },
     { id: "q3", numero: 3, fecha: "2026-12-18", valor: 100_000, pagada_at: null, gastos: [] },
   ],
+  abonos_deuda: [{ id: "a1", fecha: "2026-11-05", valor: 200_000, modo: "plazo" }],
+  ingresos: {
+    id: "r1",
+    valor: 1_000_000,
+    bolsa_id: "neq",
+    suma_presupuesto: false,
+    bolsa: { nombre: "Nequi" },
+  },
 };
 
 let deudas: unknown[];
@@ -68,7 +76,9 @@ function falsoSupabase() {
       in: () => cadena,
       not: () => cadena,
       order: () => cadena,
+      limit: () => cadena,
       single: () => ok(datos()),
+      maybeSingle: () => ok(datos()),
     });
     return cadena;
   };
@@ -290,6 +300,77 @@ describe("Deudas", () => {
     expect(lista.getAllByRole("listitem")).toHaveLength(3);
     expect(lista.getByText("Por confirmar")).toBeVisible();
     expect(lista.getByText("Próxima")).toBeVisible();
+  });
+
+  it("en el detalle se deshace la última cuota pagada y se elimina un abono", async () => {
+    abrir();
+    fireEvent.click(await screen.findByRole("button", { name: /^Visa · Portátil/ }));
+    const detalle = await screen.findByRole("dialog", { name: "Visa · Portátil" });
+    const lista = within(await within(detalle).findByRole("region", { name: "Cuotas" }));
+    expect(lista.getAllByRole("button")).toHaveLength(1);
+    fireEvent.click(lista.getByRole("button", { name: "Deshacer confirmación de la cuota 1" }));
+    const deshacer = await screen.findByRole("alertdialog", {
+      name: "¿Deshacer la cuota 1 de 12?",
+    });
+    expect(within(deshacer).getByText(/Se quita su gasto de \$100\.000/)).toBeVisible();
+    fireEvent.click(within(deshacer).getByRole("button", { name: "Deshacer confirmación" }));
+    await waitFor(() => expect(llamada("deshacer_cuota")).toEqual({ p_gasto_id: "g1" }));
+
+    fireEvent.click(await screen.findByRole("button", { name: /^Visa · Portátil/ }));
+    const otra = await screen.findByRole("dialog", { name: "Visa · Portátil" });
+    expect(within(otra).queryByRole("region", { name: "Dinero recibido" })).toBeNull();
+    const abonos = within(await within(otra).findByRole("region", { name: "Abonos" }));
+    expect(abonos.getByText("$200.000")).toBeVisible();
+    fireEvent.click(abonos.getByRole("button", { name: /^Eliminar abono del/ }));
+    const eliminar = await screen.findByRole("alertdialog", { name: "¿Eliminar este abono?" });
+    fireEvent.click(within(eliminar).getByRole("button", { name: "Eliminar abono" }));
+    await waitFor(() => expect(llamada("eliminar_abono")).toEqual({ p_abono_id: "a1" }));
+  });
+
+  it("el dinero recibido de un crédito se corrige y se elimina desde el detalle", async () => {
+    abrir();
+    fireEvent.click(
+      await screen.findByRole("button", { name: /^Banco de Bogotá · Libre inversión/ }),
+    );
+    const detalle = await screen.findByRole("dialog", {
+      name: "Banco de Bogotá · Libre inversión",
+    });
+    const recibido = within(
+      await within(detalle).findByRole("region", { name: "Dinero recibido" }),
+    );
+    expect(recibido.getByText("+$1.000.000")).toBeVisible();
+    expect(recibido.getByText("No sumó al presupuesto")).toBeVisible();
+    fireEvent.click(recibido.getByRole("button", { name: "Editar dinero recibido" }));
+    const dialogo = await screen.findByRole("dialog", { name: "Editar dinero recibido" });
+    expect(within(dialogo).getByLabelText("Valor recibido")).toHaveValue("1.000.000");
+    fireEvent.change(within(dialogo).getByLabelText("Valor recibido"), {
+      target: { value: "900.000" },
+    });
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar" }));
+    await waitFor(() =>
+      expect(llamada("guardar_recibido")).toEqual({
+        p_deuda_id: "d2",
+        p_valor: 900_000,
+        p_bolsa_id: "neq",
+        p_suma_presupuesto: false,
+      }),
+    );
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: /^Banco de Bogotá · Libre inversión/ }),
+    );
+    const otra = await screen.findByRole("dialog", { name: "Banco de Bogotá · Libre inversión" });
+    fireEvent.click(await within(otra).findByRole("button", { name: "Eliminar dinero recibido" }));
+    const eliminar = await screen.findByRole("alertdialog", {
+      name: "¿Eliminar el dinero recibido?",
+    });
+    expect(
+      within(eliminar).getByText(
+        "Se quita el ingreso de $1.000.000. La deuda y sus cuotas no cambian.",
+      ),
+    ).toBeVisible();
+    fireEvent.click(within(eliminar).getByRole("button", { name: "Eliminar" }));
+    await waitFor(() => expect(llamada("eliminar_recibido")).toEqual({ p_deuda_id: "d2" }));
   });
 
   it("una tarjeta con 4 dígitos seguidos no se guarda", async () => {

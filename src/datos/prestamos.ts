@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { claveBolsas } from "./bolsas";
 import { claveCierre } from "./cierre";
 import { claveGastos } from "./gastos";
-import { claveIngresos } from "./ingresos";
+import { advertenciaSobrante, claveIngresos } from "./ingresos";
 import { claveListas } from "./listas";
 import { clavePresupuesto } from "./presupuesto";
 import { supabase } from "./supabase";
@@ -31,7 +31,14 @@ export type Prestamo = {
 };
 
 /** Pago recibido de un préstamo (un ingreso Cobro de préstamo, S3). */
-export type Cobro = { id: string; fecha: string; valor: number; bolsaNombre: string | null };
+export type Cobro = {
+  id: string;
+  fecha: string;
+  valor: number;
+  bolsaId: string | null;
+  bolsaNombre: string | null;
+  sumaPresupuesto: boolean;
+};
 
 export const clavePrestamos = ["prestamos"] as const;
 
@@ -85,7 +92,7 @@ export function useCobros(prestamoId: string | undefined) {
     queryFn: async (): Promise<Cobro[]> => {
       const { data, error } = await supabase
         .from("ingresos")
-        .select("id, fecha, valor, bolsa:bolsas(nombre)")
+        .select("id, fecha, valor, bolsa_id, suma_presupuesto, bolsa:bolsas(nombre)")
         .eq("prestamo_id", prestamoId!)
         .order("fecha")
         .order("created_at");
@@ -94,7 +101,9 @@ export function useCobros(prestamoId: string | undefined) {
         id: c.id,
         fecha: c.fecha,
         valor: c.valor,
+        bolsaId: c.bolsa_id,
         bolsaNombre: c.bolsa?.nombre ?? null,
+        sumaPresupuesto: c.suma_presupuesto,
       }));
     },
   });
@@ -185,3 +194,29 @@ export const useMarcarNoRecuperado = () =>
 
 export const useEliminarPrestamo = () =>
   useMutacionPrestamos((id: string) => llamar("eliminar_prestamo", { p_prestamo_id: id }));
+
+/**
+ * Corrige un pago recibido (S26). Devuelve si el período cerrado de su fecha (o de la que tenía)
+ * quedó con sobrante negativo.
+ */
+export const useEditarCobro = () =>
+  useMutacionPrestamos(
+    async (d: Omit<DatosCobro, "prestamoId"> & { id: string; fechaAnterior: string }) => {
+      await llamar("editar_cobro", {
+        p_ingreso_id: d.id,
+        p_valor: d.valor,
+        p_fecha: d.fecha,
+        p_bolsa_id: d.bolsaId ?? undefined,
+        p_suma_presupuesto: d.sumaPresupuesto,
+      });
+      const fechas = [...new Set([d.fecha, d.fechaAnterior])];
+      return (await Promise.all(fechas.map(advertenciaSobrante))).some(Boolean);
+    },
+  );
+
+/** Quita un pago recibido; el saldo del préstamo vuelve a subir (S26). */
+export const useEliminarCobro = () =>
+  useMutacionPrestamos(async (d: { id: string; fecha: string }) => {
+    await llamar("eliminar_cobro", { p_ingreso_id: d.id });
+    return advertenciaSobrante(d.fecha);
+  });

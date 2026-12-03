@@ -50,6 +50,22 @@ export type Cuota = {
   fecha: string;
   valor: number;
   estado: "pagada" | "por_confirmar" | "futura";
+  /** Gasto de la cuota (confirmado o por confirmar); las pagadas antes de la app no tienen. */
+  gastoId: string | null;
+  /** Solo la última pagada desde la app se puede deshacer (S27). */
+  deshacible: boolean;
+};
+
+/** Abono extraordinario de una deuda (S16, S28). */
+export type Abono = { id: string; fecha: string; valor: number; modo: "plazo" | "cuota" | null };
+
+/** Dinero recibido de un crédito o un préstamo de una persona (S13, S29). */
+export type Recibido = {
+  id: string;
+  valor: number;
+  bolsaId: string | null;
+  bolsaNombre: string | null;
+  sumaPresupuesto: boolean;
 };
 
 /** Gasto pendiente de una cuota (cuotas_por_confirmar, S14). */
@@ -126,20 +142,74 @@ export function useCuotas(deudaId: string | undefined) {
     queryFn: async (): Promise<Cuota[]> => {
       const { data, error } = await supabase
         .from("cuotas_deuda")
-        .select("id, numero, fecha, valor, pagada_at, gastos(estado, valor)")
+        .select("id, numero, fecha, valor, pagada_at, gastos(id, estado, valor)")
         .eq("deuda_id", deudaId!)
         .order("numero");
       if (error) throw error;
+      const ultimaPagada = Math.max(0, ...data.filter((c) => c.pagada_at).map((c) => c.numero));
       return data.map((c) => {
         const gasto = c.gastos[0];
+        const confirmada = Boolean(c.pagada_at) && gasto?.estado === "confirmado";
         return {
           id: c.id,
           numero: c.numero,
           fecha: c.fecha,
-          valor: c.pagada_at && gasto?.estado === "confirmado" ? gasto.valor : c.valor,
+          valor: confirmada ? gasto.valor : c.valor,
           estado: c.pagada_at ? "pagada" : gasto ? "por_confirmar" : "futura",
+          gastoId: gasto?.id ?? null,
+          deshacible: confirmada && c.numero === ultimaPagada,
         };
       });
+    },
+  });
+}
+
+/** Abonos de una deuda, del más antiguo al más nuevo (S28). */
+export function useAbonos(deudaId: string | undefined) {
+  return useQuery({
+    queryKey: [...claveDeudas, "abonos", deudaId],
+    enabled: Boolean(deudaId),
+    queryFn: async (): Promise<Abono[]> => {
+      const { data, error } = await supabase
+        .from("abonos_deuda")
+        .select("id, fecha, valor, modo")
+        .eq("deuda_id", deudaId!)
+        .order("fecha")
+        .order("created_at");
+      if (error) throw error;
+      return data.map((a) => ({
+        id: a.id,
+        fecha: a.fecha,
+        valor: a.valor,
+        modo: a.modo === "plazo" || a.modo === "cuota" ? a.modo : null,
+      }));
+    },
+  });
+}
+
+/** Dinero recibido de una deuda, o nulo si no tiene (S29). */
+export function useRecibido(deudaId: string | undefined) {
+  return useQuery({
+    queryKey: [...claveDeudas, "recibido", deudaId],
+    enabled: Boolean(deudaId),
+    queryFn: async (): Promise<Recibido | null> => {
+      const { data, error } = await supabase
+        .from("ingresos")
+        .select("id, valor, bolsa_id, suma_presupuesto, bolsa:bolsas(nombre)")
+        .eq("deuda_id", deudaId!)
+        .order("created_at")
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return (
+        data && {
+          id: data.id,
+          valor: data.valor,
+          bolsaId: data.bolsa_id,
+          bolsaNombre: data.bolsa?.nombre ?? null,
+          sumaPresupuesto: data.suma_presupuesto,
+        }
+      );
     },
   });
 }
@@ -307,3 +377,60 @@ export const useRegistrarAbono = () =>
 
 export const useEliminarDeuda = () =>
   useMutacionDeudas((id: string) => llamar("eliminar_deuda", { p_deuda_id: id }));
+
+/**
+ * Deshace la confirmación de la última cuota pagada: vuelve a quedar por confirmar y las que faltan
+ * se replanifican (S27). Devuelve si el período cerrado de su fecha quedó con sobrante negativo.
+ */
+export const useDeshacerCuota = () =>
+  useMutacionDeudas(async (d: { gastoId: string; fecha: string }) => {
+    await llamar("deshacer_cuota", { p_gasto_id: d.gastoId });
+    return advertenciaSobrante(d.fecha);
+  });
+
+/**
+ * Elimina un abono y su gasto, y replanifica las cuotas (S28). Desde Gastos llega el gasto del
+ * abono en lugar del abono.
+ */
+export const useEliminarAbono = () =>
+  useMutacionDeudas(async (d: { abonoId?: string; gastoId?: string; fecha: string }) => {
+    let abonoId = d.abonoId;
+    if (!abonoId && d.gastoId) {
+      const { data, error } = await supabase
+        .from("gastos")
+        .select("abono_id")
+        .eq("id", d.gastoId)
+        .single();
+      if (error) throw error;
+      abonoId = data.abono_id ?? undefined;
+    }
+    await llamar("eliminar_abono", { p_abono_id: abonoId! });
+    return advertenciaSobrante(d.fecha);
+  });
+
+/** Agrega o corrige el dinero recibido de una deuda (S29); su fecha es la de la deuda. */
+export const useGuardarRecibido = () =>
+  useMutacionDeudas(
+    async (d: {
+      deudaId: string;
+      fecha: string;
+      valor: number;
+      bolsaId: string | null;
+      sumaPresupuesto: boolean;
+    }) => {
+      await llamar("guardar_recibido", {
+        p_deuda_id: d.deudaId,
+        p_valor: d.valor,
+        p_bolsa_id: d.bolsaId ?? undefined,
+        p_suma_presupuesto: d.sumaPresupuesto,
+      });
+      return advertenciaSobrante(d.fecha);
+    },
+  );
+
+/** Quita el dinero recibido de una deuda (S29). */
+export const useEliminarRecibido = () =>
+  useMutacionDeudas(async (d: { deudaId: string; fecha: string }) => {
+    await llamar("eliminar_recibido", { p_deuda_id: d.deudaId });
+    return advertenciaSobrante(d.fecha);
+  });

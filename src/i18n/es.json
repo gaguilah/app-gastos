@@ -231,7 +231,12 @@
       "deuda_abono_excede_saldo": "El abono no puede ser mayor que el saldo pendiente.",
       "deuda_fecha_abono_invalida": "La fecha no puede ser futura ni anterior a la deuda.",
       "deuda_modo_invalido": "Elige si reduces el plazo o la cuota.",
-      "persona_digitos_tarjeta": "El nombre de una tarjeta no lleva números de 4 dígitos o más."
+      "persona_digitos_tarjeta": "El nombre de una tarjeta no lleva números de 4 dígitos o más.",
+      "prestamo_pago_no_existe": "Ese pago ya no existe.",
+      "deuda_cuota_no_confirmada": "Esa cuota todavía no está confirmada.",
+      "deuda_no_ultima_cuota": "Solo se puede deshacer la última cuota pagada.",
+      "deuda_abono_no_existe": "Ese abono ya no existe.",
+      "deuda_recibido_no_existe": "Esta deuda no tiene dinero recibido."
     }
   },
   "selector": {
@@ -1122,7 +1127,9 @@
       "editar": "Editar",
       "duplicar": "Duplicar",
       "ver_prestamo": "Ver préstamo",
-      "ver_deuda": "Ver deuda"
+      "ver_deuda": "Ver deuda",
+      "deshacer_cuota": "Deshacer confirmación",
+      "eliminar_abono": "Eliminar abono"
     },
     "avisos": {
       "guardado": "Gasto guardado.",
@@ -1460,7 +1467,8 @@
       "fechaRequerida": "Elige la fecha del pago.",
       "fechaFutura": "La fecha no puede ser futura.",
       "fechaAnterior": "La fecha no puede ser anterior al préstamo.",
-      "destinoRequerido": "Elige una bolsa o «Ninguna bolsa»."
+      "destinoRequerido": "Elige una bolsa o «Ninguna bolsa».",
+      "tituloEditar": "Editar pago de {{nombre}}"
     },
     "noRecuperado": {
       "titulo": "¿Marcar el préstamo de {{nombre}} como no recuperado?",
@@ -1483,7 +1491,9 @@
       "nota": "Nota",
       "pagos": "Pagos recibidos",
       "sinPagos": "Aún no hay pagos.",
-      "errorPagos": "No pudimos cargar los pagos."
+      "errorPagos": "No pudimos cargar los pagos.",
+      "editarPago": "Editar pago del {{fecha}}",
+      "eliminarPago": "Eliminar pago del {{fecha}}"
     },
     "avisos": {
       "creado": "Préstamo registrado.",
@@ -1492,7 +1502,14 @@
       "pagado": "Préstamo pagado.",
       "noRecuperado": "Préstamo marcado como no recuperado.",
       "recuperado": "El préstamo volvió a por cobrar.",
-      "eliminado": "Préstamo eliminado."
+      "eliminado": "Préstamo eliminado.",
+      "pagoEditado": "Pago actualizado.",
+      "pagoEliminado": "Pago eliminado."
+    },
+    "eliminarPago": {
+      "titulo": "¿Eliminar este pago?",
+      "mensaje": "Se quita el pago de {{valor}}. El saldo vuelve a {{saldo}}.",
+      "eliminar": "Eliminar pago"
     }
   },
   "deudas": {
@@ -1678,7 +1695,17 @@
       "noAfecta": "No afecta el presupuesto",
       "nota": "Nota",
       "cuotas": "Cuotas",
-      "errorCuotas": "No pudimos cargar las cuotas."
+      "errorCuotas": "No pudimos cargar las cuotas.",
+      "deshacerCuota": "Deshacer confirmación de la cuota {{n}}",
+      "abonos": "Abonos",
+      "eliminarAbono": "Eliminar abono del {{fecha}}",
+      "recibido": "Dinero recibido",
+      "recibidoSuma": "Sumó al presupuesto",
+      "recibidoNoSuma": "No sumó al presupuesto",
+      "editarRecibido": "Editar dinero recibido",
+      "eliminarRecibido": "Eliminar dinero recibido",
+      "sinRecibido": "No registraste dinero recibido.",
+      "agregarRecibido": "Agregar"
     },
     "avisos": {
       "creada": "Deuda registrada.",
@@ -1686,7 +1713,36 @@
       "cuotaConfirmada": "Cuota confirmada.",
       "abono": "Abono registrado.",
       "eliminada": "Deuda eliminada.",
-      "noConfirmada": "No pudimos confirmar la cuota. Vuelve a intentarlo."
+      "noConfirmada": "No pudimos confirmar la cuota. Vuelve a intentarlo.",
+      "deshecha": "La cuota volvió a quedar por confirmar.",
+      "abonoEliminado": "Abono eliminado.",
+      "recibidoGuardado": "Dinero recibido guardado.",
+      "recibidoEliminado": "Dinero recibido eliminado."
+    },
+    "deshacer": {
+      "titulo": "¿Deshacer la cuota {{n}} de {{total}}?",
+      "mensaje": "Se quita su gasto de {{valor}} y vuelve a quedar por confirmar con el valor del plan. Las cuotas que faltan se recalculan.",
+      "deshacer": "Deshacer confirmación"
+    },
+    "eliminarAbono": {
+      "titulo": "¿Eliminar este abono?",
+      "mensaje": "Se quita el abono de {{valor}} del {{fecha}} y su gasto. Las cuotas se recalculan como antes del abono.",
+      "eliminar": "Eliminar abono"
+    },
+    "recibido": {
+      "titulo": "Agregar dinero recibido",
+      "tituloEditar": "Editar dinero recibido",
+      "descripcion": "El dinero que te entregaron el {{fecha}}.",
+      "valor": "Valor recibido",
+      "destino": "Entró a",
+      "ayuda": "No cuenta en tus estadísticas de ingresos.",
+      "valorRequerido": "Escribe un valor mayor que $0.",
+      "destinoRequerido": "Elige a dónde entró el dinero."
+    },
+    "eliminarRecibido": {
+      "titulo": "¿Eliminar el dinero recibido?",
+      "mensaje": "Se quita el ingreso de {{valor}}. La deuda y sus cuotas no cambian.",
+      "eliminar": "Eliminar"
     }
   }
 }

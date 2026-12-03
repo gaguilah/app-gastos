@@ -29,6 +29,10 @@ import { FormularioDeuda, type InicialDeuda } from "@/features/deudas/components
 import { useConfirmarCuotaRapido } from "@/features/deudas/confirmar";
 import { FormularioGasto } from "@/features/gastos/components/FormularioGasto";
 import {
+  DialogoDeshacerCuota,
+  DialogoEliminarAbono,
+} from "@/features/deudas/components/DialogosCorreccion";
+import {
   FormularioPrestamo,
   type InicialPrestamo,
 } from "@/features/prestamos/components/FormularioPrestamo";
@@ -368,6 +372,30 @@ export function Gastos() {
           abierta
           alCambiar={cerrar}
           pendiente={comoPendiente(ventana.gasto)}
+        />
+      )}
+      {ventana?.accion === "deshacer_cuota" && (
+        <DialogoDeshacerCuota
+          abierta
+          alCambiar={cerrar}
+          cuota={{
+            gastoId: ventana.gasto.id,
+            numero: ventana.gasto.cuotaNumero ?? 0,
+            numCuotas: ventana.gasto.numCuotas ?? 0,
+            fecha: ventana.gasto.fecha,
+            valor: ventana.gasto.valor,
+          }}
+        />
+      )}
+      {ventana?.accion === "eliminar_abono" && (
+        <DialogoEliminarAbono
+          abierta
+          alCambiar={cerrar}
+          abono={{
+            gastoId: ventana.gasto.id,
+            fecha: ventana.gasto.fecha,
+            valor: ventana.gasto.valor,
+          }}
         />
       )}
     </main>

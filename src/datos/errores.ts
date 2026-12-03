@@ -107,6 +107,11 @@ const clavesServidor = [
   "deuda.abono_excede_saldo",
   "deuda.fecha_abono_invalida",
   "deuda.modo_invalido",
+  "prestamo.pago_no_existe",
+  "deuda.cuota_no_confirmada",
+  "deuda.no_ultima_cuota",
+  "deuda.abono_no_existe",
+  "deuda.recibido_no_existe",
   "persona.digitos_tarjeta",
 ] as const;
 
