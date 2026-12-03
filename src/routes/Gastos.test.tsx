@@ -290,6 +290,22 @@ describe("Registrar gasto", () => {
     expect(screen.queryByRole("dialog", { name: "Nuevo gasto" })).not.toBeInTheDocument();
   });
 
+  it("«¿Pagaste con tarjeta de crédito?» abre una deuda de tarjeta con el valor, la fecha y el título", async () => {
+    abrir();
+    const dialogo = await screen.findByRole("dialog", { name: "Nuevo gasto" });
+    await llenar(dialogo, { fecha: "2026-11-20", valor: "1.200.000" });
+    fireEvent.click(
+      within(dialogo).getByRole("button", {
+        name: "¿Pagaste con tarjeta de crédito? Regístralo como deuda",
+      }),
+    );
+    const deuda = await screen.findByRole("dialog", { name: "Nueva deuda" });
+    expect(within(deuda).getByRole("radio", { name: "Tarjeta de crédito" })).toBeChecked();
+    expect(within(deuda).getByLabelText("Total a pagar")).toHaveValue("1.200.000");
+    expect(within(deuda).getByLabelText("Fecha de la compra")).toHaveValue("2026-11-20");
+    expect(within(deuda).getByLabelText("Título")).toHaveValue("Almuerzo");
+  });
+
   it("un gasto atrasado que deja el sobrante negativo avisa con enlace al cierre", async () => {
     advertencia = true;
     const advertir = vi.spyOn(toast, "warning");

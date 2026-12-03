@@ -23,6 +23,7 @@ import { formatearPesos } from "@/dominio/dinero";
 import { diaBogota, rangoPeriodo } from "@/dominio/fechas";
 import { DialogoDetalleGasto } from "@/features/gastos/components/DialogoDetalleGasto";
 import { DialogoEliminarGasto } from "@/features/gastos/components/DialogoEliminarGasto";
+import { FormularioDeuda, type InicialDeuda } from "@/features/deudas/components/FormularioDeuda";
 import { FormularioGasto } from "@/features/gastos/components/FormularioGasto";
 import {
   FormularioPrestamo,
@@ -37,6 +38,7 @@ import { useEsMovil } from "@/lib/useEsMovil";
 type Abierta =
   | { accion: "nuevo" }
   | { accion: "prestamo"; inicial: InicialPrestamo }
+  | { accion: "tarjeta"; inicial: InicialDeuda }
   | { accion: Exclude<AccionGasto, "confirmar">; gasto: Gasto }
   | null;
 
@@ -289,7 +291,16 @@ export function Gastos() {
           hoy={hoy}
           modo="nuevo"
           alEsPrestamo={(inicial) => setAbierta({ accion: "prestamo", inicial })}
+          alEsTarjeta={({ valor, fecha, titulo }) =>
+            setAbierta({
+              accion: "tarjeta",
+              inicial: { tipo: "tarjeta", total: valor, fecha, titulo },
+            })
+          }
         />
+      )}
+      {ventana?.accion === "tarjeta" && (
+        <FormularioDeuda abierta alCambiar={cerrar} hoy={hoy} inicial={ventana.inicial} />
       )}
       {ventana?.accion === "prestamo" && (
         <FormularioPrestamo abierta alCambiar={cerrar} hoy={hoy} inicial={ventana.inicial} />

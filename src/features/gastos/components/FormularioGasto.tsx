@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { HandCoins } from "lucide-react";
+import { CreditCard, HandCoins } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { AvisoError } from "@/components/shared/AvisoError";
@@ -73,6 +73,8 @@ type Props = {
   alEliminar?: () => void;
   /** Atajo «¿Es un préstamo?» (Etapa 9, S2): lleva lo escrito al formulario de préstamo. */
   alEsPrestamo?: (datos: { valor?: number; fecha: string; origen: ValorOrigen }) => void;
+  /** Enlace «¿Pagaste con tarjeta de crédito?» (Etapa 9, S22): lo registra como deuda. */
+  alEsTarjeta?: (datos: { valor?: number; fecha: string; titulo: string }) => void;
 };
 
 /**
@@ -87,6 +89,7 @@ export function FormularioGasto({
   gasto,
   alEliminar,
   alEsPrestamo,
+  alEsTarjeta,
 }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -257,6 +260,19 @@ export function FormularioGasto({
             />
           )}
         />
+        {alEsTarjeta && modo === "nuevo" && (
+          <Button
+            variant="link"
+            className="-mt-sm h-auto self-start text-left whitespace-normal"
+            onClick={() => {
+              const { valor: v, fecha, titulo } = getValues();
+              alEsTarjeta({ valor: v, fecha, titulo });
+            }}
+          >
+            <CreditCard aria-hidden="true" />
+            {t("gastos.atajo.tarjeta")}
+          </Button>
+        )}
         <Controller
           control={control}
           name="categoria"
