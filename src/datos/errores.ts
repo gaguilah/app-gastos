@@ -1,5 +1,5 @@
 // Errores de la base de datos traducidos a claves de i18n. Nunca se muestra el texto crudo.
-// Las funciones de las Etapas 3, 5, 6 y 6A lanzan P0001 (regla) o P0002 (no existe) con una clave.
+// Las funciones de las Etapas 3, 5, 6, 6A, 7 y 8 lanzan P0001 (regla) o P0002 (no existe) con una clave.
 
 /** Claves que lanzan las funciones SQL y que tienen texto en errores.servidor. */
 const clavesServidor = [
@@ -42,6 +42,21 @@ const clavesServidor = [
   "aporte.afecta_desde_bolsa",
   "aporte.no_existe",
   "pendiente.ya_confirmado",
+  "pendiente.no_pendiente",
+  "pendiente.no_omitible",
+  "regla.no_existe",
+  "regla.terminada",
+  "regla.titulo_vacio",
+  "regla.valor_invalido",
+  "regla.frecuencia_invalida",
+  "regla.intervalo_invalido",
+  "regla.dia_invalido",
+  "regla.repeticiones_invalidas",
+  "regla.inicio_invalido",
+  "regla.origen_invalido",
+  "regla.canal_invalido",
+  "regla.categoria_invalida",
+  "gasto.pendiente",
   "gasto.titulo_vacio",
   "gasto.valor_invalido",
   "gasto.fecha_invalida",

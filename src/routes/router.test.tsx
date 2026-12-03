@@ -42,10 +42,10 @@ describe("rutas protegidas", () => {
   });
 
   it("con sesión, cada módulo muestra su pantalla", async () => {
-    // Un módulo de una etapa futura (Etapa 8).
-    abrir("/periodicos", { sesion: sesionFalsa });
+    // Un módulo de una etapa futura (Etapa 9).
+    abrir("/prestamos", { sesion: sesionFalsa });
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Gastos periódicos" }),
+      await screen.findByRole("heading", { level: 1, name: "Préstamos que hago" }),
     ).toBeInTheDocument();
     expect(screen.getByText("En construcción")).toBeInTheDocument();
   });

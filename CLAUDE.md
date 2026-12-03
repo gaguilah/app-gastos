@@ -149,6 +149,7 @@ npm run e2e -- --trace off   # Playwright: movil (iPhone), movil-android, tablet
 npm run db:start             # Supabase local (npx supabase start)
 npm run db:reset             # aplica migraciones y semilla desde cero
 npm run db:test              # pruebas pgTAP de supabase/tests/
+npm run db:ejemplo           # carga datos de ejemplo (supabase/datos-ejemplo.sql) tras db:reset; las E2E no los usan
 ```
 
 - El CI (`.github/workflows/ci.yml`) corre cuatro trabajos que bloquean la fusión: `estatica`, `unitarias`, `base-de-datos` y `e2e`.

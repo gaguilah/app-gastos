@@ -4,6 +4,8 @@ import { claveBolsas } from "./bolsas";
 import { claveCierre } from "./cierre";
 import { advertenciaSobrante } from "./ingresos";
 import { claveListas } from "./listas";
+import type { Frecuencia } from "./periodicos";
+import { clavePeriodicos } from "./periodicos";
 import { clavePresupuesto } from "./presupuesto";
 import { supabase } from "./supabase";
 
@@ -32,8 +34,13 @@ export type Gasto = {
   canalNombre: string | null;
   /** Ajuste de saldo: se ve y se elimina, pero no se edita (S11). */
   esAjuste: boolean;
-  /** De un periódico, una cuota o un préstamo: se edita desde su módulo (S11). */
+  /** De una cuota o un préstamo: se edita desde su módulo (Etapa 9). */
   deOtroModulo: boolean;
+  /** Un pendiente no cuenta en los totales: se confirma, se ajusta o se omite (Etapa 8, S10). */
+  estado: "confirmado" | "pendiente";
+  /** Regla periódica que lo generó, para «Periódico mensual». */
+  reglaId: string | null;
+  reglaFrecuencia: Frecuencia | null;
 };
 
 export const opcionesPeriodo = ["este", "anterior", "ultimos3", "anio", "rango"] as const;
@@ -89,7 +96,11 @@ export function useRangoFiltro(filtros: Pick<Filtros, "periodo" | "desde" | "has
   });
 }
 
-export type PaginaGastos = { gastos: Gasto[]; total: number; suma: number };
+/**
+ * total cuenta todas las filas (para paginar); confirmados y suma, solo los confirmados: los
+ * pendientes no cuentan en «N gastos · $total» (Etapa 8, S10).
+ */
+export type PaginaGastos = { gastos: Gasto[]; total: number; confirmados: number; suma: number };
 
 /** Una página de gastos filtrados, con el conteo y la suma de todo lo filtrado (S8). */
 export function useGastos(
@@ -139,8 +150,12 @@ export function useGastos(
           canalNombre: g.canal_nombre,
           esAjuste: g.es_ajuste,
           deOtroModulo: g.de_otro_modulo,
+          estado: g.estado === "pendiente" ? ("pendiente" as const) : ("confirmado" as const),
+          reglaId: g.regla_id,
+          reglaFrecuencia: g.regla_frecuencia as Frecuencia | null,
         })),
         total: data[0]?.total_filas ?? 0,
+        confirmados: data[0]?.total_gastos ?? 0,
         suma: data[0]?.total_valor ?? 0,
       };
     },
@@ -223,15 +238,18 @@ export type DatosGasto = {
   lugarNombre: string | null;
 };
 
-/** Mutación de gastos: cambian la lista, el disponible, las bolsas, el cierre y los lugares. */
+/**
+ * Mutación de gastos: cambian la lista, el disponible, las bolsas, el cierre, los lugares y el avance
+ * de una regla periódica si el gasto salió de una.
+ */
 function useMutacionGastos<T, R>(accion: (datos: T) => Promise<R>) {
   const cliente = useQueryClient();
   return useMutation({
     mutationFn: accion,
     onSettled: () =>
       Promise.all(
-        [claveGastos, claveBolsas, clavePresupuesto, claveCierre, claveListas].map((queryKey) =>
-          cliente.invalidateQueries({ queryKey }),
+        [claveGastos, claveBolsas, clavePresupuesto, claveCierre, claveListas, clavePeriodicos].map(
+          (queryKey) => cliente.invalidateQueries({ queryKey }),
         ),
       ),
   });

@@ -246,12 +246,12 @@ select results_eq($$ select lugar_nombre, origen_nombre, canal_nombre, de_otro_m
   $$ values ('Juan Valdez'::text, 'Nequi'::text, 'Bre-B'::text, false) $$,
   'cada fila trae lugar, origen y canal para «lugar · origen · canal»');
 
--- Pendientes (S10): no aparecen.
+-- Pendientes: desde la Etapa 8 (issue #13, S10) aparecen con su estado; los omitidos no.
 reset role;
 update public.gastos set estado = 'pendiente' where titulo = 'Pan';
 set local role authenticated;
-select is((select count(*)::int from public.buscar_gastos('2026-11-01', '2026-11-30') where titulo = 'Pan'), 0,
-  'un gasto pendiente no aparece');
+select is((select estado from public.buscar_gastos('2026-11-01', '2026-11-30') where titulo = 'Pan'), 'pendiente',
+  'un gasto pendiente aparece con su estado (Etapa 8)');
 
 -- ---------------------------------------------------------------- otro usuario (RLS)
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b2","role":"authenticated"}';

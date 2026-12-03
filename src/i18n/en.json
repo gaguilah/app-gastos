@@ -156,7 +156,7 @@
       "aporte_origen_invalido": "Choose where the contribution comes from.",
       "aporte_afecta_desde_bolsa": "A contribution from a wallet doesn’t affect the budget.",
       "aporte_no_existe": "That contribution no longer exists.",
-      "pendiente_ya_confirmado": "That contribution was already confirmed or skipped.",
+      "pendiente_ya_confirmado": "It was already confirmed or skipped.",
       "periodo_abierto": "That period is still open. You can allocate or close it again once it ends.",
       "salario_con_bolsa": "Your salary doesn't go into any wallet.",
       "salario_monto_invalido": "The amount for the budget must be between $0 and your salary.",
@@ -175,7 +175,22 @@
       "gasto_no_existe": "That expense no longer exists.",
       "gasto_de_otro_modulo": "This expense is changed from its own section (recurring, debts or loans).",
       "gasto_es_ajuste": "A balance adjustment can't be edited; delete it and adjust the balance again from Wallets.",
-      "filtro_periodo_invalido": "That period isn't valid."
+      "filtro_periodo_invalido": "That period isn't valid.",
+      "regla_no_existe": "That rule no longer exists.",
+      "regla_terminada": "This rule already completed its repetitions. It can only be deleted.",
+      "regla_titulo_vacio": "Write a title so you can recognize the expense.",
+      "regla_valor_invalido": "Enter an amount greater than $0.",
+      "regla_frecuencia_invalida": "Choose how often it repeats.",
+      "regla_intervalo_invalido": "Enter every how many days, weeks or months (1 or more).",
+      "regla_dia_invalido": "Choose a day between 1 and 31.",
+      "regla_repeticiones_invalidas": "Repetitions must be 1 or more, and not fewer than those already created.",
+      "regla_inicio_invalido": "The start date can’t be before the current period.",
+      "regla_origen_invalido": "Choose a wallet or a direct method.",
+      "regla_canal_invalido": "That channel is no longer available.",
+      "regla_categoria_invalida": "Choose an expense category.",
+      "pendiente_no_pendiente": "That expense was already confirmed or skipped.",
+      "pendiente_no_omitible": "This pending item can’t be skipped.",
+      "gasto_pendiente": "A pending expense is confirmed, adjusted or skipped; it isn’t edited or deleted."
     }
   },
   "selector": {
@@ -1147,6 +1162,161 @@
     "vacioFiltros": {
       "titulo": "No expenses match these filters",
       "mensaje": "Try another period or remove a filter. You can also record a new expense."
+    }
+  },
+  "periodicos": {
+    "titulo": "Recurring expenses",
+    "formulario": {
+      "nueva": "New rule",
+      "editar": "Edit “{{titulo}}”",
+      "nota": "Each date arrives as pending: it doesn’t count as spent until you confirm it.",
+      "titulo": "Title",
+      "tituloEjemplo": "E.g.: Rent",
+      "valor": "Amount",
+      "frecuencia": "Frequency",
+      "cada": "Every",
+      "unidad": "Unit",
+      "dia": "Day of the month",
+      "diaAyuda": "If a month doesn’t have that day, the last day is used.",
+      "inicia": "Starts",
+      "termina": "Ends",
+      "nunca": "Never",
+      "trasRepeticiones": "After N times",
+      "repeticiones": "Number of times",
+      "hechas_one": "{{count}} was already created: it can’t be fewer.",
+      "hechas_other": "{{count}} were already created: it can’t be fewer.",
+      "lugar": "Place (optional)",
+      "categoria": "Category",
+      "descripcion": "Description (optional)",
+      "crear": "Create rule",
+      "guardar": "Save changes",
+      "tituloRequerido": "Write a title so you can recognize the expense.",
+      "tituloLargo": "The title can be up to 120 characters.",
+      "valorRequerido": "Enter the expense amount.",
+      "intervaloRequerido": "Enter how often (1 or more).",
+      "diaRequerido": "Enter a day between 1 and 31.",
+      "inicioRequerido": "Choose the start date.",
+      "inicioAnterior": "The start date can’t be before the current period.",
+      "repeticionesRequeridas": "Enter 1 or more times.",
+      "categoriaRequerida": "Choose a category.",
+      "origenRequerido": "Choose a wallet or a direct method.",
+      "descripcionLarga": "The description can be up to 500 characters."
+    },
+    "frecuencias": {
+      "diaria": "Daily",
+      "semanal": "Weekly",
+      "quincenal": "Twice a month",
+      "mensual": "Monthly",
+      "bimestral": "Every 2 months",
+      "trimestral": "Quarterly",
+      "anual": "Yearly",
+      "personalizada": "Custom"
+    },
+    "unidades": {
+      "dias": "Days",
+      "semanas": "Weeks",
+      "meses": "Months"
+    },
+    "serie": {
+      "diaria": "Daily",
+      "semanal": "Weekly, {{diaSemana}}",
+      "quincenal": "Twice a month, days {{a}} and {{b}}",
+      "mensual": "Monthly, day {{dia}}",
+      "bimestral": "Every 2 months, day {{dia}}",
+      "trimestral": "Quarterly, day {{dia}}",
+      "anual": "Yearly, {{fecha}}",
+      "cada_n_dias_one": "Every day",
+      "cada_n_dias_other": "Every {{count}} days",
+      "cada_n_semanas_one": "Every week, {{diaSemana}}",
+      "cada_n_semanas_other": "Every {{count}} weeks, {{diaSemana}}",
+      "cada_n_meses_one": "Every month, day {{dia}}",
+      "cada_n_meses_other": "Every {{count}} months, day {{dia}}"
+    },
+    "acciones": {
+      "eliminar": "Delete",
+      "editar": "Edit",
+      "pausar": "Pause",
+      "reanudar": "Resume"
+    },
+    "avisos": {
+      "creada": "Rule created.",
+      "guardada": "Changes saved.",
+      "pausada": "Rule paused.",
+      "reanudada": "Rule resumed.",
+      "eliminada": "Rule deleted.",
+      "confirmado": "Expense confirmed.",
+      "noConfirmado": "It couldn’t be confirmed. Try again.",
+      "omitido": "Expense skipped."
+    },
+    "nueva": "New rule",
+    "porConfirmar_one": "{{count}} to confirm",
+    "porConfirmar_other": "{{count}} to confirm",
+    "activas_one": "{{count}} active rule",
+    "activas_other": "{{count}} active rules",
+    "errorMensaje": "We couldn’t load your recurring expenses. Nothing was lost; try again in a moment.",
+    "vacio": {
+      "titulo": "No recurring expenses yet",
+      "mensaje": "Create a rule for rent, subscriptions or any expense that repeats.",
+      "crear": "Create rule"
+    },
+    "pendientes": {
+      "titulo": "Awaiting confirmation",
+      "nota": "They don’t count as spent until you confirm them.",
+      "pendiente": "Pending",
+      "confirmar": "Confirm",
+      "ajustar": "Adjust amount and confirm",
+      "omitir": "Skip this time"
+    },
+    "reglas": "Rules",
+    "columnas": {
+      "regla": "Rule",
+      "frecuencia": "Frequency",
+      "proximo": "Next",
+      "valor": "Amount",
+      "estado": "Status",
+      "acciones": "Actions"
+    },
+    "proximo": "Next: {{fecha}}",
+    "avance": "{{hechas}} of {{total}}",
+    "estado": {
+      "activa": "Active",
+      "pausada": "Paused",
+      "terminada": "Finished"
+    },
+    "pausar": {
+      "titulo": "Pause “{{titulo}}”?",
+      "mensaje": "No pending items will be created until you resume it. What’s already logged is kept.",
+      "pausar": "Pause"
+    },
+    "eliminar": {
+      "titulo": "Delete the “{{titulo}}” rule?",
+      "mensaje": "Expenses already confirmed stay in history. The rule stops creating pending items.",
+      "pendientes_one": "Its unconfirmed pending item is deleted.",
+      "pendientes_other": "Its {{count}} unconfirmed pending items are deleted.",
+      "eliminar": "Delete rule"
+    },
+    "ajustar": {
+      "valor": "Amount this time",
+      "reglaDice": "The rule says {{valor}}",
+      "enAdelante": "Use this amount from now on",
+      "confirmar": "Confirm expense"
+    },
+    "omitir": {
+      "titulo": "Skip “{{titulo}}” on {{fecha}}?",
+      "mensaje": "This expense isn’t logged or counted as spent. The rule stays active.",
+      "omitir": "Skip this time"
+    },
+    "periodico": {
+      "diaria": "Daily recurring",
+      "semanal": "Weekly recurring",
+      "quincenal": "Twice-a-month recurring",
+      "mensual": "Monthly recurring",
+      "bimestral": "Every-2-months recurring",
+      "trimestral": "Quarterly recurring",
+      "anual": "Yearly recurring",
+      "cada_n_dias": "Recurring",
+      "cada_n_semanas": "Recurring",
+      "cada_n_meses": "Recurring"
     }
   }
 }

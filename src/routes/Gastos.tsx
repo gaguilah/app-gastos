@@ -4,7 +4,12 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  DialogoAjustarPendiente,
+  DialogoOmitirPendiente,
+} from "@/components/shared/DialogosPendiente";
 import { Estado, EstadoCarga, EstadoError } from "@/components/shared/Estado";
+import { useConfirmarRapido, type DatosPendiente } from "@/components/shared/pendiente";
 import { Ventana } from "@/components/shared/Ventana";
 import {
   filtrosIniciales,
@@ -13,6 +18,7 @@ import {
   type Filtros,
   type Gasto,
 } from "@/datos/gastos";
+import { usePendientes } from "@/datos/periodicos";
 import { formatearPesos } from "@/dominio/dinero";
 import { diaBogota, rangoPeriodo } from "@/dominio/fechas";
 import { DialogoDetalleGasto } from "@/features/gastos/components/DialogoDetalleGasto";
@@ -24,7 +30,8 @@ import { filtrosActivos, filtrosAUrl, filtrosDeUrl } from "@/features/gastos/fil
 import { useEsComputador } from "@/lib/useEsComputador";
 import { useEsMovil } from "@/lib/useEsMovil";
 
-type Abierta = { accion: "nuevo" } | { accion: AccionGasto; gasto: Gasto } | null;
+type Abierta =
+  { accion: "nuevo" } | { accion: Exclude<AccionGasto, "confirmar">; gasto: Gasto } | null;
 
 /** Filas por página en la tabla del computador y por «Ver más» en móvil y tablet (S9). */
 const POR_PAGINA = 25;
@@ -74,7 +81,19 @@ export function Gastos() {
       ? { limite: POR_PAGINA, desplazamiento: pagina * POR_PAGINA }
       : { limite: tandas * POR_TANDA, desplazamiento: 0 },
   );
-  const { gastos = [], total = 0, suma = 0 } = consulta.data ?? {};
+  const { gastos = [], total = 0, confirmados = 0, suma = 0 } = consulta.data ?? {};
+  // El valor de la regla hoy sale de la lista de pendientes («La regla dice $X», S8).
+  const pendientes = usePendientes();
+  const { confirmar } = useConfirmarRapido();
+  const comoPendiente = (g: Gasto): DatosPendiente => ({
+    id: g.id,
+    titulo: g.titulo,
+    fecha: g.fecha,
+    valor: g.valor,
+    frecuencia: g.reglaFrecuencia,
+    origenNombre: g.origenNombre,
+    valorRegla: pendientes.data?.find((p) => p.id === g.id)?.valorRegla,
+  });
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
 
   const nuevo = pathname === "/gastos/nuevo";
@@ -116,7 +135,7 @@ export function Gastos() {
             <p className="text-body-md text-muted-foreground" aria-live="polite">
               {t("gastos.resumen", {
                 rango: rangoPeriodo(rango.data.desde, rango.data.hasta, i18n.language),
-                count: total,
+                count: confirmados,
                 total: formatearPesos(suma),
               })}
             </p>
@@ -205,7 +224,11 @@ export function Gastos() {
           <ListaGastos
             gastos={gastos}
             hoy={hoy}
-            alElegir={(accion, gasto) => setAbierta({ accion, gasto })}
+            alElegir={(accion, gasto) =>
+              accion === "confirmar"
+                ? confirmar(comoPendiente(gasto))
+                : setAbierta({ accion, gasto })
+            }
             orden={filtros.orden}
             alOrdenar={(orden) => aplicar({ ...filtros, orden })}
           />
@@ -281,6 +304,20 @@ export function Gastos() {
       )}
       {ventana?.accion === "eliminar" && (
         <DialogoEliminarGasto abierta alCambiar={cerrar} gasto={ventana.gasto} />
+      )}
+      {ventana?.accion === "ajustar" && (
+        <DialogoAjustarPendiente
+          abierta
+          alCambiar={cerrar}
+          pendiente={comoPendiente(ventana.gasto)}
+        />
+      )}
+      {ventana?.accion === "omitir" && (
+        <DialogoOmitirPendiente
+          abierta
+          alCambiar={cerrar}
+          pendiente={comoPendiente(ventana.gasto)}
+        />
       )}
     </main>
   );
