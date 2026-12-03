@@ -1067,6 +1067,16 @@
       "titulo": "¿Quitar este destino?",
       "descripcion": "{{valor}} sale de {{nombre}} y vuelve a «No destinado».",
       "quitar": "Quitar"
+    },
+    "prestamos": {
+      "titulo": "Préstamos por cobrar",
+      "vacio": "Ningún préstamo quedó por cobrar."
+    },
+    "cuotas": {
+      "titulo": "Cuotas pendientes",
+      "vacio": "Ninguna deuda tenía cuotas pendientes.",
+      "detalle_one": "Próxima: {{fecha}} · falta {{count}} cuota",
+      "detalle_other": "Próxima: {{fecha}} · faltan {{count}} cuotas"
     }
   },
   "gastos": {
@@ -1110,7 +1120,9 @@
       "eliminar": "Eliminar",
       "detalle": "Ver detalle",
       "editar": "Editar",
-      "duplicar": "Duplicar"
+      "duplicar": "Duplicar",
+      "ver_prestamo": "Ver préstamo",
+      "ver_deuda": "Ver deuda"
     },
     "avisos": {
       "guardado": "Gasto guardado.",
@@ -1210,6 +1222,9 @@
     "atajo": {
       "prestamo": "¿Es un préstamo que hiciste? Regístralo en Préstamos",
       "tarjeta": "¿Pagaste con tarjeta de crédito? Regístralo como deuda"
+    },
+    "insignia": {
+      "prestamo": "Préstamo"
     }
   },
   "periodicos": {
@@ -1670,7 +1685,8 @@
       "guardada": "Cambios guardados.",
       "cuotaConfirmada": "Cuota confirmada.",
       "abono": "Abono registrado.",
-      "eliminada": "Deuda eliminada."
+      "eliminada": "Deuda eliminada.",
+      "noConfirmada": "No pudimos confirmar la cuota. Vuelve a intentarlo."
     }
   }
 }

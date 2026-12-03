@@ -90,6 +90,7 @@ const fila = (extra: Record<string, unknown>) => ({
 
 let filas: unknown[];
 let pendientes: unknown[] = [];
+let cuotas: unknown[] = [];
 const disponibleInicial = tablas.disponible_periodo;
 const rpc = vi.fn();
 let advertencia = false;
@@ -155,6 +156,8 @@ function falsoSupabase() {
       if (nombre === "buscar_gastos") return respuesta(filas);
       if (nombre === "eliminar_gasto") return respuesta(null);
       if (nombre === "pendientes_por_confirmar") return respuesta(pendientes);
+      if (nombre === "cuotas_por_confirmar") return respuesta(cuotas);
+      if (nombre === "confirmar_cuota") return respuesta(null);
       if (nombre === "confirmar_gasto_pendiente" || nombre === "omitir_gasto_pendiente")
         return respuesta(null);
       return respuesta("g-nuevo");
@@ -191,6 +194,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   advertencia = false;
   pendientes = [];
+  cuotas = [];
   datosLista();
   tablas.disponible_periodo = disponibleInicial;
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-25T15:00:00Z") });
@@ -628,5 +632,97 @@ describe("Filtros y búsqueda", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Este período" }));
     const hoja = await screen.findByRole("dialog", { name: "Filtros" });
     expect(within(hoja).getByRole("button", { name: "Limpiar" })).toBeVisible();
+  });
+});
+
+describe("Préstamos y cuotas en Gastos (Etapa 9, S8 y S14)", () => {
+  const comunes = { total_filas: 2, total_gastos: 2, total_valor: 180_000 };
+  beforeEach(() => {
+    filas = [
+      fila({
+        id: "gp",
+        titulo: "Préstamo a Andrés",
+        fecha: "2026-11-25",
+        valor: 80_000,
+        de_otro_modulo: true,
+        prestamo_id: "pr1",
+        ...comunes,
+      }),
+      fila({
+        id: "gc",
+        titulo: "Portátil",
+        fecha: "2026-11-24",
+        valor: 100_000,
+        estado: "pendiente",
+        de_otro_modulo: true,
+        deuda_id: "d1",
+        cuota_numero: 2,
+        num_cuotas: 12,
+        entidad_nombre: "Visa",
+        ...comunes,
+      }),
+    ];
+    cuotas = [
+      {
+        id: "gc",
+        titulo: "Portátil",
+        fecha: "2026-11-24",
+        valor: 100_000,
+        deuda_id: "d1",
+        numero: 2,
+        num_cuotas: 12,
+        persona_nombre: "Visa",
+        bolsa_id: null,
+        medio_id: "deb",
+        canal_id: null,
+        origen_nombre: "Débito",
+        canal_nombre: null,
+        afecta_presupuesto: true,
+        saldo: 1_100_000,
+      },
+    ];
+  });
+
+  function abrirCon() {
+    const router = createMemoryRouter(
+      [
+        { path: "/gastos", Component: Gastos },
+        { path: "/prestamos", Component: () => null },
+      ],
+      { initialEntries: ["/gastos"] },
+    );
+    render(
+      <QueryClientProvider client={crearClienteConsultas()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    return router;
+  }
+
+  it("el gasto de un préstamo lleva la insignia y solo ofrece «Ver préstamo»", async () => {
+    const router = abrirCon();
+    expect(await screen.findByText("Préstamo")).toBeVisible();
+    await abrirMenu("Préstamo a Andrés");
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).queryByRole("menuitem", { name: /Editar/ })).toBeNull();
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Ver préstamo" }));
+    await waitFor(() => expect(router.state.location.search).toBe("?ver=pr1"));
+  });
+
+  it("una cuota pendiente dice de cuál es y se confirma o se ajusta, sin «Omitir»", async () => {
+    abrirCon();
+    expect(await screen.findByText("Cuota 2 de 12 · Visa")).toBeVisible();
+    await abrirMenu("Portátil");
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).queryByRole("menuitem", { name: /Omitir/ })).toBeNull();
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Ajustar valor y confirmar" }));
+    const dialogo = await screen.findByRole("dialog", { name: "Confirmar cuota de «Portátil»" });
+    fireEvent.change(within(dialogo).getByLabelText("Valor pagado"), {
+      target: { value: "120.000" },
+    });
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Confirmar cuota" }));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith("confirmar_cuota", { p_gasto_id: "gc", p_valor: 120_000 }),
+    );
   });
 });

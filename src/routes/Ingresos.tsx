@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, HandCoins, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Estado, EstadoCarga, EstadoError } from "@/components/shared/Estado";
 import { totalesIngresos, useIngresos, type Ingreso } from "@/datos/ingresos";
@@ -15,11 +15,14 @@ import { ListaIngresos, type AccionIngreso } from "@/features/ingresos/component
 import { cn } from "@/lib/utils";
 
 type Abierta =
-  { accion: "nuevo"; destino?: string } | { accion: AccionIngreso; ingreso: Ingreso } | null;
+  | { accion: "nuevo"; destino?: string }
+  | { accion: Exclude<AccionIngreso, "ver_modulo">; ingreso: Ingreso }
+  | null;
 
 /** Ingresos del período elegido, con sus totales y su destino (3.5). */
 export function Ingresos() {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const hoy = diaBogota(new Date());
   const presupuesto = usePresupuesto();
   const periodos = presupuesto.data?.periodos ?? [];
@@ -139,7 +142,13 @@ export function Ingresos() {
             <ListaIngresos
               ingresos={ingresos}
               hoy={hoy}
-              alElegir={(accion, ingreso) => setAbierta({ accion, ingreso })}
+              alElegir={(accion, ingreso) =>
+                accion === "ver_modulo"
+                  ? void navigate(
+                      `/${ingreso.origen === "prestamo" ? "prestamos" : "deudas"}?ver=${ingreso.origenId}`,
+                    )
+                  : setAbierta({ accion, ingreso })
+              }
             />
           )}
         </>

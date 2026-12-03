@@ -63,9 +63,9 @@ function falsoSupabase() {
   });
 }
 
-function abrir() {
+function abrir(ruta = "/prestamos") {
   const router = createMemoryRouter([{ path: "/prestamos", Component: Prestamos }], {
-    initialEntries: ["/prestamos"],
+    initialEntries: [ruta],
   });
   render(
     <QueryClientProvider client={crearClienteConsultas()}>
@@ -312,6 +312,11 @@ describe("Préstamos que hago", () => {
       await within(dialogo).findByText("El valor no puede ser menor que lo que ya te pagaron."),
     ).toBeVisible();
     expect(llamada("guardar_prestamo")).toBeUndefined();
+  });
+
+  it("«Ver préstamo» desde Gastos o Ingresos abre su detalle", async () => {
+    abrir("/prestamos?ver=p2");
+    expect(await screen.findByRole("dialog", { name: "Laura" })).toBeVisible();
   });
 
   it("en móvil van en tarjetas con monto y saldo", async () => {

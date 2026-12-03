@@ -18,12 +18,15 @@ import {
   type Filtros,
   type Gasto,
 } from "@/datos/gastos";
+import { useCuotasPendientes, type CuotaPendiente } from "@/datos/deudas";
 import { usePendientes } from "@/datos/periodicos";
 import { formatearPesos } from "@/dominio/dinero";
 import { diaBogota, rangoPeriodo } from "@/dominio/fechas";
 import { DialogoDetalleGasto } from "@/features/gastos/components/DialogoDetalleGasto";
 import { DialogoEliminarGasto } from "@/features/gastos/components/DialogoEliminarGasto";
+import { DialogoConfirmarCuota } from "@/features/deudas/components/DialogoConfirmarCuota";
 import { FormularioDeuda, type InicialDeuda } from "@/features/deudas/components/FormularioDeuda";
+import { useConfirmarCuotaRapido } from "@/features/deudas/confirmar";
 import { FormularioGasto } from "@/features/gastos/components/FormularioGasto";
 import {
   FormularioPrestamo,
@@ -39,7 +42,8 @@ type Abierta =
   | { accion: "nuevo" }
   | { accion: "prestamo"; inicial: InicialPrestamo }
   | { accion: "tarjeta"; inicial: InicialDeuda }
-  | { accion: Exclude<AccionGasto, "confirmar">; gasto: Gasto }
+  | { accion: "cuota"; cuota: CuotaPendiente }
+  | { accion: Exclude<AccionGasto, "confirmar" | "ver_modulo">; gasto: Gasto }
   | null;
 
 /** Filas por página en la tabla del computador y por «Ver más» en móvil y tablet (S9). */
@@ -94,6 +98,27 @@ export function Gastos() {
   // El valor de la regla hoy sale de la lista de pendientes («La regla dice $X», S8).
   const pendientes = usePendientes();
   const { confirmar } = useConfirmarRapido();
+  // Las cuotas pendientes se confirman con su función propia (Etapa 9, S14 y S15).
+  const cuotas = useCuotasPendientes();
+  const confirmarCuota = useConfirmarCuotaRapido();
+  const cuotaDe = (g: Gasto) => cuotas.data?.find((c) => c.id === g.id);
+  const elegir = (accion: AccionGasto, gasto: Gasto) => {
+    if (accion === "ver_modulo") {
+      const destino = gasto.prestamoId
+        ? `/prestamos?ver=${gasto.prestamoId}`
+        : `/deudas?ver=${gasto.deudaId}`;
+      return void navigate(destino);
+    }
+    const cuota = gasto.deudaId ? cuotaDe(gasto) : undefined;
+    if (gasto.deudaId && gasto.estado === "pendiente") {
+      if (!cuota) return;
+      return accion === "confirmar"
+        ? confirmarCuota(cuota)
+        : setAbierta({ accion: "cuota", cuota });
+    }
+    if (accion === "confirmar") return confirmar(comoPendiente(gasto));
+    setAbierta({ accion, gasto });
+  };
   const comoPendiente = (g: Gasto): DatosPendiente => ({
     id: g.id,
     titulo: g.titulo,
@@ -233,11 +258,7 @@ export function Gastos() {
           <ListaGastos
             gastos={gastos}
             hoy={hoy}
-            alElegir={(accion, gasto) =>
-              accion === "confirmar"
-                ? confirmar(comoPendiente(gasto))
-                : setAbierta({ accion, gasto })
-            }
+            alElegir={elegir}
             orden={filtros.orden}
             alOrdenar={(orden) => aplicar({ ...filtros, orden })}
           />
@@ -338,6 +359,9 @@ export function Gastos() {
           alCambiar={cerrar}
           pendiente={comoPendiente(ventana.gasto)}
         />
+      )}
+      {ventana?.accion === "cuota" && (
+        <DialogoConfirmarCuota abierta alCambiar={cerrar} cuota={ventana.cuota} />
       )}
       {ventana?.accion === "omitir" && (
         <DialogoOmitirPendiente

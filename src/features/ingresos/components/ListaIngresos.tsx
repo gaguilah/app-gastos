@@ -1,4 +1,4 @@
-import { Eye, Pencil, Trash2 } from "lucide-react";
+import { ExternalLink, Eye, Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -16,7 +16,7 @@ import { fechaCorta } from "@/dominio/fechas";
 import { useEsComputador } from "@/lib/useEsComputador";
 import { categoriaIngreso, destinoIngreso } from "../textos";
 
-export type AccionIngreso = "detalle" | "editar" | "eliminar";
+export type AccionIngreso = "detalle" | "editar" | "eliminar" | "ver_modulo";
 
 type Props = {
   ingresos: Ingreso[];
@@ -34,30 +34,39 @@ export function ListaIngresos({ ingresos, hoy, alElegir }: Props) {
   };
 
   const menu = (i: Ingreso) => {
-    const bloqueado = i.origen ? t("ingresos.origen.bloqueado") : undefined;
-    const acciones: Accion[] = [
-      {
-        clave: "detalle",
-        etiqueta: t("ingresos.acciones.detalle"),
-        icono: <Eye aria-hidden="true" />,
-        alElegir: () => alElegir("detalle", i),
-      },
-      {
-        clave: "editar",
-        etiqueta: t("ingresos.acciones.editar"),
-        icono: <Pencil aria-hidden="true" />,
-        alElegir: () => alElegir("editar", i),
-        deshabilitada: bloqueado,
-      },
-      {
-        clave: "eliminar",
-        etiqueta: t("ingresos.acciones.eliminar"),
-        icono: <Trash2 aria-hidden="true" />,
-        alElegir: () => alElegir("eliminar", i),
-        destructiva: true,
-        deshabilitada: bloqueado,
-      },
-    ];
+    const detalle: Accion = {
+      clave: "detalle",
+      etiqueta: t("ingresos.acciones.detalle"),
+      icono: <Eye aria-hidden="true" />,
+      alElegir: () => alElegir("detalle", i),
+    };
+    // Un cobro de préstamo o un dinero recibido de una deuda se cambia en su módulo (Etapa 9, S8).
+    const acciones: Accion[] = i.origen
+      ? [
+          detalle,
+          {
+            clave: "ver_modulo",
+            etiqueta: t(`gastos.acciones.ver_${i.origen}`),
+            icono: <ExternalLink aria-hidden="true" />,
+            alElegir: () => alElegir("ver_modulo", i),
+          },
+        ]
+      : [
+          detalle,
+          {
+            clave: "editar",
+            etiqueta: t("ingresos.acciones.editar"),
+            icono: <Pencil aria-hidden="true" />,
+            alElegir: () => alElegir("editar", i),
+          },
+          {
+            clave: "eliminar",
+            etiqueta: t("ingresos.acciones.eliminar"),
+            icono: <Trash2 aria-hidden="true" />,
+            alElegir: () => alElegir("eliminar", i),
+            destructiva: true,
+          },
+        ];
     return (
       <MenuAcciones
         titulo={i.titulo}

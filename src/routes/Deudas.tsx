@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { Landmark, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -29,10 +30,20 @@ export function Deudas() {
   const pendientes = useCuotasPendientes();
   const hoy = diaBogota(new Date());
   const [abierta, setAbierta] = useState<Abierta>(null);
-  const cerrar = (valor: boolean) => !valor && setAbierta(null);
+  const cerrar = (valor: boolean) => {
+    if (valor) return;
+    setAbierta(null);
+    if (ver) setParametros({}, { replace: true });
+  };
   const nueva = () => setAbierta({ accion: "nueva" });
 
   const lista = deudas.data ?? [];
+
+  // «Ver deuda» desde Gastos o Ingresos llega con ?ver=<id> y abre su detalle (S8).
+  const [parametros, setParametros] = useSearchParams();
+  const ver = parametros.get("ver");
+  const pedido = ver ? lista.find((x) => x.id === ver) : undefined;
+  const ventana: Abierta = abierta ?? (pedido ? { accion: "detalle", deuda: pedido } : null);
   const porConfirmar = pendientes.data ?? [];
   const saldo = lista.reduce((suma, d) => suma + d.saldo, 0);
 
@@ -90,33 +101,33 @@ export function Deudas() {
       )}
       <p className="text-body-sm text-muted-foreground">{t("deudas.notaTarjetas")}</p>
 
-      {abierta?.accion === "nueva" && <FormularioDeuda abierta alCambiar={cerrar} hoy={hoy} />}
-      {abierta?.accion === "editar" && (
+      {ventana?.accion === "nueva" && <FormularioDeuda abierta alCambiar={cerrar} hoy={hoy} />}
+      {ventana?.accion === "editar" && (
         <FormularioDeuda
           abierta
           alCambiar={cerrar}
           hoy={hoy}
-          deuda={abierta.deuda}
-          alEliminar={() => setAbierta({ accion: "eliminar", deuda: abierta.deuda })}
+          deuda={ventana.deuda}
+          alEliminar={() => setAbierta({ accion: "eliminar", deuda: ventana.deuda })}
         />
       )}
-      {abierta?.accion === "detalle" && (
+      {ventana?.accion === "detalle" && (
         <DialogoDetalleDeuda
           abierta
           alCambiar={cerrar}
-          deuda={abierta.deuda}
-          alAbonar={() => setAbierta({ accion: "abono", deuda: abierta.deuda })}
-          alEditar={() => setAbierta({ accion: "editar", deuda: abierta.deuda })}
+          deuda={ventana.deuda}
+          alAbonar={() => setAbierta({ accion: "abono", deuda: ventana.deuda })}
+          alEditar={() => setAbierta({ accion: "editar", deuda: ventana.deuda })}
         />
       )}
-      {abierta?.accion === "abono" && (
-        <DialogoAbono abierta alCambiar={cerrar} hoy={hoy} deuda={abierta.deuda} />
+      {ventana?.accion === "abono" && (
+        <DialogoAbono abierta alCambiar={cerrar} hoy={hoy} deuda={ventana.deuda} />
       )}
-      {abierta?.accion === "eliminar" && (
-        <DialogoEliminarDeuda abierta alCambiar={cerrar} deuda={abierta.deuda} />
+      {ventana?.accion === "eliminar" && (
+        <DialogoEliminarDeuda abierta alCambiar={cerrar} deuda={ventana.deuda} />
       )}
-      {abierta?.accion === "confirmar" && (
-        <DialogoConfirmarCuota abierta alCambiar={cerrar} cuota={abierta.cuota} />
+      {ventana?.accion === "confirmar" && (
+        <DialogoConfirmarCuota abierta alCambiar={cerrar} cuota={ventana.cuota} />
       )}
     </main>
   );

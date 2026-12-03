@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { HandCoins, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -31,10 +32,20 @@ export function Prestamos() {
   const recuperar = useMarcarNoRecuperado();
   const hoy = diaBogota(new Date());
   const [abierta, setAbierta] = useState<Abierta>(null);
-  const cerrar = (valor: boolean) => !valor && setAbierta(null);
+  const cerrar = (valor: boolean) => {
+    if (valor) return;
+    setAbierta(null);
+    if (ver) setParametros({}, { replace: true });
+  };
   const nuevo = () => setAbierta({ accion: "nuevo" });
 
   const lista = prestamos.data ?? [];
+
+  // «Ver prestamo» desde Gastos o Ingresos llega con ?ver=<id> y abre su detalle (S8).
+  const [parametros, setParametros] = useSearchParams();
+  const ver = parametros.get("ver");
+  const pedido = ver ? lista.find((x) => x.id === ver) : undefined;
+  const ventana: Abierta = abierta ?? (pedido ? { accion: "detalle", prestamo: pedido } : null);
   const abiertos = lista.filter(estaAbierto);
   const porCobrar = abiertos.reduce((suma, p) => suma + p.saldo, 0);
 
@@ -89,40 +100,40 @@ export function Prestamos() {
         <ListaPrestamos prestamos={lista} hoy={hoy} alElegir={elegir} />
       )}
 
-      {abierta?.accion === "nuevo" && <FormularioPrestamo abierta alCambiar={cerrar} hoy={hoy} />}
-      {abierta?.accion === "editar" && (
+      {ventana?.accion === "nuevo" && <FormularioPrestamo abierta alCambiar={cerrar} hoy={hoy} />}
+      {ventana?.accion === "editar" && (
         <FormularioPrestamo
           abierta
           alCambiar={cerrar}
           hoy={hoy}
-          prestamo={abierta.prestamo}
-          alEliminar={() => setAbierta({ accion: "eliminar", prestamo: abierta.prestamo })}
+          prestamo={ventana.prestamo}
+          alEliminar={() => setAbierta({ accion: "eliminar", prestamo: ventana.prestamo })}
         />
       )}
-      {abierta?.accion === "detalle" && (
+      {ventana?.accion === "detalle" && (
         <DialogoDetallePrestamo
           abierta
           alCambiar={cerrar}
-          prestamo={abierta.prestamo}
-          alPagar={() => setAbierta({ accion: "pago", prestamo: abierta.prestamo })}
-          alEditar={() => setAbierta({ accion: "editar", prestamo: abierta.prestamo })}
+          prestamo={ventana.prestamo}
+          alPagar={() => setAbierta({ accion: "pago", prestamo: ventana.prestamo })}
+          alEditar={() => setAbierta({ accion: "editar", prestamo: ventana.prestamo })}
         />
       )}
-      {(abierta?.accion === "pago" || abierta?.accion === "pagado") && (
+      {(ventana?.accion === "pago" || ventana?.accion === "pagado") && (
         <DialogoPago
-          key={abierta.accion}
+          key={ventana.accion}
           abierta
           alCambiar={cerrar}
           hoy={hoy}
-          prestamo={abierta.prestamo}
-          completo={abierta.accion === "pagado"}
+          prestamo={ventana.prestamo}
+          completo={ventana.accion === "pagado"}
         />
       )}
-      {abierta?.accion === "no_recuperado" && (
-        <DialogoNoRecuperado abierta alCambiar={cerrar} prestamo={abierta.prestamo} />
+      {ventana?.accion === "no_recuperado" && (
+        <DialogoNoRecuperado abierta alCambiar={cerrar} prestamo={ventana.prestamo} />
       )}
-      {abierta?.accion === "eliminar" && (
-        <DialogoEliminarPrestamo abierta alCambiar={cerrar} prestamo={abierta.prestamo} />
+      {ventana?.accion === "eliminar" && (
+        <DialogoEliminarPrestamo abierta alCambiar={cerrar} prestamo={ventana.prestamo} />
       )}
     </main>
   );

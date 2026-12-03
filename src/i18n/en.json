@@ -1067,6 +1067,16 @@
       "titulo": "Remove this allocation?",
       "descripcion": "{{valor}} leaves {{nombre}} and goes back to «Not allocated».",
       "quitar": "Remove"
+    },
+    "prestamos": {
+      "titulo": "Loans to collect",
+      "vacio": "No loans were left to collect."
+    },
+    "cuotas": {
+      "titulo": "Pending installments",
+      "vacio": "No debt had pending installments.",
+      "detalle_one": "Next: {{fecha}} · {{count}} installment left",
+      "detalle_other": "Next: {{fecha}} · {{count}} installments left"
     }
   },
   "gastos": {
@@ -1110,7 +1120,9 @@
       "eliminar": "Delete",
       "detalle": "View details",
       "editar": "Edit",
-      "duplicar": "Duplicate"
+      "duplicar": "Duplicate",
+      "ver_prestamo": "View loan",
+      "ver_deuda": "View debt"
     },
     "avisos": {
       "guardado": "Expense saved.",
@@ -1210,6 +1222,9 @@
     "atajo": {
       "prestamo": "Is it a loan you made? Record it in Loans",
       "tarjeta": "Paid with a credit card? Record it as a debt"
+    },
+    "insignia": {
+      "prestamo": "Loan"
     }
   },
   "periodicos": {
@@ -1670,7 +1685,8 @@
       "guardada": "Changes saved.",
       "cuotaConfirmada": "Installment confirmed.",
       "abono": "Extra payment recorded.",
-      "eliminada": "Debt deleted."
+      "eliminada": "Debt deleted.",
+      "noConfirmada": "We couldn't confirm the installment. Try again."
     }
   }
 }

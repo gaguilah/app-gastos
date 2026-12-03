@@ -28,6 +28,17 @@ export type Cierre = {
   noDestinadoPresupuesto: number;
   /** Saldo de cada bolsa al fin del período, del resumen guardado. */
   bolsas: { bolsaId: string; nombre: string; saldo: number }[];
+  /** Préstamos con saldo por cobrar al cerrar (Etapa 9, S23). */
+  prestamos: { persona: string; saldo: number }[];
+  /** Deudas con cuotas sin pagar al cerrar: la próxima y cuántas faltan (Etapa 9, S23). */
+  cuotas: {
+    titulo: string;
+    entidad: string;
+    fecha: string;
+    valor: number;
+    restantes: number;
+    saldo: number;
+  }[];
   destinos: Destino[];
 };
 
@@ -47,6 +58,11 @@ export type Destino = {
 export const claveCierre = ["cierre"] as const;
 
 type BolsaResumen = { bolsa_id: string; nombre: string; saldo: number };
+type Resumen = {
+  bolsas?: BolsaResumen[];
+  prestamos_detalle?: Cierre["prestamos"];
+  cuotas_detalle?: Cierre["cuotas"];
+};
 
 async function leerCierre(periodoId: string): Promise<Cierre> {
   const [cierre, destinos, periodo] = await Promise.all([
@@ -61,7 +77,7 @@ async function leerCierre(periodoId: string): Promise<Cierre> {
   ]);
   for (const r of [cierre, destinos, periodo]) if (r.error) throw r.error;
   const c = cierre.data!;
-  const resumen = periodo.data!.resumen as { bolsas?: BolsaResumen[] } | null;
+  const resumen = periodo.data!.resumen as Resumen | null;
   return {
     periodoId,
     inicio: c.fecha_inicio!,
@@ -84,6 +100,8 @@ async function leerCierre(periodoId: string): Promise<Cierre> {
       nombre: b.nombre,
       saldo: b.saldo,
     })),
+    prestamos: resumen?.prestamos_detalle ?? [],
+    cuotas: resumen?.cuotas_detalle ?? [],
     destinos: destinos.data!.map((d) => ({
       id: d.id!,
       origen: d.origen as OrigenSobrante,

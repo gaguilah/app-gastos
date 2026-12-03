@@ -167,9 +167,15 @@ function falsoSupabase() {
 }
 
 function abrir(ruta = "/ingresos") {
-  const router = createMemoryRouter([{ path: "/ingresos", Component: Ingresos }], {
-    initialEntries: [ruta],
-  });
+  const router = createMemoryRouter(
+    [
+      { path: "/ingresos", Component: Ingresos },
+      { path: "/prestamos", Component: () => null },
+    ],
+    {
+      initialEntries: [ruta],
+    },
+  );
   render(
     <QueryClientProvider client={crearClienteConsultas()}>
       <RouterProvider router={router} />
@@ -416,12 +422,15 @@ describe("Ingresos", () => {
     await waitFor(() => expect(escrito).toHaveBeenCalledWith("delete", "i1"));
   });
 
-  it("el ingreso de un préstamo no se edita aquí", async () => {
-    abrir();
+  it("el ingreso de un préstamo solo ofrece verlo y lleva a su préstamo (Etapa 9, S8)", async () => {
+    const router = abrir();
     await abrirMenu("Préstamo de Camila");
-    const editar = await screen.findByRole("menuitem", { name: /^Editar/ });
-    expect(editar).toHaveAttribute("aria-disabled", "true");
-    expect(editar).toHaveTextContent("Se edita desde su préstamo o deuda");
+    expect(await screen.findByRole("menuitem", { name: "Ver detalle" })).toBeVisible();
+    expect(screen.queryByRole("menuitem", { name: /^Editar/ })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /^Eliminar/ })).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Ver préstamo" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/prestamos"));
+    expect(router.state.location.search).toBe("?ver=p1");
   });
 
   it("detalle con fecha completa y efecto", async () => {
