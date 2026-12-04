@@ -190,12 +190,62 @@
       "regla_categoria_invalida": "Choose an expense category.",
       "pendiente_no_pendiente": "That expense was already confirmed or skipped.",
       "pendiente_no_omitible": "This pending item can’t be skipped.",
-      "gasto_pendiente": "A pending expense is confirmed, adjusted or skipped; it isn’t edited or deleted."
+      "gasto_pendiente": "A pending expense is confirmed, adjusted or skipped; it isn’t edited or deleted.",
+      "prestamo_no_existe": "That loan no longer exists.",
+      "prestamo_valor_invalido": "Enter an amount greater than zero.",
+      "prestamo_monto_menor_cobrado": "The amount can’t be less than what you’ve already been paid.",
+      "prestamo_fecha_invalida": "The date can’t be in the future or after the first payment.",
+      "prestamo_fecha_acordada_invalida": "The agreed date can’t be before the loan.",
+      "prestamo_origen_invalido": "Choose a wallet or a direct method.",
+      "prestamo_canal_invalido": "That channel is no longer available.",
+      "prestamo_persona_invalida": "Choose a person from your list.",
+      "prestamo_persona_vacia": "Enter who you lent to.",
+      "prestamo_persona_otro_tipo": "That name is already a bank or card in your lists.",
+      "prestamo_no_recuperado": "This loan is marked as not recovered. Remove the mark to record payments.",
+      "prestamo_pago_excede_saldo": "The payment can’t be more than the balance to collect.",
+      "prestamo_fecha_pago_invalida": "The payment date can’t be in the future or before the loan.",
+      "prestamo_bolsa_invalida": "That wallet is no longer available.",
+      "prestamo_ya_pagado": "This loan is already paid.",
+      "deuda_no_existe": "That debt no longer exists.",
+      "deuda_tipo_invalido": "Choose the type of debt.",
+      "deuda_titulo_vacio": "Enter a name for the debt.",
+      "deuda_digitos": "Don’t enter numbers of 4 or more digits: we never store card details.",
+      "deuda_fecha_invalida": "The date can’t be in the future.",
+      "deuda_total_invalido": "Enter the total to repay.",
+      "deuda_cuotas_invalidas": "Installments must be more than those already paid.",
+      "deuda_valor_cuota_invalido": "Enter the installment amount.",
+      "deuda_dia_invalido": "Choose a payment day from 1 to 31.",
+      "deuda_cuotas_exceden_total": "The installments add up to more than the total.",
+      "deuda_total_menor_pagado": "The total can’t be less than what you’ve already paid.",
+      "deuda_origen_invalido": "Choose a wallet or a direct method (not Credit).",
+      "deuda_canal_invalido": "That channel is no longer available.",
+      "deuda_persona_invalida": "Choose a lender from your list.",
+      "deuda_persona_vacia": "Enter the lender or person.",
+      "deuda_persona_otro_tipo": "That name already exists with another type in your lists.",
+      "deuda_cuotas_pagadas_invalidas": "Installments already paid must be fewer than the total.",
+      "deuda_recibido_tarjeta": "A card purchase doesn’t record money received.",
+      "deuda_recibido_invalido": "Enter the money you received.",
+      "deuda_bolsa_invalida": "That wallet is no longer available.",
+      "deuda_pago_excede_saldo": "The installment can’t be more than the outstanding balance.",
+      "deuda_abono_invalido": "Enter an amount greater than zero.",
+      "deuda_abono_excede_saldo": "The extra payment can’t be more than the outstanding balance.",
+      "deuda_fecha_abono_invalida": "The date can’t be in the future or before the debt.",
+      "deuda_modo_invalido": "Choose whether to shorten the term or lower the installment.",
+      "persona_digitos_tarjeta": "A card name can’t contain numbers of 4 or more digits.",
+      "prestamo_pago_no_existe": "That payment no longer exists.",
+      "deuda_cuota_no_confirmada": "That installment isn't confirmed yet.",
+      "deuda_no_ultima_cuota": "Only the last paid installment can be undone.",
+      "deuda_abono_no_existe": "That extra payment no longer exists.",
+      "deuda_recibido_no_existe": "This debt has no money received.",
+      "deuda_cuota_anterior_pendiente": "Confirm the earlier installments of this debt first."
     }
   },
   "selector": {
     "icono": "Icon",
-    "color": "Color"
+    "color": "Color",
+    "persona": {
+      "crear": "Create «{{nombre}}»"
+    }
   },
   "iconos": {
     "utensils": "Food",
@@ -1023,6 +1073,16 @@
       "titulo": "Remove this allocation?",
       "descripcion": "{{valor}} leaves {{nombre}} and goes back to «Not allocated».",
       "quitar": "Remove"
+    },
+    "prestamos": {
+      "titulo": "Loans to collect",
+      "vacio": "No loans were left to collect."
+    },
+    "cuotas": {
+      "titulo": "Pending installments",
+      "vacio": "No debt had pending installments.",
+      "detalle_one": "Next: {{fecha}} · {{count}} installment left",
+      "detalle_other": "Next: {{fecha}} · {{count}} installments left"
     }
   },
   "gastos": {
@@ -1066,7 +1126,11 @@
       "eliminar": "Delete",
       "detalle": "View details",
       "editar": "Edit",
-      "duplicar": "Duplicate"
+      "duplicar": "Duplicate",
+      "ver_prestamo": "View loan",
+      "ver_deuda": "View debt",
+      "deshacer_cuota": "Undo confirmation",
+      "eliminar_abono": "Delete extra payment"
     },
     "avisos": {
       "guardado": "Expense saved.",
@@ -1162,6 +1226,13 @@
     "vacioFiltros": {
       "titulo": "No expenses match these filters",
       "mensaje": "Try another period or remove a filter. You can also record a new expense."
+    },
+    "atajo": {
+      "prestamo": "Is it a loan you made? Record it in Loans",
+      "tarjeta": "Paid with a credit card? Record it as a debt"
+    },
+    "insignia": {
+      "prestamo": "Loan"
     }
   },
   "periodicos": {
@@ -1317,6 +1388,363 @@
       "cada_n_dias": "Recurring",
       "cada_n_semanas": "Recurring",
       "cada_n_meses": "Recurring"
+    }
+  },
+  "prestamos": {
+    "titulo": "Loans I make",
+    "nuevo": "New loan",
+    "porCobrar": "To collect {{valor}}",
+    "abiertos_one": "{{count}} open",
+    "abiertos_other": "{{count}} open",
+    "errorMensaje": "We couldn't load your loans. Nothing was lost; try again in a moment.",
+    "vacio": {
+      "titulo": "You haven't lent any money",
+      "mensaje": "When you lend money, record it here to track what you're owed and its payments.",
+      "crear": "Record loan"
+    },
+    "prestadoEl": "Lent on {{fecha}}",
+    "acordado": "Due {{fecha}}",
+    "deMonto": "Of {{monto}}",
+    "saldoValor": "Balance {{valor}}",
+    "estado": {
+      "pendiente": "Pending",
+      "parcial": "Partial",
+      "pagado": "Paid",
+      "no_recuperado": "Not recovered"
+    },
+    "columnas": {
+      "persona": "Person",
+      "prestado": "Lent",
+      "monto": "Amount",
+      "saldo": "Balance",
+      "estado": "Status",
+      "acciones": "Actions"
+    },
+    "acciones": {
+      "detalle": "View details",
+      "pago": "Record payment",
+      "pagado": "Mark as paid",
+      "editar": "Edit",
+      "no_recuperado": "Mark as not recovered",
+      "recuperar": "Back to to-collect",
+      "eliminar": "Delete"
+    },
+    "formulario": {
+      "nuevo": "New loan",
+      "editar": "Edit loan",
+      "nota": "The loan is recorded as a «Loan made» expense: it comes out of the wallet and the budget.",
+      "persona": "Person",
+      "personaEjemplo": "E.g. Andrés",
+      "valor": "Amount lent",
+      "fecha": "Loan date",
+      "fechaAcordada": "Agreed payment date (optional)",
+      "notaCampo": "Note (optional)",
+      "yaCobrado": "You've been paid {{valor}}: the amount can't be lower.",
+      "guardar": "Save loan",
+      "guardarCambios": "Save changes",
+      "personaRequerida": "Type or choose who you lent to.",
+      "personaLarga": "The name can be up to 120 characters.",
+      "valorRequerido": "Enter an amount greater than $0.",
+      "menorCobrado": "The amount can't be lower than what you've been paid.",
+      "fechaRequerida": "Choose the loan date.",
+      "fechaFutura": "The date can't be in the future.",
+      "acordadaAnterior": "The agreed date can't be before the loan.",
+      "origenRequerido": "Choose a wallet or a direct method.",
+      "notaLarga": "The note can be up to 500 characters."
+    },
+    "pago": {
+      "titulo": "Record payment from {{nombre}}",
+      "tituloPagado": "Mark as paid · {{nombre}}",
+      "saldoActual": "They owe you {{valor}}.",
+      "valor": "Amount received",
+      "fecha": "Payment date",
+      "destino": "Goes to",
+      "quedaria": "Remaining balance would be {{valor}}.",
+      "quedaPagado": "The loan will be paid off.",
+      "ayuda": "It's your own money coming back: it doesn't count in your income statistics.",
+      "guardar": "Record payment",
+      "valorRequerido": "Enter an amount greater than $0.",
+      "excedeSaldo": "The payment can't be greater than the balance.",
+      "fechaRequerida": "Choose the payment date.",
+      "fechaFutura": "The date can't be in the future.",
+      "fechaAnterior": "The date can't be before the loan.",
+      "destinoRequerido": "Choose a wallet or «No wallet».",
+      "tituloEditar": "Edit payment from {{nombre}}",
+      "guardarCambios": "Save changes"
+    },
+    "noRecuperado": {
+      "titulo": "Mark {{nombre}}'s loan as not recovered?",
+      "mensaje": "The balance of {{valor}} is recorded as a loss. Nothing is deducted again, and you can undo it from the menu.",
+      "marcar": "Mark as not recovered"
+    },
+    "eliminar": {
+      "titulo": "Delete {{nombre}}'s loan?",
+      "sinPagos": "The {{monto}} loan is removed and its expense goes back to the wallet and the budget. The person is kept.",
+      "conPagos_one": "The {{monto}} loan and its {{cobrado}} payment are removed; the wallet and the budget go back to how they were. The person is kept.",
+      "conPagos_other": "The {{monto}} loan and its {{count}} payments totaling {{cobrado}} are removed; the wallet and the budget go back to how they were. The person is kept.",
+      "eliminar": "Delete loan"
+    },
+    "detalle": {
+      "saldo": "Balance to collect",
+      "avance": "You've been paid {{cobrado}} of {{monto}}.",
+      "fecha": "Loan date",
+      "fechaAcordada": "Agreed date",
+      "origen": "Paid from",
+      "nota": "Note",
+      "pagos": "Payments received",
+      "sinPagos": "No payments yet.",
+      "errorPagos": "We couldn't load the payments.",
+      "editarPago": "Edit payment of {{fecha}}",
+      "eliminarPago": "Delete payment of {{fecha}}"
+    },
+    "avisos": {
+      "creado": "Loan recorded.",
+      "guardado": "Changes saved.",
+      "pago": "Payment recorded.",
+      "pagado": "Loan paid off.",
+      "noRecuperado": "Loan marked as not recovered.",
+      "recuperado": "The loan is back to to-collect.",
+      "eliminado": "Loan deleted.",
+      "pagoEditado": "Payment updated.",
+      "pagoEliminado": "Payment deleted."
+    },
+    "eliminarPago": {
+      "titulo": "Delete this payment?",
+      "mensaje": "The {{valor}} payment is removed. The balance goes back to {{saldo}}.",
+      "eliminar": "Delete payment"
+    }
+  },
+  "deudas": {
+    "titulo": "Debts",
+    "nueva": "New debt",
+    "saldoPendiente": "Outstanding balance {{valor}}",
+    "porConfirmar_one": "{{count}} installment to confirm",
+    "porConfirmar_other": "{{count}} installments to confirm",
+    "errorMensaje": "We couldn't load your debts. Nothing was lost; try again in a moment.",
+    "vacio": {
+      "titulo": "You have no debts recorded",
+      "mensaje": "Record a loan from a bank, a credit card purchase or a loan from a person to track its installments.",
+      "crear": "Record debt"
+    },
+    "notaTarjetas": "For your safety, never enter a card's number, expiry date or security code: the name, title and note don't accept 4 digits in a row.",
+    "estado": {
+      "al_dia": "Up to date",
+      "por_confirmar": "Installment to confirm",
+      "pagada": "Paid"
+    },
+    "estadoCuota": {
+      "pagada": "Paid",
+      "por_confirmar": "To confirm",
+      "futura": "Upcoming"
+    },
+    "tipo": {
+      "credito": "Bank loan",
+      "tarjeta": "Credit card",
+      "persona": "Person"
+    },
+    "avance": "{{pagadas}} of {{total}} installments",
+    "proxima": "Next installment {{fecha}}",
+    "saldoValor": "Balance {{valor}}",
+    "cuota": "Installment {{n}} of {{total}}",
+    "columnas": {
+      "deuda": "Debt",
+      "cuotas": "Installments",
+      "valorCuota": "Installment",
+      "saldo": "Balance",
+      "estado": "Status",
+      "acciones": "Actions"
+    },
+    "acciones": {
+      "detalle": "View details",
+      "abono": "Extra payment",
+      "editar": "Edit",
+      "eliminar": "Delete",
+      "confirmar": "Confirm installment"
+    },
+    "pendientes": {
+      "titulo": "Installments to confirm",
+      "nota": "An installment doesn't count as spent or leave the wallet until you confirm it."
+    },
+    "formulario": {
+      "nueva": "New debt",
+      "editar": "Edit debt",
+      "tipo": "Type",
+      "entidad": {
+        "credito": "Lender",
+        "tarjeta": "Card",
+        "persona": "Person"
+      },
+      "entidadEjemplo": {
+        "credito": "E.g. Banco de Bogotá",
+        "tarjeta": "E.g. Visa Bancolombia",
+        "persona": "E.g. Aunt Rosa"
+      },
+      "titulo": "Title",
+      "tituloEjemplo": {
+        "credito": "E.g. Personal loan",
+        "tarjeta": "E.g. Laptop",
+        "persona": "E.g. Car loan"
+      },
+      "fecha": {
+        "compra": "Purchase date",
+        "desembolso": "Disbursement date"
+      },
+      "total": "Total to pay",
+      "numCuotas": "Number of installments",
+      "diaPago": "Payment day",
+      "valorCuota": "Installment amount",
+      "valorCuotaSugerido": "If left empty: {{valor}} (total ÷ installments; the last one takes the difference).",
+      "plan_one": "{{count}} installment of {{valor}} on day {{dia}}.",
+      "plan_other": "{{count}} installments of {{valor}} on day {{dia}} of each month.",
+      "planUltima_one": "{{count}} installment of {{ultima}} on day {{dia}}.",
+      "planUltima_other": "{{count}} installments of {{valor}} on day {{dia}} of each month; the last one, {{ultima}}.",
+      "diaAyuda": "If a month doesn't have that day, the last day is used.",
+      "cuotasYaPagadas": "Installments already paid (optional)",
+      "automatico": "Automatic",
+      "cuotasYaPagadasAyuda": "For a debt already underway. Empty: those due before the current period. They're marked paid without creating expenses.",
+      "afectaPresupuesto": "Affects the budget",
+      "afectaAyuda": "Uncheck it if the installment is deducted from your payroll: it leaves the wallet but not the available amount.",
+      "recibido": "Record the money I received",
+      "recibidoValor": "Amount received",
+      "recibidoDestino": "Goes to",
+      "recibidoAyuda": "It's recorded as loan income and doesn't count in your income statistics.",
+      "nota": "Note (optional)",
+      "editarAyuda": "If you change the total, the installments, their amount or the payment day, the remaining installments are recalculated. What's already paid doesn't change.",
+      "guardar": "Save debt",
+      "guardarCambios": "Save changes",
+      "entidadRequerida": "Type or choose who you owe.",
+      "entidadLarga": "The name can be up to 120 characters.",
+      "tituloRequerido": "Enter a title to recognize the debt.",
+      "tituloLargo": "The title can be up to 120 characters.",
+      "digitos": "No 4 digits in a row: don't enter card numbers or expiry dates.",
+      "fechaRequerida": "Choose the date.",
+      "fechaFutura": "The date can't be in the future.",
+      "totalRequerido": "Enter the total to pay.",
+      "totalMenorPagado": "The total can't be lower than what's already paid.",
+      "cuotasRequeridas": "Enter between 1 and 600 installments.",
+      "cuotasMenorPagadas": "There must be more installments than those already paid.",
+      "valorCuotaRequerido": "Enter an amount greater than $0.",
+      "cuotasExcedenTotal": "With that amount, the installments go over the total.",
+      "diaRequerido": "Enter a day between 1 and 31.",
+      "yaPagadasInvalidas": "They must be fewer than the number of installments.",
+      "origenRequerido": "Choose a wallet or a direct method.",
+      "recibidoRequerido": "Enter the amount received.",
+      "destinoRequerido": "Choose a wallet or «No wallet».",
+      "notaLarga": "The note can be up to 500 characters."
+    },
+    "confirmar": {
+      "titulo": "Confirm «{{titulo}}» installment",
+      "valor": "Amount paid",
+      "programada": "Scheduled installment: {{valor}}.",
+      "cuentaPeriodo": "It counts as spending in the {{periodo}} period.",
+      "noAfecta": "It doesn't affect the budget.",
+      "saldoBaja": "The outstanding balance goes down to {{valor}}.",
+      "replanifica": "The remaining installments are adjusted so the total adds up.",
+      "origen": "Paid from {{origen}}.",
+      "otroOrigen": "Pay from a different source this time only",
+      "confirmar": "Confirm installment",
+      "valorRequerido": "Enter the amount paid.",
+      "excedeSaldo": "The amount can't be greater than the balance."
+    },
+    "abono": {
+      "titulo": "Extra payment to {{nombre}}",
+      "saldoActual": "Outstanding balance {{valor}}.",
+      "valor": "Payment amount",
+      "aplicarA": "Apply to",
+      "modo": {
+        "plazo": "Shorten the term",
+        "cuota": "Lower the installment"
+      },
+      "modoAyuda": {
+        "plazo": "Same installment, fewer installments",
+        "cuota": "Same installments, smaller amount"
+      },
+      "salda": "The debt will be paid off.",
+      "saldoBaja": "The balance goes down to {{valor}}.",
+      "quedarian_one": "{{count}} installment of {{valor}} would remain.",
+      "quedarian_other": "{{count}} installments of {{valor}} would remain.",
+      "ultima": "The last installment would move to {{fecha}}.",
+      "fecha": "Payment date",
+      "guardar": "Record payment",
+      "valorRequerido": "Enter the payment amount.",
+      "excedeSaldo": "The payment can't be greater than the balance.",
+      "fechaRequerida": "Choose the payment date.",
+      "fechaFutura": "The date can't be in the future.",
+      "fechaAnterior": "The date can't be before the debt."
+    },
+    "eliminar": {
+      "titulo": "Delete «{{nombre}}»?",
+      "conservan_one": "The paid installment and extra payments are kept as expenses in your history.",
+      "conservan_other": "The {{count}} paid installments and extra payments are kept as expenses in your history.",
+      "faltan_one": "The remaining installment is deleted.",
+      "faltan_other": "The {{count}} remaining installments are deleted.",
+      "sinHistorial_one": "The debt and its installment are deleted. The lender is kept.",
+      "sinHistorial_other": "The debt and its {{count}} installments are deleted. The lender is kept.",
+      "eliminar": "Delete debt"
+    },
+    "detalle": {
+      "saldo": "Outstanding balance",
+      "avance": "{{pagadas}} of {{total}} installments paid · {{porcentaje}}%",
+      "ultima": "Estimated last installment: {{fecha}}",
+      "tipo": "Type",
+      "total": "Total to pay",
+      "fecha": "Date",
+      "diaPago": "Payment day",
+      "dia": "Day {{dia}}",
+      "origen": "Paid from",
+      "presupuesto": "Budget",
+      "afecta": "Affects the budget",
+      "noAfecta": "Doesn't affect the budget",
+      "nota": "Note",
+      "cuotas": "Installments",
+      "errorCuotas": "We couldn't load the installments.",
+      "deshacerCuota": "Undo confirmation of installment {{n}}",
+      "abonos": "Extra payments",
+      "eliminarAbono": "Delete extra payment of {{fecha}}",
+      "recibido": "Money received",
+      "recibidoSuma": "Added to the budget",
+      "recibidoNoSuma": "Not added to the budget",
+      "editarRecibido": "Edit money received",
+      "eliminarRecibido": "Delete money received",
+      "sinRecibido": "You haven't recorded money received.",
+      "agregarRecibido": "Add"
+    },
+    "avisos": {
+      "creada": "Debt recorded.",
+      "guardada": "Changes saved.",
+      "cuotaConfirmada": "Installment confirmed.",
+      "abono": "Extra payment recorded.",
+      "eliminada": "Debt deleted.",
+      "noConfirmada": "We couldn't confirm the installment. Try again.",
+      "deshecha": "The installment is pending confirmation again.",
+      "abonoEliminado": "Extra payment deleted.",
+      "recibidoGuardado": "Money received saved.",
+      "recibidoEliminado": "Money received deleted."
+    },
+    "deshacer": {
+      "titulo": "Undo installment {{n}} of {{total}}?",
+      "mensaje": "Its {{valor}} expense is removed and it goes back to pending with the planned amount. The remaining installments are recalculated.",
+      "deshacer": "Undo confirmation"
+    },
+    "eliminarAbono": {
+      "titulo": "Delete this extra payment?",
+      "mensaje": "The {{valor}} extra payment of {{fecha}} and its expense are removed. The installments are recalculated as before.",
+      "eliminar": "Delete extra payment"
+    },
+    "recibido": {
+      "titulo": "Add money received",
+      "tituloEditar": "Edit money received",
+      "descripcion": "The money you were given on {{fecha}}.",
+      "valor": "Amount received",
+      "destino": "Went to",
+      "ayuda": "It doesn't count in your income statistics.",
+      "valorRequerido": "Enter an amount greater than $0.",
+      "destinoRequerido": "Choose where the money went."
+    },
+    "eliminarRecibido": {
+      "titulo": "Delete the money received?",
+      "mensaje": "The {{valor}} income is removed. The debt and its installments don't change.",
+      "eliminar": "Delete"
     }
   }
 }

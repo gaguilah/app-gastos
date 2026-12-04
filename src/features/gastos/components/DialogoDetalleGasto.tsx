@@ -62,6 +62,7 @@ export function DialogoDetalleGasto({ abierta, alCambiar, gasto, alEditar, alDup
             <span className="flex flex-wrap items-center gap-sm">
               <span className="text-title">{gasto.titulo}</span>
               {gasto.esAjuste && <Badge>{t("gastos.ajuste")}</Badge>}
+              {gasto.prestamoId && <Badge>{t("gastos.insignia.prestamo")}</Badge>}
             </span>
             <span className="text-body-sm text-muted-foreground">
               {[
@@ -70,6 +71,11 @@ export function DialogoDetalleGasto({ abierta, alCambiar, gasto, alEditar, alDup
                   : gasto.categoriaNombre,
                 // El gasto confirmado de una regla dice de cuál viene (Etapa 8, S11).
                 gasto.reglaFrecuencia ? t(`periodicos.periodico.${gasto.reglaFrecuencia}`) : null,
+                // Y la cuota de una deuda, de cuál es (Etapa 9, S14).
+                gasto.cuotaNumero && gasto.numCuotas
+                  ? t("deudas.cuota", { n: gasto.cuotaNumero, total: gasto.numCuotas })
+                  : null,
+                gasto.deudaId ? gasto.entidadNombre : null,
               ]
                 .filter(Boolean)
                 .join(" · ")}

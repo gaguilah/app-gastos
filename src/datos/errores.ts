@@ -1,5 +1,5 @@
 // Errores de la base de datos traducidos a claves de i18n. Nunca se muestra el texto crudo.
-// Las funciones de las Etapas 3, 5, 6, 6A, 7 y 8 lanzan P0001 (regla) o P0002 (no existe) con una clave.
+// Las funciones de las Etapas 3, 5, 6, 6A, 7, 8 y 9 lanzan P0001 (regla) o P0002 (no existe) con una clave.
 
 /** Claves que lanzan las funciones SQL y que tienen texto en errores.servidor. */
 const clavesServidor = [
@@ -67,6 +67,53 @@ const clavesServidor = [
   "gasto.de_otro_modulo",
   "gasto.es_ajuste",
   "filtro.periodo_invalido",
+  "prestamo.no_existe",
+  "prestamo.valor_invalido",
+  "prestamo.monto_menor_cobrado",
+  "prestamo.fecha_invalida",
+  "prestamo.fecha_acordada_invalida",
+  "prestamo.origen_invalido",
+  "prestamo.canal_invalido",
+  "prestamo.persona_invalida",
+  "prestamo.persona_vacia",
+  "prestamo.persona_otro_tipo",
+  "prestamo.no_recuperado",
+  "prestamo.pago_excede_saldo",
+  "prestamo.fecha_pago_invalida",
+  "prestamo.bolsa_invalida",
+  "prestamo.ya_pagado",
+  "deuda.no_existe",
+  "deuda.tipo_invalido",
+  "deuda.titulo_vacio",
+  "deuda.digitos",
+  "deuda.fecha_invalida",
+  "deuda.total_invalido",
+  "deuda.cuotas_invalidas",
+  "deuda.valor_cuota_invalido",
+  "deuda.dia_invalido",
+  "deuda.cuotas_exceden_total",
+  "deuda.total_menor_pagado",
+  "deuda.origen_invalido",
+  "deuda.canal_invalido",
+  "deuda.persona_invalida",
+  "deuda.persona_vacia",
+  "deuda.persona_otro_tipo",
+  "deuda.cuotas_pagadas_invalidas",
+  "deuda.recibido_tarjeta",
+  "deuda.recibido_invalido",
+  "deuda.bolsa_invalida",
+  "deuda.pago_excede_saldo",
+  "deuda.abono_invalido",
+  "deuda.abono_excede_saldo",
+  "deuda.fecha_abono_invalida",
+  "deuda.modo_invalido",
+  "prestamo.pago_no_existe",
+  "deuda.cuota_no_confirmada",
+  "deuda.no_ultima_cuota",
+  "deuda.cuota_anterior_pendiente",
+  "deuda.abono_no_existe",
+  "deuda.recibido_no_existe",
+  "persona.digitos_tarjeta",
 ] as const;
 
 type ErrorPostgrest = { code?: unknown; message?: unknown };
@@ -91,6 +138,12 @@ export function claveErrorDatos(error: unknown): string {
     message.includes("personas_nombre_check")
   ) {
     return "errores.numeroTarjeta";
+  }
+  // Sin 4 dígitos seguidos en una tarjeta ni en el título o la nota de una deuda (Etapa 9, S10).
+  if (code === "23514" && typeof message === "string") {
+    if (message.includes("personas_tarjeta_digitos_check"))
+      return "errores.servidor.persona_digitos_tarjeta";
+    if (/deudas_(titulo|nota)_digitos_check/.test(message)) return "errores.servidor.deuda_digitos";
   }
   if (code === "23514") return "errores.datoInvalido";
   if (code === "42501") return "errores.sinPermiso";

@@ -90,6 +90,17 @@ beforeEach(() => {
           { bolsa_id: "efe", nombre: "Efectivo", saldo: 35_000 },
           { bolsa_id: "neq", nombre: "Nequi", saldo: -10_000 },
         ],
+        prestamos_detalle: [{ persona: "Andrés", saldo: 150_000 }],
+        cuotas_detalle: [
+          {
+            titulo: "Portátil",
+            entidad: "Visa",
+            fecha: "2026-12-18",
+            valor: 100_000,
+            restantes: 10,
+            saldo: 1_000_000,
+          },
+        ],
       },
     },
   };
@@ -120,6 +131,20 @@ describe("Cierre del período", () => {
 
     const destinos = tarjeta("Destinos");
     expect(destinos).toHaveTextContent("ViajeDel presupuesto$300.000");
+  });
+
+  it("muestra los préstamos por cobrar y las cuotas pendientes al cerrar (Etapa 9, S23)", async () => {
+    abrir();
+    await screen.findByRole("region", { name: "Préstamos por cobrar" });
+    const prestamos = within(tarjeta("Préstamos por cobrar"));
+    expect(prestamos.getByText("Andrés")).toBeVisible();
+    expect(prestamos.getByText("$150.000")).toBeVisible();
+    const cuotas = within(tarjeta("Cuotas pendientes"));
+    expect(cuotas.getByText("Visa · Portátil")).toBeVisible();
+    expect(
+      cuotas.getByText("Próxima: Viernes, 18 de diciembre de 2026 · faltan 10 cuotas"),
+    ).toBeVisible();
+    expect(cuotas.getByText("$100.000")).toBeVisible();
   });
 
   it("si te pasaste lo dice, sin tocar el sobrante del salario (S5)", async () => {

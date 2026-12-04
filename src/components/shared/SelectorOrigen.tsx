@@ -23,8 +23,8 @@ type Props = {
 const SIN_CANAL = "ninguno";
 
 /**
- * Bolsas con su saldo y, debajo, «O un medio directo» y el canal (DESIGN.md §4). Crédito no se
- * ofrece hasta la Etapa 9 (S1).
+ * Bolsas con su saldo y, debajo, «O un medio directo» y el canal (DESIGN.md §4). Crédito nunca es
+ * origen: una compra con tarjeta se registra como deuda (Etapa 9, S22).
  */
 export function SelectorOrigen({ valor, alCambiar, salida, error }: Props) {
   const { t } = useTranslation();

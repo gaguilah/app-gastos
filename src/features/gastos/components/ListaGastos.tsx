@@ -4,10 +4,12 @@ import {
   ArrowUpDown,
   Check,
   Copy,
+  ExternalLink,
   Eye,
   Pencil,
   SkipForward,
   Trash2,
+  Undo2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +32,19 @@ import { useEsComputador } from "@/lib/useEsComputador";
 import { bloqueoEdicion } from "../textos";
 
 export type AccionGasto =
-  "detalle" | "editar" | "duplicar" | "eliminar" | "confirmar" | "ajustar" | "omitir";
+  | "detalle"
+  | "editar"
+  | "duplicar"
+  | "eliminar"
+  | "confirmar"
+  | "ajustar"
+  | "omitir"
+  | "ver_modulo"
+  | "deshacer_cuota"
+  | "eliminar_abono";
+
+/** Un gasto de un préstamo, una cuota o un abono solo se cambia en su módulo (Etapa 9, S8 y S14). */
+const moduloDe = (g: Gasto) => (g.prestamoId ? "prestamo" : g.deudaId ? "deuda" : null);
 
 type Props = {
   gastos: Gasto[];
@@ -77,10 +91,55 @@ export function ListaGastos({ gastos, hoy, alElegir, orden, alOrdenar }: Props) 
     },
   ];
 
+  // Una cuota pendiente se confirma o se ajusta, pero no se omite: se debe (Etapa 9, S14).
+  const accionesModulo = (g: Gasto, modulo: "prestamo" | "deuda"): Accion[] =>
+    g.estado === "pendiente"
+      ? accionesPendiente(g).filter((a) => a.clave !== "omitir")
+      : [
+          ...(modulo === "deuda"
+            ? [
+                {
+                  clave: "detalle",
+                  etiqueta: t("gastos.acciones.detalle"),
+                  icono: <Eye aria-hidden="true" />,
+                  alElegir: () => alElegir("detalle", g),
+                },
+              ]
+            : []),
+          {
+            clave: "ver_modulo",
+            etiqueta: t(`gastos.acciones.ver_${modulo}`),
+            icono: <ExternalLink aria-hidden="true" />,
+            alElegir: () => alElegir("ver_modulo", g),
+          },
+          // Una cuota pagada se deshace y un abono se elimina desde aquí también (S27, S28).
+          ...(modulo === "deuda"
+            ? [
+                g.cuotaNumero
+                  ? {
+                      clave: "deshacer_cuota",
+                      etiqueta: t("gastos.acciones.deshacer_cuota"),
+                      icono: <Undo2 aria-hidden="true" />,
+                      alElegir: () => alElegir("deshacer_cuota", g),
+                      destructiva: true,
+                    }
+                  : {
+                      clave: "eliminar_abono",
+                      etiqueta: t("gastos.acciones.eliminar_abono"),
+                      icono: <Trash2 aria-hidden="true" />,
+                      alElegir: () => alElegir("eliminar_abono", g),
+                      destructiva: true,
+                    },
+              ]
+            : []),
+        ];
+
   const menu = (g: Gasto) => {
     const bloqueo = bloqueoEdicion(g);
-    const acciones: Accion[] =
-      g.estado === "pendiente"
+    const modulo = moduloDe(g);
+    const acciones: Accion[] = modulo
+      ? accionesModulo(g, modulo)
+      : g.estado === "pendiente"
         ? accionesPendiente(g)
         : [
             {
@@ -124,11 +183,17 @@ export function ListaGastos({ gastos, hoy, alElegir, orden, alOrdenar }: Props) 
     <span className="flex flex-wrap items-center gap-sm">
       <span className="text-title">{g.titulo}</span>
       {g.esAjuste && <Badge>{t("gastos.ajuste")}</Badge>}
+      {g.prestamoId && <Badge>{t("gastos.insignia.prestamo")}</Badge>}
       {g.estado === "pendiente" && (
         <Badge variant="pending">{t("periodicos.pendientes.pendiente")}</Badge>
       )}
     </span>
   );
+  /** «Cuota 9 de 24 · Banco de Bogotá» delante del origen (Etapa 9, S14). */
+  const cuota = (g: Gasto) =>
+    g.cuotaNumero && g.numCuotas
+      ? `${t("deudas.cuota", { n: g.cuotaNumero, total: g.numCuotas })}${g.entidadNombre ? ` · ${g.entidadNombre}` : ""}`
+      : null;
   const valor = (g: Gasto) => (
     <span className="font-mono tabular-nums">{formatearPesos(g.valor)}</span>
   );
@@ -182,7 +247,7 @@ export function ListaGastos({ gastos, hoy, alElegir, orden, alOrdenar }: Props) 
                     <div className="flex flex-col">
                       {titulo(g)}
                       <span className="text-body-sm text-muted-foreground">
-                        {g.lugarNombre ?? t("gastos.sinLugar")}
+                        {cuota(g) ?? g.lugarNombre ?? t("gastos.sinLugar")}
                       </span>
                     </div>
                   </div>
@@ -222,7 +287,7 @@ export function ListaGastos({ gastos, hoy, alElegir, orden, alOrdenar }: Props) 
                 <div className="flex min-w-0 flex-1 flex-col gap-xs">
                   {titulo(g)}
                   <span className="truncate text-body-sm text-muted-foreground">
-                    {detalleGasto(g)}
+                    {[cuota(g), detalleGasto(g)].filter(Boolean).join(" · ")}
                   </span>
                 </div>
                 {valor(g)}

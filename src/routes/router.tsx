@@ -14,12 +14,14 @@ export type DatosRuta = { titulo: string };
 const pantallas: Partial<Record<string, () => RouteObject["lazy"]>> = {
   "/ahorros": () => ({ Component: async () => (await import("./Ahorros")).Ahorros }),
   "/bolsas": () => ({ Component: async () => (await import("./Bolsas")).Bolsas }),
+  "/deudas": () => ({ Component: async () => (await import("./Deudas")).Deudas }),
   "/gastos": () => ({ Component: async () => (await import("./Gastos")).Gastos }),
   "/gastos/nuevo": () => ({ Component: async () => (await import("./Gastos")).Gastos }),
   "/categorias": () => ({ Component: async () => (await import("./Categorias")).Categorias }),
   "/ingresos": () => ({ Component: async () => (await import("./Ingresos")).Ingresos }),
   "/listas": () => ({ Component: async () => (await import("./Listas")).Listas }),
   "/periodicos": () => ({ Component: async () => (await import("./Periodicos")).Periodicos }),
+  "/prestamos": () => ({ Component: async () => (await import("./Prestamos")).Prestamos }),
   "/presupuesto": () => ({
     Component: async () => (await import("./Presupuesto")).Presupuesto,
   }),

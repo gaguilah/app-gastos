@@ -190,12 +190,62 @@
       "regla_categoria_invalida": "Elige una categoría de gasto.",
       "pendiente_no_pendiente": "Ese gasto ya se confirmó u omitió.",
       "pendiente_no_omitible": "Este pendiente no se puede omitir.",
-      "gasto_pendiente": "Un gasto pendiente se confirma, se ajusta o se omite; no se edita ni se elimina."
+      "gasto_pendiente": "Un gasto pendiente se confirma, se ajusta o se omite; no se edita ni se elimina.",
+      "prestamo_no_existe": "Ese préstamo ya no existe.",
+      "prestamo_valor_invalido": "Escribe un valor mayor que cero.",
+      "prestamo_monto_menor_cobrado": "El valor no puede ser menor que lo que ya te pagaron.",
+      "prestamo_fecha_invalida": "La fecha no puede ser futura ni posterior al primer pago.",
+      "prestamo_fecha_acordada_invalida": "La fecha acordada no puede ser anterior al préstamo.",
+      "prestamo_origen_invalido": "Elige una bolsa o un medio directo.",
+      "prestamo_canal_invalido": "Ese canal ya no está disponible.",
+      "prestamo_persona_invalida": "Elige una persona de tu lista.",
+      "prestamo_persona_vacia": "Escribe a quién le prestaste.",
+      "prestamo_persona_otro_tipo": "Ese nombre ya es un banco o una tarjeta en tus listas.",
+      "prestamo_no_recuperado": "Este préstamo está marcado como no recuperado. Quita la marca para registrar pagos.",
+      "prestamo_pago_excede_saldo": "El pago no puede ser mayor que el saldo por cobrar.",
+      "prestamo_fecha_pago_invalida": "La fecha del pago no puede ser futura ni anterior al préstamo.",
+      "prestamo_bolsa_invalida": "Esa bolsa ya no está disponible.",
+      "prestamo_ya_pagado": "Este préstamo ya está pagado.",
+      "deuda_no_existe": "Esa deuda ya no existe.",
+      "deuda_tipo_invalido": "Elige el tipo de deuda.",
+      "deuda_titulo_vacio": "Escribe un nombre para la deuda.",
+      "deuda_digitos": "No escribas números de 4 dígitos o más: nunca guardamos datos de tarjetas.",
+      "deuda_fecha_invalida": "La fecha no puede ser futura.",
+      "deuda_total_invalido": "Escribe el total a pagar.",
+      "deuda_cuotas_invalidas": "Las cuotas deben ser más que las ya pagadas.",
+      "deuda_valor_cuota_invalido": "Escribe el valor de la cuota.",
+      "deuda_dia_invalido": "Elige un día de pago entre 1 y 31.",
+      "deuda_cuotas_exceden_total": "Las cuotas suman más que el total a pagar.",
+      "deuda_total_menor_pagado": "El total no puede ser menor que lo que ya pagaste.",
+      "deuda_origen_invalido": "Elige una bolsa o un medio directo (no Crédito).",
+      "deuda_canal_invalido": "Ese canal ya no está disponible.",
+      "deuda_persona_invalida": "Elige una entidad de tu lista.",
+      "deuda_persona_vacia": "Escribe la entidad o la persona.",
+      "deuda_persona_otro_tipo": "Ese nombre ya existe con otro tipo en tus listas.",
+      "deuda_cuotas_pagadas_invalidas": "Las cuotas ya pagadas deben ser menos que el total de cuotas.",
+      "deuda_recibido_tarjeta": "Una compra con tarjeta no registra dinero recibido.",
+      "deuda_recibido_invalido": "Escribe el dinero que recibiste.",
+      "deuda_bolsa_invalida": "Esa bolsa ya no está disponible.",
+      "deuda_pago_excede_saldo": "La cuota no puede ser mayor que el saldo pendiente.",
+      "deuda_abono_invalido": "Escribe un valor mayor que cero.",
+      "deuda_abono_excede_saldo": "El abono no puede ser mayor que el saldo pendiente.",
+      "deuda_fecha_abono_invalida": "La fecha no puede ser futura ni anterior a la deuda.",
+      "deuda_modo_invalido": "Elige si reduces el plazo o la cuota.",
+      "persona_digitos_tarjeta": "El nombre de una tarjeta no lleva números de 4 dígitos o más.",
+      "prestamo_pago_no_existe": "Ese pago ya no existe.",
+      "deuda_cuota_no_confirmada": "Esa cuota todavía no está confirmada.",
+      "deuda_no_ultima_cuota": "Solo se puede deshacer la última cuota pagada.",
+      "deuda_abono_no_existe": "Ese abono ya no existe.",
+      "deuda_recibido_no_existe": "Esta deuda no tiene dinero recibido.",
+      "deuda_cuota_anterior_pendiente": "Primero confirma las cuotas anteriores de esta deuda."
     }
   },
   "selector": {
     "icono": "Ícono",
-    "color": "Color"
+    "color": "Color",
+    "persona": {
+      "crear": "Crear «{{nombre}}»"
+    }
   },
   "iconos": {
     "utensils": "Comida",
@@ -1023,6 +1073,16 @@
       "titulo": "¿Quitar este destino?",
       "descripcion": "{{valor}} sale de {{nombre}} y vuelve a «No destinado».",
       "quitar": "Quitar"
+    },
+    "prestamos": {
+      "titulo": "Préstamos por cobrar",
+      "vacio": "Ningún préstamo quedó por cobrar."
+    },
+    "cuotas": {
+      "titulo": "Cuotas pendientes",
+      "vacio": "Ninguna deuda tenía cuotas pendientes.",
+      "detalle_one": "Próxima: {{fecha}} · falta {{count}} cuota",
+      "detalle_other": "Próxima: {{fecha}} · faltan {{count}} cuotas"
     }
   },
   "gastos": {
@@ -1066,7 +1126,11 @@
       "eliminar": "Eliminar",
       "detalle": "Ver detalle",
       "editar": "Editar",
-      "duplicar": "Duplicar"
+      "duplicar": "Duplicar",
+      "ver_prestamo": "Ver préstamo",
+      "ver_deuda": "Ver deuda",
+      "deshacer_cuota": "Deshacer confirmación",
+      "eliminar_abono": "Eliminar abono"
     },
     "avisos": {
       "guardado": "Gasto guardado.",
@@ -1162,6 +1226,13 @@
     "vacioFiltros": {
       "titulo": "No hay gastos con estos filtros",
       "mensaje": "Prueba con otro período o quita algún filtro. También puedes registrar un gasto nuevo."
+    },
+    "atajo": {
+      "prestamo": "¿Es un préstamo que hiciste? Regístralo en Préstamos",
+      "tarjeta": "¿Pagaste con tarjeta de crédito? Regístralo como deuda"
+    },
+    "insignia": {
+      "prestamo": "Préstamo"
     }
   },
   "periodicos": {
@@ -1317,6 +1388,363 @@
       "cada_n_dias": "Periódico",
       "cada_n_semanas": "Periódico",
       "cada_n_meses": "Periódico"
+    }
+  },
+  "prestamos": {
+    "titulo": "Préstamos que hago",
+    "nuevo": "Nuevo préstamo",
+    "porCobrar": "Por cobrar {{valor}}",
+    "abiertos_one": "{{count}} abierto",
+    "abiertos_other": "{{count}} abiertos",
+    "errorMensaje": "No pudimos cargar tus préstamos. Nada se perdió; vuelve a intentarlo en un momento.",
+    "vacio": {
+      "titulo": "No has prestado dinero",
+      "mensaje": "Cuando prestes dinero, regístralo aquí para llevar lo que te deben y sus pagos.",
+      "crear": "Registrar préstamo"
+    },
+    "prestadoEl": "Prestado el {{fecha}}",
+    "acordado": "Acordado para el {{fecha}}",
+    "deMonto": "De {{monto}}",
+    "saldoValor": "Saldo {{valor}}",
+    "estado": {
+      "pendiente": "Pendiente",
+      "parcial": "Parcial",
+      "pagado": "Pagado",
+      "no_recuperado": "No recuperado"
+    },
+    "columnas": {
+      "persona": "Persona",
+      "prestado": "Prestado",
+      "monto": "Monto",
+      "saldo": "Saldo",
+      "estado": "Estado",
+      "acciones": "Acciones"
+    },
+    "acciones": {
+      "detalle": "Ver detalle",
+      "pago": "Registrar pago",
+      "pagado": "Marcar como pagado",
+      "editar": "Editar",
+      "no_recuperado": "Marcar como no recuperado",
+      "recuperar": "Volver a por cobrar",
+      "eliminar": "Eliminar"
+    },
+    "formulario": {
+      "nuevo": "Nuevo préstamo",
+      "editar": "Editar préstamo",
+      "nota": "El préstamo sale como un gasto «Préstamo realizado»: descuenta de la bolsa y del presupuesto.",
+      "persona": "Persona",
+      "personaEjemplo": "Ej.: Andrés",
+      "valor": "Valor prestado",
+      "fecha": "Fecha del préstamo",
+      "fechaAcordada": "Fecha acordada de pago (opcional)",
+      "notaCampo": "Nota (opcional)",
+      "yaCobrado": "Ya te pagaron {{valor}}: el valor no puede ser menor.",
+      "guardar": "Guardar préstamo",
+      "guardarCambios": "Guardar cambios",
+      "personaRequerida": "Escribe o elige a quién le prestaste.",
+      "personaLarga": "El nombre puede tener hasta 120 caracteres.",
+      "valorRequerido": "Escribe un valor mayor que $0.",
+      "menorCobrado": "El valor no puede ser menor que lo que ya te pagaron.",
+      "fechaRequerida": "Elige la fecha del préstamo.",
+      "fechaFutura": "La fecha no puede ser futura.",
+      "acordadaAnterior": "La fecha acordada no puede ser anterior al préstamo.",
+      "origenRequerido": "Elige una bolsa o un medio directo.",
+      "notaLarga": "La nota puede tener hasta 500 caracteres."
+    },
+    "pago": {
+      "titulo": "Registrar pago de {{nombre}}",
+      "tituloPagado": "Marcar como pagado · {{nombre}}",
+      "saldoActual": "Te debe {{valor}}.",
+      "valor": "Valor recibido",
+      "fecha": "Fecha del pago",
+      "destino": "Entra a",
+      "quedaria": "Quedaría un saldo de {{valor}}.",
+      "quedaPagado": "El préstamo queda pagado.",
+      "ayuda": "Es dinero tuyo que vuelve: no cuenta en tus estadísticas de ingresos.",
+      "guardar": "Registrar pago",
+      "valorRequerido": "Escribe un valor mayor que $0.",
+      "excedeSaldo": "El pago no puede ser mayor que el saldo.",
+      "fechaRequerida": "Elige la fecha del pago.",
+      "fechaFutura": "La fecha no puede ser futura.",
+      "fechaAnterior": "La fecha no puede ser anterior al préstamo.",
+      "destinoRequerido": "Elige una bolsa o «Ninguna bolsa».",
+      "tituloEditar": "Editar pago de {{nombre}}",
+      "guardarCambios": "Guardar cambios"
+    },
+    "noRecuperado": {
+      "titulo": "¿Marcar el préstamo de {{nombre}} como no recuperado?",
+      "mensaje": "El saldo de {{valor}} queda como pérdida. No se descuenta otra vez y puedes deshacerlo desde el menú.",
+      "marcar": "Marcar como no recuperado"
+    },
+    "eliminar": {
+      "titulo": "¿Eliminar el préstamo de {{nombre}}?",
+      "sinPagos": "Se quita el préstamo de {{monto}} y su gasto vuelve a la bolsa y al presupuesto. La persona se conserva.",
+      "conPagos_one": "Se quitan el préstamo de {{monto}} y su pago de {{cobrado}}; la bolsa y el presupuesto quedan como antes. La persona se conserva.",
+      "conPagos_other": "Se quitan el préstamo de {{monto}} y sus {{count}} pagos por {{cobrado}}; la bolsa y el presupuesto quedan como antes. La persona se conserva.",
+      "eliminar": "Eliminar préstamo"
+    },
+    "detalle": {
+      "saldo": "Saldo por cobrar",
+      "avance": "Te han pagado {{cobrado}} de {{monto}}.",
+      "fecha": "Fecha del préstamo",
+      "fechaAcordada": "Fecha acordada",
+      "origen": "Salió de",
+      "nota": "Nota",
+      "pagos": "Pagos recibidos",
+      "sinPagos": "Aún no hay pagos.",
+      "errorPagos": "No pudimos cargar los pagos.",
+      "editarPago": "Editar pago del {{fecha}}",
+      "eliminarPago": "Eliminar pago del {{fecha}}"
+    },
+    "avisos": {
+      "creado": "Préstamo registrado.",
+      "guardado": "Cambios guardados.",
+      "pago": "Pago registrado.",
+      "pagado": "Préstamo pagado.",
+      "noRecuperado": "Préstamo marcado como no recuperado.",
+      "recuperado": "El préstamo volvió a por cobrar.",
+      "eliminado": "Préstamo eliminado.",
+      "pagoEditado": "Pago actualizado.",
+      "pagoEliminado": "Pago eliminado."
+    },
+    "eliminarPago": {
+      "titulo": "¿Eliminar este pago?",
+      "mensaje": "Se quita el pago de {{valor}}. El saldo vuelve a {{saldo}}.",
+      "eliminar": "Eliminar pago"
+    }
+  },
+  "deudas": {
+    "titulo": "Deudas",
+    "nueva": "Nueva deuda",
+    "saldoPendiente": "Saldo pendiente {{valor}}",
+    "porConfirmar_one": "{{count}} cuota por confirmar",
+    "porConfirmar_other": "{{count}} cuotas por confirmar",
+    "errorMensaje": "No pudimos cargar tus deudas. Nada se perdió; vuelve a intentarlo en un momento.",
+    "vacio": {
+      "titulo": "No tienes deudas registradas",
+      "mensaje": "Registra un crédito, una compra con tarjeta o un préstamo de una persona para llevar sus cuotas.",
+      "crear": "Registrar deuda"
+    },
+    "notaTarjetas": "Por seguridad, nunca escribas el número, la fecha de vencimiento ni el código de una tarjeta: el nombre, el título y la nota no admiten 4 dígitos seguidos.",
+    "estado": {
+      "al_dia": "Al día",
+      "por_confirmar": "Cuota por confirmar",
+      "pagada": "Pagada"
+    },
+    "estadoCuota": {
+      "pagada": "Pagada",
+      "por_confirmar": "Por confirmar",
+      "futura": "Próxima"
+    },
+    "tipo": {
+      "credito": "Crédito",
+      "tarjeta": "Tarjeta de crédito",
+      "persona": "Persona"
+    },
+    "avance": "{{pagadas}} de {{total}} cuotas",
+    "proxima": "Próxima cuota {{fecha}}",
+    "saldoValor": "Saldo {{valor}}",
+    "cuota": "Cuota {{n}} de {{total}}",
+    "columnas": {
+      "deuda": "Deuda",
+      "cuotas": "Cuotas",
+      "valorCuota": "Valor cuota",
+      "saldo": "Saldo",
+      "estado": "Estado",
+      "acciones": "Acciones"
+    },
+    "acciones": {
+      "detalle": "Ver detalle",
+      "abono": "Abono extraordinario",
+      "editar": "Editar",
+      "eliminar": "Eliminar",
+      "confirmar": "Confirmar cuota"
+    },
+    "pendientes": {
+      "titulo": "Cuotas por confirmar",
+      "nota": "Una cuota no cuenta en lo gastado ni sale de la bolsa hasta que la confirmes."
+    },
+    "formulario": {
+      "nueva": "Nueva deuda",
+      "editar": "Editar deuda",
+      "tipo": "Tipo",
+      "entidad": {
+        "credito": "Entidad",
+        "tarjeta": "Tarjeta",
+        "persona": "Persona"
+      },
+      "entidadEjemplo": {
+        "credito": "Ej.: Banco de Bogotá",
+        "tarjeta": "Ej.: Visa Bancolombia",
+        "persona": "Ej.: Mi tía Rosa"
+      },
+      "titulo": "Título",
+      "tituloEjemplo": {
+        "credito": "Ej.: Crédito de libre inversión",
+        "tarjeta": "Ej.: Portátil",
+        "persona": "Ej.: Préstamo para el carro"
+      },
+      "fecha": {
+        "compra": "Fecha de la compra",
+        "desembolso": "Fecha del desembolso"
+      },
+      "total": "Total a pagar",
+      "numCuotas": "Número de cuotas",
+      "diaPago": "Día de pago",
+      "valorCuota": "Valor de la cuota",
+      "valorCuotaSugerido": "Si lo dejas vacío: {{valor}} (total ÷ cuotas; la última lleva la diferencia).",
+      "plan_one": "{{count}} cuota de {{valor}} el día {{dia}}.",
+      "plan_other": "{{count}} cuotas de {{valor}} el día {{dia}} de cada mes.",
+      "planUltima_one": "{{count}} cuota de {{ultima}} el día {{dia}}.",
+      "planUltima_other": "{{count}} cuotas de {{valor}} el día {{dia}} de cada mes; la última, de {{ultima}}.",
+      "diaAyuda": "Si un mes no tiene ese día, se usa el último.",
+      "cuotasYaPagadas": "Cuotas ya pagadas (opcional)",
+      "automatico": "Automático",
+      "cuotasYaPagadasAyuda": "Para una deuda que ya va en curso. Vacío: las que caen antes del período actual. Quedan pagadas sin crear gastos.",
+      "afectaPresupuesto": "Afecta el presupuesto",
+      "afectaAyuda": "Desmárcalo si la cuota se descuenta de la nómina: saldrá de la bolsa pero no del disponible.",
+      "recibido": "Registrar el dinero que recibí",
+      "recibidoValor": "Valor recibido",
+      "recibidoDestino": "Entra a",
+      "recibidoAyuda": "Se registra como ingreso por préstamo y no cuenta en tus estadísticas de ingresos.",
+      "nota": "Nota (opcional)",
+      "editarAyuda": "Si cambias el total, las cuotas, su valor o el día de pago, las cuotas que faltan se recalculan. Lo ya pagado no cambia.",
+      "guardar": "Guardar deuda",
+      "guardarCambios": "Guardar cambios",
+      "entidadRequerida": "Escribe o elige a quién le debes.",
+      "entidadLarga": "El nombre puede tener hasta 120 caracteres.",
+      "tituloRequerido": "Escribe un título para reconocer la deuda.",
+      "tituloLargo": "El título puede tener hasta 120 caracteres.",
+      "digitos": "Sin 4 dígitos seguidos: no escribas números de tarjeta ni vencimientos.",
+      "fechaRequerida": "Elige la fecha.",
+      "fechaFutura": "La fecha no puede ser futura.",
+      "totalRequerido": "Escribe el total a pagar.",
+      "totalMenorPagado": "El total no puede ser menor que lo ya pagado.",
+      "cuotasRequeridas": "Escribe un número de cuotas entre 1 y 600.",
+      "cuotasMenorPagadas": "Debe haber más cuotas que las ya pagadas.",
+      "valorCuotaRequerido": "Escribe un valor mayor que $0.",
+      "cuotasExcedenTotal": "Con ese valor, las cuotas pasan del total.",
+      "diaRequerido": "Escribe un día entre 1 y 31.",
+      "yaPagadasInvalidas": "Deben ser menos que el número de cuotas.",
+      "origenRequerido": "Elige una bolsa o un medio directo.",
+      "recibidoRequerido": "Escribe el valor recibido.",
+      "destinoRequerido": "Elige una bolsa o «Ninguna bolsa».",
+      "notaLarga": "La nota puede tener hasta 500 caracteres."
+    },
+    "confirmar": {
+      "titulo": "Confirmar cuota de «{{titulo}}»",
+      "valor": "Valor pagado",
+      "programada": "Cuota programada: {{valor}}.",
+      "cuentaPeriodo": "Cuenta como gasto del período {{periodo}}.",
+      "noAfecta": "No afecta el presupuesto.",
+      "saldoBaja": "El saldo pendiente baja a {{valor}}.",
+      "replanifica": "Las cuotas que faltan se ajustan para que el total cuadre.",
+      "origen": "Se paga desde {{origen}}.",
+      "otroOrigen": "Pagar desde otro origen solo esta vez",
+      "confirmar": "Confirmar cuota",
+      "valorRequerido": "Escribe el valor pagado.",
+      "excedeSaldo": "El valor no puede ser mayor que el saldo."
+    },
+    "abono": {
+      "titulo": "Abono a {{nombre}}",
+      "saldoActual": "Saldo pendiente {{valor}}.",
+      "valor": "Valor del abono",
+      "aplicarA": "Aplicar a",
+      "modo": {
+        "plazo": "Reducir el plazo",
+        "cuota": "Reducir la cuota"
+      },
+      "modoAyuda": {
+        "plazo": "Misma cuota, menos cuotas",
+        "cuota": "Mismas cuotas, de menor valor"
+      },
+      "salda": "La deuda queda pagada.",
+      "saldoBaja": "El saldo baja a {{valor}}.",
+      "quedarian_one": "Quedaría {{count}} cuota de {{valor}}.",
+      "quedarian_other": "Quedarían {{count}} cuotas de {{valor}}.",
+      "ultima": "La última cuota pasaría a {{fecha}}.",
+      "fecha": "Fecha del abono",
+      "guardar": "Registrar abono",
+      "valorRequerido": "Escribe el valor del abono.",
+      "excedeSaldo": "El abono no puede ser mayor que el saldo.",
+      "fechaRequerida": "Elige la fecha del abono.",
+      "fechaFutura": "La fecha no puede ser futura.",
+      "fechaAnterior": "La fecha no puede ser anterior a la deuda."
+    },
+    "eliminar": {
+      "titulo": "¿Eliminar «{{nombre}}»?",
+      "conservan_one": "La cuota pagada y los abonos se conservan como gastos en el historial.",
+      "conservan_other": "Las {{count}} cuotas pagadas y los abonos se conservan como gastos en el historial.",
+      "faltan_one": "Se borra la cuota que falta.",
+      "faltan_other": "Se borran las {{count}} cuotas que faltan.",
+      "sinHistorial_one": "Se borra la deuda con su cuota. La entidad se conserva.",
+      "sinHistorial_other": "Se borra la deuda con sus {{count}} cuotas. La entidad se conserva.",
+      "eliminar": "Eliminar deuda"
+    },
+    "detalle": {
+      "saldo": "Saldo pendiente",
+      "avance": "{{pagadas}} de {{total}} cuotas pagadas · {{porcentaje}} %",
+      "ultima": "Última cuota estimada: {{fecha}}",
+      "tipo": "Tipo",
+      "total": "Total a pagar",
+      "fecha": "Fecha",
+      "diaPago": "Día de pago",
+      "dia": "Día {{dia}}",
+      "origen": "Se paga desde",
+      "presupuesto": "Presupuesto",
+      "afecta": "Afecta el presupuesto",
+      "noAfecta": "No afecta el presupuesto",
+      "nota": "Nota",
+      "cuotas": "Cuotas",
+      "errorCuotas": "No pudimos cargar las cuotas.",
+      "deshacerCuota": "Deshacer confirmación de la cuota {{n}}",
+      "abonos": "Abonos",
+      "eliminarAbono": "Eliminar abono del {{fecha}}",
+      "recibido": "Dinero recibido",
+      "recibidoSuma": "Sumó al presupuesto",
+      "recibidoNoSuma": "No sumó al presupuesto",
+      "editarRecibido": "Editar dinero recibido",
+      "eliminarRecibido": "Eliminar dinero recibido",
+      "sinRecibido": "No registraste dinero recibido.",
+      "agregarRecibido": "Agregar"
+    },
+    "avisos": {
+      "creada": "Deuda registrada.",
+      "guardada": "Cambios guardados.",
+      "cuotaConfirmada": "Cuota confirmada.",
+      "abono": "Abono registrado.",
+      "eliminada": "Deuda eliminada.",
+      "noConfirmada": "No pudimos confirmar la cuota. Vuelve a intentarlo.",
+      "deshecha": "La cuota volvió a quedar por confirmar.",
+      "abonoEliminado": "Abono eliminado.",
+      "recibidoGuardado": "Dinero recibido guardado.",
+      "recibidoEliminado": "Dinero recibido eliminado."
+    },
+    "deshacer": {
+      "titulo": "¿Deshacer la cuota {{n}} de {{total}}?",
+      "mensaje": "Se quita su gasto de {{valor}} y vuelve a quedar por confirmar con el valor del plan. Las cuotas que faltan se recalculan.",
+      "deshacer": "Deshacer confirmación"
+    },
+    "eliminarAbono": {
+      "titulo": "¿Eliminar este abono?",
+      "mensaje": "Se quita el abono de {{valor}} del {{fecha}} y su gasto. Las cuotas se recalculan como antes del abono.",
+      "eliminar": "Eliminar abono"
+    },
+    "recibido": {
+      "titulo": "Agregar dinero recibido",
+      "tituloEditar": "Editar dinero recibido",
+      "descripcion": "El dinero que te entregaron el {{fecha}}.",
+      "valor": "Valor recibido",
+      "destino": "Entró a",
+      "ayuda": "No cuenta en tus estadísticas de ingresos.",
+      "valorRequerido": "Escribe un valor mayor que $0.",
+      "destinoRequerido": "Elige a dónde entró el dinero."
+    },
+    "eliminarRecibido": {
+      "titulo": "¿Eliminar el dinero recibido?",
+      "mensaje": "Se quita el ingreso de {{valor}}. La deuda y sus cuotas no cambian.",
+      "eliminar": "Eliminar"
     }
   }
 }

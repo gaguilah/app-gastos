@@ -113,6 +113,7 @@ export function CierrePeriodo() {
               excedido={c!.excedido}
             />
             <Bolsas cierre={c!} />
+            {c!.cerradoAt && <PrestamosYCuotas cierre={c!} />}
             <Destinos
               destinos={c!.destinos}
               alEditar={(destino) => setAbierta({ accion: "editar", destino })}
@@ -209,6 +210,64 @@ function Bolsas({ cierre }: { cierre: Cierre }) {
         </dl>
       )}
     </section>
+  );
+}
+
+/** Lo que quedó pendiente al cerrar: préstamos por cobrar y cuotas de deudas (Etapa 9, S23). */
+function PrestamosYCuotas({ cierre }: { cierre: Cierre }) {
+  const { t, i18n } = useTranslation();
+  const fila = "flex flex-wrap items-baseline justify-between gap-x-md gap-y-xs text-body-md";
+  return (
+    <>
+      <section className={tarjeta} aria-labelledby="titulo-prestamos-cierre">
+        <h2 id="titulo-prestamos-cierre" className="text-headline-sm">
+          {t("cierre.prestamos.titulo")}
+        </h2>
+        {cierre.prestamos.length === 0 ? (
+          <p className="text-body-sm text-muted-foreground">{t("cierre.prestamos.vacio")}</p>
+        ) : (
+          <dl className="flex flex-col gap-sm">
+            {cierre.prestamos.map((p, i) => (
+              <div key={i} className={fila}>
+                <dt className="min-w-0 wrap-anywhere">{p.persona}</dt>
+                <dd className="font-mono whitespace-nowrap tabular-nums">
+                  {formatearPesos(p.saldo)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </section>
+      <section className={tarjeta} aria-labelledby="titulo-cuotas-cierre">
+        <h2 id="titulo-cuotas-cierre" className="text-headline-sm">
+          {t("cierre.cuotas.titulo")}
+        </h2>
+        {cierre.cuotas.length === 0 ? (
+          <p className="text-body-sm text-muted-foreground">{t("cierre.cuotas.vacio")}</p>
+        ) : (
+          <dl className="flex flex-col gap-sm">
+            {cierre.cuotas.map((c, i) => (
+              <div key={i} className={fila}>
+                <dt className="flex min-w-0 flex-col">
+                  <span className="wrap-anywhere">
+                    {c.titulo === c.entidad ? c.titulo : `${c.entidad} · ${c.titulo}`}
+                  </span>
+                  <span className="text-body-sm text-muted-foreground">
+                    {t("cierre.cuotas.detalle", {
+                      fecha: fechaLarga(c.fecha, i18n.language),
+                      count: c.restantes,
+                    })}
+                  </span>
+                </dt>
+                <dd className="font-mono whitespace-nowrap tabular-nums">
+                  {formatearPesos(c.valor)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </section>
+    </>
   );
 }
 

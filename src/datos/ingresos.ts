@@ -28,6 +28,8 @@ export type Ingreso = {
   cuentaEstadisticas: boolean;
   /** Ingresos de un préstamo o una deuda: se editan desde su sección (supuesto 16). */
   origen: "prestamo" | "deuda" | null;
+  /** Id del préstamo o la deuda de origen, para «Ver préstamo» o «Ver deuda» (Etapa 9, S8). */
+  origenId: string | null;
 };
 
 export type DatosIngreso = {
@@ -82,6 +84,7 @@ export function useIngresos(inicio: string | undefined, fin: string | undefined)
         sumaPresupuesto: i.suma_presupuesto,
         cuentaEstadisticas: i.cuenta_estadisticas,
         origen: i.prestamo_id ? "prestamo" : i.deuda_id ? "deuda" : null,
+        origenId: i.prestamo_id ?? i.deuda_id,
       }));
     },
   });

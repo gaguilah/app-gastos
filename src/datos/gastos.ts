@@ -1,4 +1,3 @@
-import { normalizarParaComparar } from "@/dominio/texto";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { claveBolsas } from "./bolsas";
 import { claveCierre } from "./cierre";
@@ -34,13 +33,20 @@ export type Gasto = {
   canalNombre: string | null;
   /** Ajuste de saldo: se ve y se elimina, pero no se edita (S11). */
   esAjuste: boolean;
-  /** De una cuota o un préstamo: se edita desde su módulo (Etapa 9). */
+  /** De un préstamo, una cuota o un abono: se cambia desde su módulo (Etapa 9, S8). */
   deOtroModulo: boolean;
   /** Un pendiente no cuenta en los totales: se confirma, se ajusta o se omite (Etapa 8, S10). */
   estado: "confirmado" | "pendiente";
   /** Regla periódica que lo generó, para «Periódico mensual». */
   reglaId: string | null;
   reglaFrecuencia: Frecuencia | null;
+  /** Préstamo que lo generó: insignia «Préstamo» y «Ver préstamo» (S8). */
+  prestamoId: string | null;
+  /** Deuda de la cuota o del abono; con número de cuota, «Cuota 9 de 24 · Banco» (S14). */
+  deudaId: string | null;
+  cuotaNumero: number | null;
+  numCuotas: number | null;
+  entidadNombre: string | null;
 };
 
 export const opcionesPeriodo = ["este", "anterior", "ultimos3", "anio", "rango"] as const;
@@ -153,6 +159,11 @@ export function useGastos(
           estado: g.estado === "pendiente" ? ("pendiente" as const) : ("confirmado" as const),
           reglaId: g.regla_id,
           reglaFrecuencia: g.regla_frecuencia as Frecuencia | null,
+          prestamoId: g.prestamo_id,
+          deudaId: g.deuda_id,
+          cuotaNumero: g.cuota_numero,
+          numCuotas: g.num_cuotas,
+          entidadNombre: g.entidad_nombre,
         })),
         total: data[0]?.total_filas ?? 0,
         confirmados: data[0]?.total_gastos ?? 0,
@@ -165,14 +176,9 @@ export function useGastos(
 export type FormaPago = { id: string; nombre: string };
 
 /**
- * «Crédito» no es origen de un gasto hasta la Etapa 9, donde una compra con tarjeta es una deuda
- * (3.8, S1). shortcut: se reconoce por el nombre; revisar en la Etapa 9 con las tarjetas.
- */
-export const esCredito = (nombre: string) => normalizarParaComparar(nombre) === "credito";
-
-/**
- * Formas de pago activas por clase, por nombre: medios directos (sin Crédito) y canales para el
- * formulario, y las de las bolsas para el filtro (S4). El saldo de las bolsas va con useBolsas.
+ * Formas de pago activas por clase, por nombre: medios directos y canales para el formulario, y las
+ * de las bolsas para el filtro (S4). El saldo de las bolsas va con useBolsas. «Crédito» (clave
+ * `credito`) nunca es origen: una compra con tarjeta es una deuda (3.3, Etapa 9 S22).
  */
 export function useFormasGasto() {
   return useQuery({
@@ -180,7 +186,7 @@ export function useFormasGasto() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("formas_pago")
-        .select("id, nombre, clase")
+        .select("id, nombre, clase, clave_sistema")
         .eq("archivada", false)
         .in("clase", ["medio", "canal", "bolsa"]);
       if (error) throw error;
@@ -188,7 +194,7 @@ export function useFormasGasto() {
         a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" });
       const de = (clase: string) =>
         data
-          .filter((f) => f.clase === clase && !esCredito(f.nombre))
+          .filter((f) => f.clase === clase && f.clave_sistema !== "credito")
           .map(({ id, nombre }) => ({ id, nombre }))
           .sort(porNombre);
       return { medios: de("medio"), canales: de("canal"), bolsas: de("bolsa") };

@@ -23,7 +23,9 @@ export function Mas() {
               >
                 <Icono className="size-icono shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span className="flex-1">{t(titulo)}</span>
-                {ruta === "/periodicos" && <ContadorPendientes />}
+                {(ruta === "/periodicos" || ruta === "/deudas") && (
+                  <ContadorPendientes modulo={ruta} />
+                )}
                 <ChevronRight className="size-icono text-muted-foreground" aria-hidden="true" />
               </Link>
             </li>

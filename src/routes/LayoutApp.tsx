@@ -34,8 +34,11 @@ function MenuLateral() {
               <NavLink to={ruta} end className={cn(claseItemLateral, "relative")}>
                 <Icono className="size-icono-nav shrink-0" aria-hidden="true" />
                 <span className="truncate md:max-xl:sr-only">{t(etiqueta)}</span>
-                {ruta === "/periodicos" && (
-                  <ContadorPendientes className="ml-auto md:max-xl:absolute md:max-xl:-top-xs md:max-xl:-right-xs" />
+                {(ruta === "/periodicos" || ruta === "/deudas") && (
+                  <ContadorPendientes
+                    modulo={ruta}
+                    className="ml-auto md:max-xl:absolute md:max-xl:-top-xs md:max-xl:-right-xs"
+                  />
                 )}
               </NavLink>
             </TooltipTrigger>

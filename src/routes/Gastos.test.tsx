@@ -51,7 +51,7 @@ const tablas: Record<string, unknown> = {
   uso_categorias: [],
   formas_pago: [
     { id: "deb", nombre: "Débito", clase: "medio" },
-    { id: "cre", nombre: "Crédito", clase: "medio" },
+    { id: "cre", nombre: "Crédito", clase: "medio", clave_sistema: "credito" },
     { id: "bre", nombre: "Bre-B", clase: "canal" },
   ],
   uso_lugares: [],
@@ -90,6 +90,7 @@ const fila = (extra: Record<string, unknown>) => ({
 
 let filas: unknown[];
 let pendientes: unknown[] = [];
+let cuotas: unknown[] = [];
 const disponibleInicial = tablas.disponible_periodo;
 const rpc = vi.fn();
 let advertencia = false;
@@ -155,6 +156,8 @@ function falsoSupabase() {
       if (nombre === "buscar_gastos") return respuesta(filas);
       if (nombre === "eliminar_gasto") return respuesta(null);
       if (nombre === "pendientes_por_confirmar") return respuesta(pendientes);
+      if (nombre === "cuotas_por_confirmar") return respuesta(cuotas);
+      if (nombre === "confirmar_cuota") return respuesta(null);
       if (nombre === "confirmar_gasto_pendiente" || nombre === "omitir_gasto_pendiente")
         return respuesta(null);
       return respuesta("g-nuevo");
@@ -191,6 +194,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   advertencia = false;
   pendientes = [];
+  cuotas = [];
   datosLista();
   tablas.disponible_periodo = disponibleInicial;
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-25T15:00:00Z") });
@@ -272,6 +276,38 @@ describe("Registrar gasto", () => {
         expect.objectContaining({ p_bolsa_id: "efe", p_medio_id: undefined }),
       ),
     );
+  });
+
+  it("«¿Es un préstamo?» pasa al formulario de préstamo con el valor, la fecha y el origen", async () => {
+    abrir();
+    const dialogo = await screen.findByRole("dialog", { name: "Nuevo gasto" });
+    await llenar(dialogo, { fecha: "2026-11-20", valor: "80.000" });
+    fireEvent.click(
+      within(dialogo).getByRole("button", {
+        name: "¿Es un préstamo que hiciste? Regístralo en Préstamos",
+      }),
+    );
+    const prestamo = await screen.findByRole("dialog", { name: "Nuevo préstamo" });
+    expect(within(prestamo).getByLabelText("Valor prestado")).toHaveValue("80.000");
+    expect(within(prestamo).getByLabelText("Fecha del préstamo")).toHaveValue("2026-11-20");
+    expect(await within(prestamo).findByRole("radio", { name: "Débito" })).toBeChecked();
+    expect(screen.queryByRole("dialog", { name: "Nuevo gasto" })).not.toBeInTheDocument();
+  });
+
+  it("«¿Pagaste con tarjeta de crédito?» abre una deuda de tarjeta con el valor, la fecha y el título", async () => {
+    abrir();
+    const dialogo = await screen.findByRole("dialog", { name: "Nuevo gasto" });
+    await llenar(dialogo, { fecha: "2026-11-20", valor: "1.200.000" });
+    fireEvent.click(
+      within(dialogo).getByRole("button", {
+        name: "¿Pagaste con tarjeta de crédito? Regístralo como deuda",
+      }),
+    );
+    const deuda = await screen.findByRole("dialog", { name: "Nueva deuda" });
+    expect(within(deuda).getByRole("radio", { name: "Tarjeta de crédito" })).toBeChecked();
+    expect(within(deuda).getByLabelText("Total a pagar")).toHaveValue("1.200.000");
+    expect(within(deuda).getByLabelText("Fecha de la compra")).toHaveValue("2026-11-20");
+    expect(within(deuda).getByLabelText("Título")).toHaveValue("Almuerzo");
   });
 
   it("un gasto atrasado que deja el sobrante negativo avisa con enlace al cierre", async () => {
@@ -596,5 +632,138 @@ describe("Filtros y búsqueda", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Este período" }));
     const hoja = await screen.findByRole("dialog", { name: "Filtros" });
     expect(within(hoja).getByRole("button", { name: "Limpiar" })).toBeVisible();
+  });
+});
+
+describe("Préstamos y cuotas en Gastos (Etapa 9, S8 y S14)", () => {
+  const comunes = { total_filas: 2, total_gastos: 2, total_valor: 180_000 };
+  beforeEach(() => {
+    filas = [
+      fila({
+        id: "gp",
+        titulo: "Préstamo a Andrés",
+        fecha: "2026-11-25",
+        valor: 80_000,
+        de_otro_modulo: true,
+        prestamo_id: "pr1",
+        ...comunes,
+      }),
+      fila({
+        id: "gq",
+        titulo: "Libre inversión",
+        fecha: "2026-11-10",
+        valor: 300_000,
+        de_otro_modulo: true,
+        deuda_id: "d2",
+        cuota_numero: 4,
+        num_cuotas: 24,
+        entidad_nombre: "Banco Uno",
+        ...comunes,
+      }),
+      fila({
+        id: "ga",
+        titulo: "Abono vehículo",
+        fecha: "2026-11-09",
+        valor: 500_000,
+        de_otro_modulo: true,
+        deuda_id: "d3",
+        ...comunes,
+      }),
+      fila({
+        id: "gc",
+        titulo: "Portátil",
+        fecha: "2026-11-24",
+        valor: 100_000,
+        estado: "pendiente",
+        de_otro_modulo: true,
+        deuda_id: "d1",
+        cuota_numero: 2,
+        num_cuotas: 12,
+        entidad_nombre: "Visa",
+        ...comunes,
+      }),
+    ];
+    cuotas = [
+      {
+        id: "gc",
+        titulo: "Portátil",
+        fecha: "2026-11-24",
+        valor: 100_000,
+        deuda_id: "d1",
+        numero: 2,
+        num_cuotas: 12,
+        persona_nombre: "Visa",
+        bolsa_id: null,
+        medio_id: "deb",
+        canal_id: null,
+        origen_nombre: "Débito",
+        canal_nombre: null,
+        afecta_presupuesto: true,
+        saldo: 1_100_000,
+      },
+    ];
+  });
+
+  function abrirCon() {
+    const router = createMemoryRouter(
+      [
+        { path: "/gastos", Component: Gastos },
+        { path: "/prestamos", Component: () => null },
+      ],
+      { initialEntries: ["/gastos"] },
+    );
+    render(
+      <QueryClientProvider client={crearClienteConsultas()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    return router;
+  }
+
+  it("el gasto de un préstamo lleva la insignia y solo ofrece «Ver préstamo»", async () => {
+    const router = abrirCon();
+    expect(await screen.findByText("Préstamo")).toBeVisible();
+    await abrirMenu("Préstamo a Andrés");
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).queryByRole("menuitem", { name: /Editar/ })).toBeNull();
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Ver préstamo" }));
+    await waitFor(() => expect(router.state.location.search).toBe("?ver=pr1"));
+  });
+
+  it("una cuota pendiente dice de cuál es y se confirma o se ajusta, sin «Omitir»", async () => {
+    abrirCon();
+    expect(await screen.findByText("Cuota 2 de 12 · Visa")).toBeVisible();
+    await abrirMenu("Portátil");
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).queryByRole("menuitem", { name: /Omitir/ })).toBeNull();
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Ajustar valor y confirmar" }));
+    const dialogo = await screen.findByRole("dialog", { name: "Confirmar cuota de «Portátil»" });
+    fireEvent.change(within(dialogo).getByLabelText("Valor pagado"), {
+      target: { value: "120.000" },
+    });
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Confirmar cuota" }));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith("confirmar_cuota", { p_gasto_id: "gc", p_valor: 120_000 }),
+    );
+  });
+
+  it("una cuota pagada se deshace desde Gastos y un abono se elimina", async () => {
+    abrirCon();
+    await abrirMenu("Libre inversión");
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).getByRole("menuitem", { name: "Ver deuda" })).toBeVisible();
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Deshacer confirmación" }));
+    const deshacer = await screen.findByRole("alertdialog", {
+      name: "¿Deshacer la cuota 4 de 24?",
+    });
+    fireEvent.click(within(deshacer).getByRole("button", { name: "Deshacer confirmación" }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("deshacer_cuota", { p_gasto_id: "gq" }));
+
+    await abrirMenu("Abono vehículo");
+    const otro = await screen.findByRole("menu");
+    expect(within(otro).queryByRole("menuitem", { name: "Deshacer confirmación" })).toBeNull();
+    fireEvent.click(within(otro).getByRole("menuitem", { name: "Eliminar abono" }));
+    const eliminar = await screen.findByRole("alertdialog", { name: "¿Eliminar este abono?" });
+    expect(within(eliminar).getByText(/Se quita el abono de \$500\.000/)).toBeVisible();
   });
 });
