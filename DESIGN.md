@@ -164,5 +164,5 @@ Cada sección se implementa como una tarea propia (sub-issue de su etapa), con s
 | Presupuesto (salario base, período en curso, franja del último día), Cierre del período (`/presupuesto/:periodoId`: sobrantes, destinos, destinar, volver a cerrar), Ingresos («Es salario», «Suma al presupuesto»), Bolsas («Viene del período anterior») | 6A · Ajustes de ingresos y presupuesto (sin sección propia en el lienzo; sigue los componentes de §4) |
 | Gastos (formulario, lista por día o tabla, detalle, eliminar, filtros en hoja, panel o barra; ver plan §7, Etapa 7) | 7 · Gastos y filtros |
 | Gastos periódicos (pendientes en tarjetas como las de reglas, reglas en tabla o tarjetas, formulario en hoja o diálogo; pendientes en Gastos con insignia; contador en el menú; ver plan §3.6) | 8 · Gastos periódicos |
-| Préstamos que hago, Deudas | 9 · Préstamos y deudas |
+| Préstamos que hago, Deudas (tabla en computador y tarjetas en tablet y móvil como las de reglas; detalle con pagos, cuotas, abonos y dinero recibido en filas de una sola forma: texto que se corta con «…» a la izquierda, valor y estado a la derecha, botón de ícono al final; cuotas por confirmar en tarjetas con «Confirmar cuota»; ver plan §3.7 y §3.8) | 9 · Préstamos y deudas |
 | Panel, Resumen | 11 · Panel, reportes y exportación |
