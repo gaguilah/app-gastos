@@ -2255,6 +2255,7 @@ export type Database = {
           valor: number;
         }[];
       };
+      deshacer_cuota: { Args: { p_gasto_id: string; p_hoy?: string }; Returns: string };
       destinar_sobrante: {
         Args: {
           p_bolsa_id?: string;
@@ -2268,6 +2269,17 @@ export type Database = {
         Returns: string;
       };
       dia_en_mes: { Args: { p_dia: number; p_mes: string }; Returns: string };
+      editar_cobro: {
+        Args: {
+          p_bolsa_id?: string;
+          p_fecha: string;
+          p_hoy?: string;
+          p_ingreso_id: string;
+          p_suma_presupuesto?: boolean;
+          p_valor: number;
+        };
+        Returns: string;
+      };
       editar_destino: { Args: { p_movimiento_id: string; p_valor: number }; Returns: undefined };
       editar_meta: {
         Args: {
@@ -2322,15 +2334,14 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      eliminar_abono: { Args: { p_abono_id: string; p_hoy?: string }; Returns: undefined };
       eliminar_bolsa: {
         Args: { p_bolsa_id: string; p_destino?: string; p_fecha?: string };
         Returns: string;
       };
       eliminar_categoria: { Args: { p_id: string }; Returns: string };
-      eliminar_destino: { Args: { p_movimiento_id: string }; Returns: undefined };
-      deshacer_cuota: { Args: { p_gasto_id: string; p_hoy?: string }; Returns: string };
-      eliminar_abono: { Args: { p_abono_id: string; p_hoy?: string }; Returns: undefined };
       eliminar_cobro: { Args: { p_ingreso_id: string }; Returns: undefined };
+      eliminar_destino: { Args: { p_movimiento_id: string }; Returns: undefined };
       eliminar_deuda: { Args: { p_deuda_id: string }; Returns: undefined };
       eliminar_forma_pago: { Args: { p_id: string }; Returns: string };
       eliminar_gasto: { Args: { p_id: string }; Returns: undefined };
@@ -2343,17 +2354,6 @@ export type Database = {
       eliminar_prestamo: { Args: { p_prestamo_id: string }; Returns: undefined };
       eliminar_recibido: { Args: { p_deuda_id: string }; Returns: undefined };
       eliminar_regla: { Args: { p_regla_id: string }; Returns: undefined };
-      editar_cobro: {
-        Args: {
-          p_bolsa_id?: string;
-          p_fecha: string;
-          p_hoy?: string;
-          p_ingreso_id: string;
-          p_suma_presupuesto?: boolean;
-          p_valor: number;
-        };
-        Returns: string;
-      };
       error_origen: {
         Args: {
           p_bolsa_ant?: string;
