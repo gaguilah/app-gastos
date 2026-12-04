@@ -102,7 +102,7 @@ test.describe("Préstamos que hago", () => {
     const editar = page.getByRole("dialog", { name: `Editar pago de ${persona}` });
     await editar.getByLabel("Valor recibido").fill("80000");
     await expect(editar).toContainText("El préstamo queda pagado.");
-    await editar.getByRole("button", { name: "Registrar pago" }).click();
+    await editar.getByRole("button", { name: "Guardar cambios" }).click();
     await expect(editar).toBeHidden();
     await expect(registro(page, persona)).toContainText("Pagado");
     await esperarSaldo(page, bolsa, "$100.000");

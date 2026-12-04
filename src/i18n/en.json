@@ -236,7 +236,8 @@
       "deuda_cuota_no_confirmada": "That installment isn't confirmed yet.",
       "deuda_no_ultima_cuota": "Only the last paid installment can be undone.",
       "deuda_abono_no_existe": "That extra payment no longer exists.",
-      "deuda_recibido_no_existe": "This debt has no money received."
+      "deuda_recibido_no_existe": "This debt has no money received.",
+      "deuda_cuota_anterior_pendiente": "Confirm the earlier installments of this debt first."
     }
   },
   "selector": {
@@ -1468,7 +1469,8 @@
       "fechaFutura": "The date can't be in the future.",
       "fechaAnterior": "The date can't be before the loan.",
       "destinoRequerido": "Choose a wallet or «No wallet».",
-      "tituloEditar": "Edit payment from {{nombre}}"
+      "tituloEditar": "Edit payment from {{nombre}}",
+      "guardarCambios": "Save changes"
     },
     "noRecuperado": {
       "titulo": "Mark {{nombre}}'s loan as not recovered?",

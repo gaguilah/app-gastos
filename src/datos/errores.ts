@@ -110,6 +110,7 @@ const clavesServidor = [
   "prestamo.pago_no_existe",
   "deuda.cuota_no_confirmada",
   "deuda.no_ultima_cuota",
+  "deuda.cuota_anterior_pendiente",
   "deuda.abono_no_existe",
   "deuda.recibido_no_existe",
   "persona.digitos_tarjeta",

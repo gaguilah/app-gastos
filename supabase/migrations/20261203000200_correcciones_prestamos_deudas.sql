@@ -1,6 +1,8 @@
 -- Etapa 9 · T5b: corregir lo registrado en préstamos y deudas (issue #14, S26 a S29).
 -- S26 editar o eliminar un pago recibido de un préstamo; S27 deshacer la confirmación de la última
 -- cuota pagada; S28 eliminar un abono; S29 agregar, editar o eliminar el dinero recibido de una deuda.
+-- Más lo de la revisión: sin cuota de $1 por redondeo al replanificar por plazo, cuotas confirmadas en
+-- orden y dinero recibido con la fecha y el título de su deuda.
 -- Todo corre con los permisos de quien llama (RLS). Errores P0001 (regla) o P0002 (no existe).
 -- Nunca UPDATE ni DELETE sin WHERE: safeupdate los rechaza en el proyecto real.
 
@@ -63,6 +65,164 @@ begin
 end;
 $$;
 
+-- ---------------------------------------------------------------- reglas de la revisión
+-- S27, S28. En «plazo», el redondeo de una división no crea una cuota de más: deshacer una cuota o
+-- eliminar un abono en un plan de 1.000.000 en 3 vuelve a 333.333, 333.333 y 333.334.
+create or replace function public.replanificar_cuotas(p_deuda_id uuid, p_modo text, p_hoy date default public.hoy_bogota())
+returns integer
+language plpgsql
+set search_path = ''
+as $$
+declare
+  d public.deudas;
+  v_saldo bigint;
+  v_pagadas integer;
+  v_restantes integer;
+  v_base date;
+  v_primera date;
+  v_n integer;
+  v_valor bigint;
+begin
+  select * into d from public.deudas where id = p_deuda_id and eliminada_at is null for update;
+  if not found then
+    raise exception 'deuda.no_existe' using errcode = 'P0002';
+  end if;
+  select saldo, cuotas_pagadas into v_saldo, v_pagadas from public.estado_deudas where deuda_id = d.id;
+  select count(*) into v_restantes from public.cuotas_deuda where deuda_id = d.id and pagada_at is null;
+  select max(fecha) into v_base from public.cuotas_deuda where deuda_id = d.id and pagada_at is not null;
+  v_base := coalesce(v_base, d.fecha);
+
+  delete from public.gastos g using public.cuotas_deuda c
+   where g.cuota_id = c.id and c.deuda_id = d.id and c.pagada_at is null and g.estado = 'pendiente';
+  delete from public.cuotas_deuda where deuda_id = d.id and pagada_at is null;
+
+  if v_saldo <= 0 then
+    update public.deudas set num_cuotas = greatest(v_pagadas, 1) where id = d.id;
+    return 0;
+  end if;
+
+  case p_modo
+    when 'plazo' then
+      v_valor := least(d.valor_cuota, v_saldo);
+      -- Un sobrante menor que el número de cuotas es el redondeo de una división (la última del
+      -- plan lleva la diferencia): va en la última cuota y no crea una cuota de $1.
+      v_n := (v_saldo / v_valor)::integer;
+      if v_saldo % v_valor >= greatest(v_n, 1) then
+        v_n := v_n + 1;
+      end if;
+    when 'cuota' then
+      v_n := least(greatest(v_restantes, 1), v_saldo)::integer;
+      v_valor := v_saldo / v_n;
+    when 'fijo' then
+      v_n := d.num_cuotas - v_pagadas;
+      v_valor := d.valor_cuota;
+      if v_n < 1 then
+        raise exception 'deuda.cuotas_invalidas' using errcode = 'P0001';
+      end if;
+      if (v_n - 1) * v_valor > v_saldo then
+        raise exception 'deuda.cuotas_exceden_total' using errcode = 'P0001';
+      end if;
+    else
+      raise exception 'deuda.modo_invalido' using errcode = 'P0001';
+  end case;
+
+  v_primera := public.primera_fecha_serie_desde('mensual', 1, d.dia_pago, v_base, v_base + 1);
+  insert into public.cuotas_deuda (user_id, deuda_id, numero, fecha, valor)
+  select d.user_id, d.id, v_pagadas + k,
+         public.fecha_serie('mensual', 1, d.dia_pago, v_primera, k - 1),
+         case when k = v_n then v_saldo - (v_n - 1) * v_valor else v_valor end
+    from generate_series(1, v_n) k;
+  update public.deudas set num_cuotas = v_pagadas + v_n, valor_cuota = v_valor where id = d.id;
+  perform public.generar_cuotas_deuda(d.id, p_hoy);
+  return v_n;
+end;
+$$;
+
+-- Las cuotas se confirman en orden (si no, replanificar choca con la numeración).
+create or replace function public.confirmar_cuota(
+  p_gasto_id uuid,
+  p_valor bigint default null,
+  p_bolsa_id uuid default null,
+  p_medio_id uuid default null,
+  p_canal_id uuid default null,
+  p_hoy date default public.hoy_bogota()
+)
+returns public.gastos
+language plpgsql
+set search_path = ''
+as $$
+declare
+  g public.gastos;
+  c public.cuotas_deuda;
+  v_saldo bigint;
+  v_error text;
+  v_otro_origen boolean := p_bolsa_id is not null or p_medio_id is not null;
+begin
+  select * into g from public.gastos where id = p_gasto_id for update;
+  if not found or g.cuota_id is null then
+    raise exception 'gasto.no_existe' using errcode = 'P0002';
+  end if;
+  if g.estado <> 'pendiente' then
+    raise exception 'pendiente.ya_confirmado' using errcode = 'P0001';
+  end if;
+  select * into c from public.cuotas_deuda where id = g.cuota_id for update;
+  -- Las cuotas se confirman en orden: así la numeración del plan nunca se cruza.
+  if exists (select 1 from public.cuotas_deuda x
+              where x.deuda_id = c.deuda_id and x.pagada_at is null and x.numero < c.numero) then
+    raise exception 'deuda.cuota_anterior_pendiente' using errcode = 'P0001';
+  end if;
+  select saldo into v_saldo from public.estado_deudas where deuda_id = c.deuda_id;
+  if p_valor is not null and p_valor <= 0 then
+    raise exception 'gasto.valor_invalido' using errcode = 'P0001';
+  end if;
+  if coalesce(p_valor, g.valor) > v_saldo then
+    raise exception 'deuda.pago_excede_saldo' using errcode = 'P0001';
+  end if;
+  if v_otro_origen then
+    v_error := public.error_origen(p_bolsa_id, p_medio_id, p_canal_id, g.bolsa_id, g.medio_id, g.canal_id);
+    if v_error is not null then
+      raise exception 'deuda.%', v_error using errcode = 'P0001';
+    end if;
+  end if;
+
+  update public.gastos
+     set estado = 'confirmado', valor = coalesce(p_valor, valor),
+         bolsa_id = case when v_otro_origen then p_bolsa_id else bolsa_id end,
+         medio_id = case when v_otro_origen then p_medio_id else medio_id end,
+         canal_id = case when v_otro_origen then p_canal_id else canal_id end
+   where id = g.id
+  returning * into g;
+  update public.cuotas_deuda set pagada_at = now() where id = c.id;
+  if g.valor <> c.valor then
+    perform public.replanificar_cuotas(c.deuda_id, 'plazo', p_hoy);
+  end if;
+  return g;
+end;
+$$;
+
+-- S29. El dinero recibido sigue la fecha y el título de su deuda, y una deuda con dinero recibido
+-- no pasa a ser de tarjeta.
+create function public.deudas_sincronizar_recibido()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if exists (select 1 from public.ingresos where deuda_id = new.id) then
+    if (select tipo from public.personas where id = new.persona_id) = 'tarjeta' then
+      raise exception 'deuda.recibido_tarjeta' using errcode = 'P0001';
+    end if;
+    update public.ingresos
+       set fecha = new.fecha, titulo = coalesce(new.titulo, titulo)
+     where deuda_id = new.id and (fecha, titulo) is distinct from (new.fecha, coalesce(new.titulo, titulo));
+  end if;
+  return new;
+end;
+$$;
+create trigger deudas_sincronizar_recibido
+  after update of fecha, titulo, persona_id on public.deudas
+  for each row execute function public.deudas_sincronizar_recibido();
+
 -- ---------------------------------------------------------------- préstamos (S26)
 -- Corrige un pago recibido: valor hasta el saldo más lo que ya era este pago, fecha entre la del
 -- préstamo y hoy, bolsa (o ninguna) y «Suma al presupuesto». La bolsa que ya tenía se acepta
@@ -92,6 +252,9 @@ begin
   select saldo into v_saldo from public.estado_prestamos where prestamo_id = p.id;
   if p_valor is null or p_valor <= 0 then
     raise exception 'prestamo.valor_invalido' using errcode = 'P0001';
+  end if;
+  if p.no_recuperado and p_valor > i.valor then
+    raise exception 'prestamo.no_recuperado' using errcode = 'P0001';
   end if;
   if p_valor > v_saldo + i.valor then
     raise exception 'prestamo.pago_excede_saldo' using errcode = 'P0001';
@@ -239,7 +402,8 @@ begin
     returning id into v_id;
   else
     update public.ingresos
-       set valor = p_valor, bolsa_id = p_bolsa_id, suma_presupuesto = coalesce(p_suma_presupuesto, false)
+       set valor = p_valor, fecha = d.fecha, bolsa_id = p_bolsa_id,
+           suma_presupuesto = coalesce(p_suma_presupuesto, false)
      where id = i.id
     returning id into v_id;
   end if;
@@ -266,6 +430,8 @@ end;
 $$;
 
 -- ---------------------------------------------------------------- permisos
+revoke all on function public.deudas_sincronizar_recibido() from public, anon, authenticated;
+
 revoke all on function
   public.registrar_abono(uuid, bigint, date, text, uuid, uuid, uuid, date),
   public.editar_cobro(uuid, bigint, date, uuid, boolean, date),

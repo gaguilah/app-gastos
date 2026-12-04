@@ -15,7 +15,10 @@ select is_empty($$
     'public.confirmar_cuota(uuid, bigint, uuid, uuid, uuid, date)',
     'public.registrar_abono(uuid, bigint, date, text, uuid, uuid, uuid, date)',
     'public.eliminar_deuda(uuid)', 'public.cuotas_por_confirmar()',
-    'public.buscar_gastos(date, date, uuid[], uuid[], uuid, bigint, bigint, text, text, integer, integer)']) f
+    'public.buscar_gastos(date, date, uuid[], uuid[], uuid, bigint, bigint, text, text, integer, integer)',
+    'public.editar_cobro(uuid, bigint, date, uuid, boolean, date)', 'public.eliminar_cobro(uuid)',
+    'public.deshacer_cuota(uuid, date)', 'public.eliminar_abono(uuid, date)',
+    'public.guardar_recibido(uuid, bigint, uuid, boolean)', 'public.eliminar_recibido(uuid)']) f
    where not has_function_privilege('authenticated', f, 'execute') or has_function_privilege('anon', f, 'execute') $$,
   'las funciones de la Etapa 9 son para authenticated y no para anon');
 select ok(has_table_privilege('authenticated', 'public.prestamos_lista', 'select')
@@ -25,7 +28,7 @@ select ok(has_table_privilege('authenticated', 'public.prestamos_lista', 'select
   'las vistas de préstamos y deudas son para authenticated y no para anon');
 select is_empty($$
   select f from unnest(array['public.formas_pago_clave_credito()', 'public.exigir_medio_no_credito()',
-                             'public.personas_categoria_tarjeta()']) f
+                             'public.personas_categoria_tarjeta()', 'public.deudas_sincronizar_recibido()']) f
    where has_function_privilege('authenticated', f, 'execute') or has_function_privilege('anon', f, 'execute') $$,
   'las funciones de los triggers no se llaman por la API');
 

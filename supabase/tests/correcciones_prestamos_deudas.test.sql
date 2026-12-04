@@ -3,7 +3,7 @@
 -- abono (S28), agregar, editar y eliminar el dinero recibido de una deuda (S29) y aislamiento.
 -- Hoy = 2026-12-03 salvo donde se indica.
 begin;
-select plan(47);
+select plan(59);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'a@prueba.local'),
@@ -79,6 +79,13 @@ select throws_ok($$ select public.eliminar_cobro((select id from ids where nombr
   'P0002', 'prestamo.pago_no_existe', 'un pago que ya no existe no se elimina');
 select throws_ok($$ select public.eliminar_cobro((select id from public.ingresos where titulo = 'Salario')) $$,
   'P0002', 'prestamo.pago_no_existe', 'eliminar_cobro no borra otros ingresos');
+
+select lives_ok($$ select public.marcar_no_recuperado((select id from ids where nombre = 'p andres')) $$,
+  'marcar el préstamo como no recuperado');
+select throws_ok($$ select public.editar_cobro((select id from ids where nombre = 'cobro 2'), 50001, '2026-12-03',
+  null, false, '2026-12-03') $$, 'P0001', 'prestamo.no_recuperado', 'en un no recuperado un pago no puede subir');
+select lives_ok($$ select public.marcar_no_recuperado((select id from ids where nombre = 'p andres'), false) $$,
+  'volver a por cobrar');
 
 -- ---------------------------------------------------------------- deshacer una cuota (S27)
 insert into ids select 'd visa', public.guardar_deuda('tarjeta', 'Portátil', '2026-10-25', 600000, 6, 100000, 1,
@@ -170,6 +177,38 @@ select is((select recibidos from public.deudas_lista where id = (select id from 
   'la deuda queda sin dinero recibido');
 select throws_ok($$ select public.eliminar_recibido((select id from ids where nombre = 'd banco')) $$,
   'P0002', 'deuda.recibido_no_existe', 'sin dinero recibido no hay qué eliminar');
+
+-- ---------------------------------------------------------------- revisión: redondeo, orden y fecha
+insert into ids select 'd redondeo', public.guardar_deuda('credito', 'Moto', '2026-10-25', 1000000, 3, 333333, 1,
+  p_persona_nombre => 'Banco Dos', p_medio_id => (select id from ids where nombre = 'fp Débito'),
+  p_cuotas_pagadas => 0, p_hoy => '2026-12-03');
+select throws_ok($$ select public.confirmar_cuota((select id from public.cuotas_por_confirmar()
+                    where deuda_id = (select id from ids where nombre = 'd redondeo') and numero = 2)) $$,
+  'P0001', 'deuda.cuota_anterior_pendiente', 'las cuotas se confirman en orden');
+select lives_ok($$ select public.confirmar_cuota((select id from public.cuotas_por_confirmar()
+                    where deuda_id = (select id from ids where nombre = 'd redondeo') and numero = 1)) $$,
+  'confirmar la cuota 1 de 1.000.000 en 3');
+select lives_ok($$ select public.deshacer_cuota(g.id, '2026-12-03') from public.gastos g
+                    join public.cuotas_deuda c on c.id = g.cuota_id
+                   where c.deuda_id = (select id from ids where nombre = 'd redondeo') and c.numero = 1 $$,
+  'deshacerla');
+select results_eq($$ select numero, valor from cuotas where deuda = 'd redondeo' order by numero $$,
+  $$ values (1, 333333::bigint), (2, 333333::bigint), (3, 333334::bigint) $$,
+  'el plan vuelve a 333.333, 333.333 y 333.334, sin una cuota de $1');
+select is((select num_cuotas from public.deudas where id = (select id from ids where nombre = 'd redondeo')), 3,
+  'y la deuda sigue en 3 cuotas');
+
+select lives_ok($$ select public.guardar_recibido((select id from ids where nombre = 'd banco'), 500000, null, false) $$,
+  'volver a registrar el dinero recibido');
+select lives_ok($$ select public.guardar_deuda('credito', 'Libre inversión', '2026-09-20', 1200000, 12, 100000, 10,
+  p_persona_nombre => 'Banco Uno', p_medio_id => (select id from ids where nombre = 'fp Débito'),
+  p_id => (select id from ids where nombre = 'd banco'), p_hoy => '2026-12-03') $$, 'cambiar la fecha de la deuda');
+select is((select fecha from public.ingresos where deuda_id = (select id from ids where nombre = 'd banco')),
+  '2026-09-20'::date, 'el dinero recibido sigue la fecha de la deuda');
+select throws_ok($$ select public.guardar_deuda('tarjeta', 'Libre inversión', '2026-09-20', 1200000, 12, 100000, 10,
+  p_persona_nombre => 'Visa', p_medio_id => (select id from ids where nombre = 'fp Débito'),
+  p_id => (select id from ids where nombre = 'd banco'), p_hoy => '2026-12-03') $$,
+  'P0001', 'deuda.recibido_tarjeta', 'una deuda con dinero recibido no pasa a ser de tarjeta');
 
 -- ---------------------------------------------------------------- aislamiento
 insert into ids select 'g pendiente', id from public.cuotas_por_confirmar() order by numero limit 1;

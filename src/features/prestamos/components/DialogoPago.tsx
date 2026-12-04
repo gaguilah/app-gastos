@@ -130,7 +130,9 @@ export function DialogoPago({ abierta, alCambiar, hoy, prestamo, completo = fals
             {t("comun.cancelar")}
           </Button>
           <Button type="submit" form="formulario-pago" disabled={guardar.isPending}>
-            {guardar.isPending ? t("comun.guardando") : t("prestamos.pago.guardar")}
+            {guardar.isPending
+              ? t("comun.guardando")
+              : t(cobro ? "prestamos.pago.guardarCambios" : "prestamos.pago.guardar")}
           </Button>
         </>
       }

@@ -42,7 +42,10 @@ export function proyectarAbono(d: {
   let valorCuota: number;
   if (d.modo === "plazo") {
     valorCuota = Math.min(d.valorCuota, saldo);
-    cuotas = Math.ceil(saldo / valorCuota);
+    // Como replanificar_cuotas: un sobrante menor que el número de cuotas es redondeo y va en la
+    // última; si no, es una cuota más.
+    cuotas = Math.floor(saldo / valorCuota);
+    if (saldo % valorCuota >= Math.max(cuotas, 1)) cuotas += 1;
   } else {
     cuotas = Math.min(Math.max(d.restantes, 1), saldo);
     valorCuota = Math.floor(saldo / cuotas);

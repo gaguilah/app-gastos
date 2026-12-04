@@ -275,7 +275,7 @@ describe("Préstamos que hago", () => {
     fireEvent.change(within(dialogo).getByLabelText("Valor recibido"), {
       target: { value: "210.000" },
     });
-    fireEvent.click(within(dialogo).getByRole("button", { name: "Registrar pago" }));
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar cambios" }));
     expect(
       await within(dialogo).findByText("El pago no puede ser mayor que el saldo."),
     ).toBeVisible();
@@ -284,7 +284,7 @@ describe("Préstamos que hago", () => {
     });
     expect(within(dialogo).getByText("El préstamo queda pagado.")).toBeVisible();
     fireEvent.click(within(dialogo).getByRole("checkbox", { name: "Suma al presupuesto" }));
-    fireEvent.click(within(dialogo).getByRole("button", { name: "Registrar pago" }));
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar cambios" }));
     await waitFor(() =>
       expect(llamada("editar_cobro")).toEqual({
         p_ingreso_id: "c1",

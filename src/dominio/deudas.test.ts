@@ -28,6 +28,12 @@ describe("proyectarAbono", () => {
     });
   });
 
+  it("reducir el plazo no deja una cuota de $1 por el redondeo del plan", () => {
+    expect(
+      proyectarAbono({ ...base, saldo: 1000000, valorCuota: 333333, abono: 333333, modo: "plazo" }),
+    ).toMatchObject({ saldo: 666667, cuotas: 2, valorCuota: 333333 });
+  });
+
   it("reducir la cuota: mismas cuotas, menor valor hacia abajo", () => {
     expect(proyectarAbono({ ...base, abono: 300000, modo: "cuota" })).toEqual({
       saldo: 700000,

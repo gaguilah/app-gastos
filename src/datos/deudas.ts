@@ -404,7 +404,12 @@ export const useEliminarAbono = () =>
       if (error) throw error;
       abonoId = data.abono_id ?? undefined;
     }
-    await llamar("eliminar_abono", { p_abono_id: abonoId! });
+    if (!abonoId)
+      throw Object.assign(new Error("deuda.abono_no_existe"), {
+        code: "P0002",
+        message: "deuda.abono_no_existe",
+      });
+    await llamar("eliminar_abono", { p_abono_id: abonoId });
     return advertenciaSobrante(d.fecha);
   });
 

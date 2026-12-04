@@ -63,7 +63,7 @@ export function DialogoAbono({ abierta, alCambiar, hoy, deuda }: Props) {
     valor && valor <= deuda.saldo
       ? proyectarAbono({
           saldo: deuda.saldo,
-          valorCuota: deuda.valorProxima ?? deuda.valorCuota,
+          valorCuota: deuda.valorCuota,
           restantes: deuda.numCuotas - deuda.cuotasPagadas,
           proximaCuota: deuda.proximaCuota,
           abono: valor,

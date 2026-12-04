@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Plus, Receipt, Search, SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -115,7 +116,8 @@ export function Gastos() {
     }
     const cuota = gasto.deudaId ? cuotaDe(gasto) : undefined;
     if (gasto.deudaId && gasto.estado === "pendiente") {
-      if (!cuota) return;
+      // Sin la lista de cuotas (cargando o con error) no se puede confirmar: se avisa.
+      if (!cuota) return void toast.error(t("deudas.avisos.noConfirmada"));
       return accion === "confirmar"
         ? confirmarCuota(cuota)
         : setAbierta({ accion: "cuota", cuota });
