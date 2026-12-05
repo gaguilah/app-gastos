@@ -982,7 +982,8 @@
       },
       "valor": "This contribution",
       "reglaDice": "The rule says {{valor}}.",
-      "enAdelante": "Use this amount from now on",
+      "afecta": "Counts against the budget",
+      "enAdelante": "Use these changes for future contributions",
       "guardar": "Confirm contribution"
     },
     "omitir": {

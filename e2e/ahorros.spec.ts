@@ -113,7 +113,9 @@ test.describe("Ahorros", () => {
     const dialogo = page.getByRole("dialog", { name: "Ajustar aporte y confirmar" });
     await expect(dialogo).toContainText("La regla dice $250.000.");
     await dialogo.getByLabel("Aporte de esta vez").fill("300000");
-    await dialogo.getByRole("checkbox", { name: "Usar este valor en adelante" }).check();
+    await dialogo
+      .getByRole("checkbox", { name: "Usar estos cambios en los próximos aportes" })
+      .check();
     await dialogo.getByRole("button", { name: "Confirmar aporte" }).click();
     await expect(page.getByText(`Aporte a ${meta}`)).toHaveCount(0);
     await expect(registro(page, meta)).toContainText("$300.000");

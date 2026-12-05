@@ -46,6 +46,10 @@ export type Pendiente = {
   /** Valor de la regla hoy, para «La regla dice $250.000». */
   valorRegla: number;
   origenNombre: string | null;
+  /** Sale de un medio directo: solo entonces puede afectar el presupuesto (3.15). */
+  desdeMedio: boolean;
+  /** Lo que dice la regla hoy; es lo que se propone al confirmar (Etapa 9A, S5). */
+  afectaPresupuesto: boolean;
 };
 
 export type Medio = { id: string; nombre: string };
@@ -113,7 +117,7 @@ export function usePendientes() {
       const { data, error } = await supabase
         .from("movimientos_bolsa")
         .select(
-          "id, fecha, valor, meta_id, meta:metas_ahorro(nombre), regla:reglas_aporte(valor, frecuencia, bolsa:bolsas(nombre), medio:formas_pago(nombre))",
+          "id, fecha, valor, meta_id, medio_id, afecta_presupuesto, meta:metas_ahorro(nombre), regla:reglas_aporte(valor, frecuencia, bolsa:bolsas(nombre), medio:formas_pago(nombre))",
         )
         .eq("estado", "pendiente")
         .not("regla_aporte_id", "is", null)
@@ -128,6 +132,8 @@ export function usePendientes() {
         frecuencia: (p.regla?.frecuencia ?? "mensual") as Frecuencia,
         valorRegla: p.regla?.valor ?? p.valor,
         origenNombre: p.regla?.bolsa?.nombre ?? p.regla?.medio?.nombre ?? null,
+        desdeMedio: p.medio_id !== null,
+        afectaPresupuesto: p.afecta_presupuesto,
       }));
     },
   });
@@ -287,12 +293,14 @@ export const useEliminarMeta = () =>
   );
 
 export const useConfirmarAporte = () =>
-  useMutacionAhorros((d: { id: string; valor?: number; enAdelante?: boolean }) =>
-    llamar("confirmar_aporte", {
-      p_movimiento_id: d.id,
-      ...(d.valor !== undefined && { p_valor: d.valor }),
-      p_en_adelante: d.enAdelante ?? false,
-    }),
+  useMutacionAhorros(
+    (d: { id: string; valor?: number; enAdelante?: boolean; afectaPresupuesto?: boolean }) =>
+      llamar("confirmar_aporte", {
+        p_movimiento_id: d.id,
+        ...(d.valor !== undefined && { p_valor: d.valor }),
+        p_en_adelante: d.enAdelante ?? false,
+        ...(d.afectaPresupuesto !== undefined && { p_afecta_presupuesto: d.afectaPresupuesto }),
+      }),
   );
 
 export const useOmitirAporte = () =>

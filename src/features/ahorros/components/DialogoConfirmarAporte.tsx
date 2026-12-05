@@ -11,12 +11,16 @@ import { formatearPesos } from "@/dominio/dinero";
 
 type Props = { abierta: boolean; alCambiar: (abierta: boolean) => void; pendiente: Pendiente };
 
-/** Ajusta el valor de un aporte pendiente antes de confirmarlo, esta vez o en adelante (3.15). */
+/**
+ * Ajusta el valor de un aporte pendiente antes de confirmarlo, esta vez o en adelante (3.15). Desde
+ * un medio directo también se elige si afecta el presupuesto, con lo de la regla marcado (Etapa 9A).
+ */
 export function DialogoConfirmarAporte({ abierta, alCambiar, pendiente }: Props) {
   const { t } = useTranslation();
   const confirmar = useConfirmarAporte();
   const [valor, setValor] = useState<number | null>(pendiente.valor);
   const [enAdelante, setEnAdelante] = useState(false);
+  const [afecta, setAfecta] = useState(pendiente.afectaPresupuesto);
   const [intento, setIntento] = useState(false);
   const frecuencia = t(`ahorros.confirmar.frecuencia.${pendiente.frecuencia}`);
 
@@ -25,7 +29,12 @@ export function DialogoConfirmarAporte({ abierta, alCambiar, pendiente }: Props)
     setIntento(true);
     if (!valor) return;
     confirmar.mutate(
-      { id: pendiente.id, valor, enAdelante },
+      {
+        id: pendiente.id,
+        valor,
+        enAdelante,
+        ...(pendiente.desdeMedio && { afectaPresupuesto: afecta }),
+      },
       {
         onSuccess: () => {
           toast.success(t("ahorros.avisos.confirmado"));
@@ -77,6 +86,12 @@ export function DialogoConfirmarAporte({ abierta, alCambiar, pendiente }: Props)
           ayuda={t("ahorros.confirmar.reglaDice", { valor: formatearPesos(pendiente.valorRegla) })}
           error={intento && !valor ? t("ahorros.formulario.valorRequerido") : null}
         />
+        {pendiente.desdeMedio && (
+          <label className="flex min-h-touch cursor-pointer items-center gap-sm text-body-md">
+            <Checkbox checked={afecta} onCheckedChange={(v) => setAfecta(v === true)} />
+            {t("ahorros.confirmar.afecta")}
+          </label>
+        )}
         <label className="flex min-h-touch cursor-pointer items-center gap-sm text-body-md">
           <Checkbox checked={enAdelante} onCheckedChange={(v) => setEnAdelante(v === true)} />
           {t("ahorros.confirmar.enAdelante")}

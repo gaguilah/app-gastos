@@ -982,7 +982,8 @@
       },
       "valor": "Aporte de esta vez",
       "reglaDice": "La regla dice {{valor}}.",
-      "enAdelante": "Usar este valor en adelante",
+      "afecta": "Afecta el presupuesto",
+      "enAdelante": "Usar estos cambios en los próximos aportes",
       "guardar": "Confirmar aporte"
     },
     "omitir": {

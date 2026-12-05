@@ -64,6 +64,8 @@ function datos() {
         fecha: "2026-11-05",
         valor: 250_000,
         meta_id: "viaje",
+        medio_id: null,
+        afecta_presupuesto: false,
         meta: { nombre: "Viaje a Cartagena" },
         regla: { valor: 250_000, frecuencia: "mensual", bolsa: { nombre: "Nequi" }, medio: null },
       },
@@ -226,7 +228,9 @@ describe("Ahorros", () => {
     fireEvent.change(within(dialogo).getByLabelText("Aporte de esta vez"), {
       target: { value: "300000" },
     });
-    fireEvent.click(within(dialogo).getByRole("checkbox", { name: "Usar este valor en adelante" }));
+    fireEvent.click(
+      within(dialogo).getByRole("checkbox", { name: "Usar estos cambios en los próximos aportes" }),
+    );
     fireEvent.click(within(dialogo).getByRole("button", { name: "Confirmar aporte" }));
     await waitFor(() =>
       expect(rpc).toHaveBeenCalledWith("confirmar_aporte", {
@@ -235,6 +239,66 @@ describe("Ahorros", () => {
         p_en_adelante: true,
       }),
     );
+  });
+
+  it("desde una bolsa el diálogo no pregunta por el presupuesto (Etapa 9A, S5)", async () => {
+    abrir();
+    await abrirMenu("Acciones del aporte a «Viaje a Cartagena»");
+    await elegir("Ajustar valor y confirmar");
+    const dialogo = await screen.findByRole("dialog", { name: "Ajustar aporte y confirmar" });
+    expect(
+      within(dialogo).queryByRole("checkbox", { name: "Afecta el presupuesto" }),
+    ).not.toBeInTheDocument();
+  });
+
+  describe("pendiente desde un medio directo (Etapa 9A, S5 y S6)", () => {
+    beforeEach(() => {
+      tablas.pendientes = [
+        {
+          id: "p2",
+          fecha: "2026-12-01",
+          valor: 166_667,
+          meta_id: "viaje",
+          medio_id: "deb",
+          afecta_presupuesto: true,
+          meta: { nombre: "Viaje a Cartagena" },
+          regla: {
+            valor: 166_667,
+            frecuencia: "mensual",
+            bolsa: null,
+            medio: { nombre: "Débito" },
+          },
+        },
+      ];
+    });
+
+    it("«Confirmar» abre el diálogo con la casilla de la regla marcada", async () => {
+      abrir();
+      const pendientes = await screen.findByRole("region", { name: "Aportes por confirmar" });
+      fireEvent.click(within(pendientes).getByRole("button", { name: "Confirmar" }));
+      const dialogo = await screen.findByRole("dialog", { name: "Ajustar aporte y confirmar" });
+      expect(rpc).not.toHaveBeenCalledWith("confirmar_aporte", expect.anything());
+      expect(
+        within(dialogo).getByRole("checkbox", { name: "Afecta el presupuesto" }),
+      ).toBeChecked();
+    });
+
+    it("desmarcar la casilla confirma sin afectar el presupuesto", async () => {
+      abrir();
+      const pendientes = await screen.findByRole("region", { name: "Aportes por confirmar" });
+      fireEvent.click(within(pendientes).getByRole("button", { name: "Confirmar" }));
+      const dialogo = await screen.findByRole("dialog", { name: "Ajustar aporte y confirmar" });
+      fireEvent.click(within(dialogo).getByRole("checkbox", { name: "Afecta el presupuesto" }));
+      fireEvent.click(within(dialogo).getByRole("button", { name: "Confirmar aporte" }));
+      await waitFor(() =>
+        expect(rpc).toHaveBeenCalledWith("confirmar_aporte", {
+          p_movimiento_id: "p2",
+          p_valor: 166_667,
+          p_en_adelante: false,
+          p_afecta_presupuesto: false,
+        }),
+      );
+    });
   });
 
   it("omitir avisa que la fecha final no cambia", async () => {

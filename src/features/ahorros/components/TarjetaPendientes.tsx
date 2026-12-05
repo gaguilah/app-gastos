@@ -54,11 +54,14 @@ export function TarjetaPendientes({ pendientes, hoy, alAjustar, alOmitir }: Prop
             <div className="flex items-center gap-xs">
               <Button
                 disabled={confirmar.isPending}
+                // Desde un medio directo se pregunta si afecta el presupuesto (Etapa 9A, S5).
                 onClick={() =>
-                  confirmar.mutate(
-                    { id: p.id },
-                    { onSuccess: () => toast.success(t("ahorros.avisos.confirmado")) },
-                  )
+                  p.desdeMedio
+                    ? alAjustar(p)
+                    : confirmar.mutate(
+                        { id: p.id },
+                        { onSuccess: () => toast.success(t("ahorros.avisos.confirmado")) },
+                      )
                 }
               >
                 <Check aria-hidden="true" />
