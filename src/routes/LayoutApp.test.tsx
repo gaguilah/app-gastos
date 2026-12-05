@@ -22,17 +22,25 @@ function abrir(ruta: string) {
   return router;
 }
 
-// Sin reglas, pendientes ni cuotas, salvo que la prueba diga otra cosa.
+// Sin reglas, pendientes, cuotas ni aportes, salvo que la prueba diga otra cosa.
 let pendientes: unknown[] = [];
 let cuotas: unknown[] = [];
+let aportes: unknown[] = [];
 beforeEach(() => {
   pendientes = [];
   cuotas = [];
-  const vacio = Object.assign(Promise.resolve({ data: [], error: null }), {
-    order: () => vacio,
-  });
+  aportes = [];
+  const consulta = (filas: () => unknown[]) => {
+    const cadena: object = Object.assign(
+      Promise.resolve().then(() => ({ data: filas(), error: null })),
+      { order: () => cadena, eq: () => cadena, not: () => cadena },
+    );
+    return cadena;
+  };
   Object.assign(supabase, {
-    from: vi.fn(() => ({ select: () => vacio })),
+    from: vi.fn((tabla: string) => ({
+      select: () => consulta(() => (tabla === "movimientos_bolsa" ? aportes : [])),
+    })),
     rpc: vi.fn((nombre: string) =>
       Promise.resolve({
         data: nombre === "cuotas_por_confirmar" ? cuotas : pendientes,
@@ -138,6 +146,18 @@ describe("contador de pendientes (S14)", () => {
     ).toBeVisible();
     expect(
       within(lateral!).getByRole("link", { name: /^Periódicos\s*1 por confirmar$/ }),
+    ).toBeVisible();
+    expect(within(inferior!).getByRole("link", { name: /^Más\s*3 por confirmar$/ })).toBeVisible();
+  });
+
+  it("«Ahorros» cuenta los aportes por confirmar y «Más» los suma (Etapa 9A)", async () => {
+    pendientes = [pendiente("p1")];
+    aportes = [{ id: "a1" }, { id: "a2" }];
+    abrir("/");
+    await screen.findByRole("heading", { level: 1, name: "Inicio" });
+    const [lateral, inferior] = menus();
+    expect(
+      await within(lateral!).findByRole("link", { name: /^Ahorros\s*2 aportes por confirmar$/ }),
     ).toBeVisible();
     expect(within(inferior!).getByRole("link", { name: /^Más\s*3 por confirmar$/ })).toBeVisible();
   });

@@ -111,6 +111,9 @@ async function leerMetas(): Promise<Meta[]> {
 export const useMetas = () => useQuery({ queryKey: claveAhorros, queryFn: leerMetas });
 
 /** Aportes periódicos generados que esperan confirmación (3.15), del más antiguo al más nuevo. */
+/** Aportes por confirmar, para el contador del menú (Etapa 9A). */
+export const useNumeroAportesPendientes = () => usePendientes().data?.length ?? 0;
+
 export function usePendientes() {
   return useQuery({
     queryKey: [...claveAhorros, "pendientes"],

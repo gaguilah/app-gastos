@@ -824,6 +824,8 @@
       "periodo": "Contributed this period",
       "porConfirmar": "To confirm"
     },
+    "aportesPorConfirmar_one": "{{count}} contribution to confirm",
+    "aportesPorConfirmar_other": "{{count}} contributions to confirm",
     "pendientes": {
       "titulo": "Contributions to confirm",
       "aporteA": "Contribution to {{nombre}}",
