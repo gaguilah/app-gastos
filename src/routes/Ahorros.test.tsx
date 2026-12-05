@@ -66,7 +66,7 @@ function datos() {
         meta_id: "viaje",
         medio_id: null,
         afecta_presupuesto: false,
-        meta: { nombre: "Viaje a Cartagena" },
+        meta: { nombre: "Viaje a Cartagena", icono: "plane" },
         regla: { valor: 250_000, frecuencia: "mensual", bolsa: { nombre: "Nequi" }, medio: null },
       },
     ],
@@ -208,7 +208,8 @@ describe("Ahorros", () => {
   it("confirma un aporte pendiente con el valor de la regla", async () => {
     abrir();
     const pendientes = await screen.findByRole("region", { name: "Aportes por confirmar" });
-    expect(within(pendientes).getByText("5 nov · desde Nequi")).toBeInTheDocument();
+    expect(within(pendientes).getByText("desde Nequi")).toBeInTheDocument();
+    expect(within(pendientes).getByText("5 nov")).toBeInTheDocument();
     expect(within(pendientes).getByText("Pendiente")).toBeInTheDocument();
     fireEvent.click(within(pendientes).getByRole("button", { name: "Confirmar" }));
     await waitFor(() =>
@@ -261,7 +262,7 @@ describe("Ahorros", () => {
           meta_id: "viaje",
           medio_id: "deb",
           afecta_presupuesto: true,
-          meta: { nombre: "Viaje a Cartagena" },
+          meta: { nombre: "Viaje a Cartagena", icono: "plane" },
           regla: {
             valor: 166_667,
             frecuencia: "mensual",

@@ -827,7 +827,7 @@
     "pendientes": {
       "titulo": "Aportes por confirmar",
       "aporteA": "Aporte a {{nombre}}",
-      "desde": "{{fecha}} · desde {{origen}}",
+      "desde": "desde {{origen}}",
       "pendiente": "Pendiente",
       "confirmar": "Confirmar",
       "ajustar": "Ajustar valor y confirmar",

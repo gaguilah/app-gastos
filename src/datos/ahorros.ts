@@ -42,6 +42,7 @@ export type Pendiente = {
   valor: number;
   metaId: string;
   metaNombre: string;
+  metaIcono: string;
   frecuencia: Frecuencia;
   /** Valor de la regla hoy, para «La regla dice $250.000». */
   valorRegla: number;
@@ -117,7 +118,7 @@ export function usePendientes() {
       const { data, error } = await supabase
         .from("movimientos_bolsa")
         .select(
-          "id, fecha, valor, meta_id, medio_id, afecta_presupuesto, meta:metas_ahorro(nombre), regla:reglas_aporte(valor, frecuencia, bolsa:bolsas(nombre), medio:formas_pago(nombre))",
+          "id, fecha, valor, meta_id, medio_id, afecta_presupuesto, meta:metas_ahorro(nombre, icono), regla:reglas_aporte(valor, frecuencia, bolsa:bolsas(nombre), medio:formas_pago(nombre))",
         )
         .eq("estado", "pendiente")
         .not("regla_aporte_id", "is", null)
@@ -129,6 +130,7 @@ export function usePendientes() {
         valor: p.valor,
         metaId: p.meta_id!,
         metaNombre: p.meta?.nombre ?? "",
+        metaIcono: p.meta?.icono ?? "piggy-bank",
         frecuencia: (p.regla?.frecuencia ?? "mensual") as Frecuencia,
         valorRegla: p.regla?.valor ?? p.valor,
         origenNombre: p.regla?.bolsa?.nombre ?? p.regla?.medio?.nombre ?? null,

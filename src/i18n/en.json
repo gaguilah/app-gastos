@@ -827,7 +827,7 @@
     "pendientes": {
       "titulo": "Contributions to confirm",
       "aporteA": "Contribution to {{nombre}}",
-      "desde": "{{fecha}} · from {{origen}}",
+      "desde": "from {{origen}}",
       "pendiente": "Pending",
       "confirmar": "Confirm",
       "ajustar": "Adjust amount and confirm",
