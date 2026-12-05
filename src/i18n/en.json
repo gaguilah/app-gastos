@@ -623,7 +623,7 @@
   },
   "presupuesto": {
     "barra": {
-      "etiqueta": "Spent {{usado}} of {{base}}",
+      "etiqueta": "Used {{usado}} of {{base}}",
       "porcentaje": "{{porcentaje}} %"
     },
     "titulo": "Budget and period",
@@ -640,7 +640,7 @@
     "columnas": {
       "periodo": "Period",
       "presupuesto": "Budget",
-      "gastado": "Spent",
+      "usado": "Used",
       "uso": "Usage",
       "estado": "Status"
     },
@@ -675,7 +675,8 @@
       "salarioPresupuesto": "From salary",
       "ingresos": "Income that adds",
       "presupuesto": "Budget",
-      "gastado": "Spent",
+      "gastos": "Expenses",
+      "aportes": "Savings contributions",
       "disponible": "Available"
     },
     "sinIngresos": {

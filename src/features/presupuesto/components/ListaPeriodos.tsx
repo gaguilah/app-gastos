@@ -74,7 +74,7 @@ export function ListaPeriodos({ periodos, enCursoId }: Props) {
             <TableRow>
               <TableHead>{t("presupuesto.columnas.periodo")}</TableHead>
               <TableHead className="text-right">{t("presupuesto.columnas.presupuesto")}</TableHead>
-              <TableHead className="text-right">{t("presupuesto.columnas.gastado")}</TableHead>
+              <TableHead className="text-right">{t("presupuesto.columnas.usado")}</TableHead>
               <TableHead className="w-1/4">{t("presupuesto.columnas.uso")}</TableHead>
               <TableHead>{t("presupuesto.columnas.estado")}</TableHead>
             </TableRow>

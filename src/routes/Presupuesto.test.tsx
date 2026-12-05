@@ -31,6 +31,8 @@ const tablas: Record<string, unknown> = {
       fecha_fin: "2026-11-30",
       presupuesto: 3_400_000,
       ingresos_presupuesto: 200_000,
+      gastado: 1_884_500,
+      aportes_presupuesto: 100_000,
       disponible: 1_415_500,
       salario: 4_000_000,
       salario_presupuesto: 3_200_000,
@@ -108,7 +110,7 @@ describe("Presupuesto", () => {
   it("en el móvil, tarjetas con la barra y el detalle", async () => {
     ponerMovil(true);
     abrir();
-    expect(await screen.findByText("Gastado $1.984.500 de $3.400.000")).toBeInTheDocument();
+    expect(await screen.findByText("Usado $1.984.500 de $3.400.000")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Ajustar este período" })).not.toBeInTheDocument();
   });
 
@@ -139,7 +141,7 @@ describe("Presupuesto", () => {
     expect(update).not.toHaveBeenCalled();
   });
 
-  it("el período en curso muestra el desglose: salario + ingresos, gastado y disponible", async () => {
+  it("el período en curso muestra el desglose: salario + ingresos, gastos, aportes y disponible", async () => {
     abrir();
     const tarjeta = (await screen.findByRole("heading", { name: "Período en curso" })).closest(
       "section",
@@ -149,12 +151,27 @@ describe("Presupuesto", () => {
       ["Del salario", "$3.200.000"],
       ["Ingresos que suman", "$200.000"],
       ["Presupuesto", "$3.400.000"],
-      ["Gastado", "$1.984.500"],
+      ["Gastos", "$1.884.500"],
+      ["Aportes a ahorros", "$100.000"],
       ["Disponible", "$1.415.500"],
     ] as const)
       expect(within(tarjeta).getByText(etiqueta).nextSibling).toHaveTextContent(valor);
     expect(within(tarjeta).getByText("58 %")).toBeInTheDocument();
     expect(within(tarjeta).queryByText(/Hoy se cierra/)).not.toBeInTheDocument();
+  });
+
+  it("sin aportes que afecten el presupuesto no aparece su línea (Etapa 9A, S3)", async () => {
+    const original = tablas.disponible_periodo as Record<string, unknown>[];
+    tablas.disponible_periodo = original.map((d) =>
+      d.periodo_id === "nov" ? { ...d, gastado: 1_984_500, aportes_presupuesto: 0 } : d,
+    );
+    abrir();
+    const tarjeta = (await screen.findByRole("heading", { name: "Período en curso" })).closest(
+      "section",
+    )!;
+    expect(within(tarjeta).getByText("Gastos").nextSibling).toHaveTextContent("$1.984.500");
+    expect(within(tarjeta).queryByText("Aportes a ahorros")).not.toBeInTheDocument();
+    tablas.disponible_periodo = original;
   });
 
   it("el último día del período aparece la franja de cierre (S10)", async () => {

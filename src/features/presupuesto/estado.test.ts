@@ -9,6 +9,8 @@ const periodo = (usado: number, base = 1000): Periodo => ({
   salarioPresupuesto: base,
   ingresosPresupuesto: 0,
   presupuesto: base,
+  gastos: usado,
+  aportesPresupuesto: 0,
   usado,
   disponible: base - usado,
   cerrado: false,

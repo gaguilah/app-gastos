@@ -623,7 +623,7 @@
   },
   "presupuesto": {
     "barra": {
-      "etiqueta": "Gastado {{usado}} de {{base}}",
+      "etiqueta": "Usado {{usado}} de {{base}}",
       "porcentaje": "{{porcentaje}} %"
     },
     "titulo": "Presupuesto y período",
@@ -640,7 +640,7 @@
     "columnas": {
       "periodo": "Período",
       "presupuesto": "Presupuesto",
-      "gastado": "Gastado",
+      "usado": "Usado",
       "uso": "Uso",
       "estado": "Estado"
     },
@@ -675,7 +675,8 @@
       "salarioPresupuesto": "Del salario",
       "ingresos": "Ingresos que suman",
       "presupuesto": "Presupuesto",
-      "gastado": "Gastado",
+      "gastos": "Gastos",
+      "aportes": "Aportes a ahorros",
       "disponible": "Disponible"
     },
     "sinIngresos": {
