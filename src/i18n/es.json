@@ -883,7 +883,10 @@
       "eliminada": "Meta eliminada.",
       "confirmado": "Aporte confirmado.",
       "aporteEditado": "Aporte actualizado.",
-      "omitido": "Aporte omitido."
+      "omitido": "Aporte omitido.",
+      "retiroEditado": "Retiro actualizado.",
+      "aporteEliminado": "Aporte eliminado.",
+      "retiroEliminado": "Retiro eliminado."
     },
     "formulario": {
       "nueva": "Nueva meta de ahorro",
@@ -1003,6 +1006,28 @@
       "fechaRequerida": "Elige la fecha del aporte.",
       "fechaFutura": "La fecha no puede ser futura.",
       "guardar": "Guardar cambios"
+    },
+    "editarRetiro": {
+      "titulo": "Editar retiro",
+      "boton": "Editar retiro del {{fecha}}",
+      "valor": "Valor",
+      "fecha": "Fecha",
+      "motivo": "Motivo (opcional)",
+      "destino": "Fue a {{destino}}: la entrada en esa bolsa cambia igual.",
+      "fechaRequerida": "Elige la fecha del retiro.",
+      "fechaFutura": "La fecha no puede ser futura.",
+      "guardar": "Guardar cambios"
+    },
+    "eliminarMovimiento": {
+      "botonAporte": "Eliminar aporte del {{fecha}}",
+      "botonRetiro": "Eliminar retiro del {{fecha}}",
+      "tituloAporte": "¿Eliminar el aporte del {{fecha}}?",
+      "tituloRetiro": "¿Eliminar el retiro del {{fecha}}?",
+      "aporte": "La meta baja a {{saldo}}.",
+      "aporteBolsa": "La meta baja a {{saldo}} y los {{valor}} vuelven a {{origen}}.",
+      "aportePresupuesto": "La meta baja a {{saldo}} y el presupuesto recupera {{valor}}.",
+      "retiro": "Los {{valor}} vuelven a la meta, que sube a {{saldo}}, y salen de {{destino}}.",
+      "eliminar": "Eliminar"
     },
     "omitir": {
       "titulo": "¿Omitir el aporte del {{fecha}}?",

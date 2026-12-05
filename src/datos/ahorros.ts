@@ -328,5 +328,22 @@ export const useEditarAporte = () =>
     }),
   );
 
+export const useEliminarAporte = () =>
+  useMutacionAhorros((id: string) => llamar("eliminar_aporte", { p_movimiento_id: id }));
+
+export type DatosEditarRetiro = { id: string; valor: number; fecha: string; motivo: string };
+export const useEditarRetiro = () =>
+  useMutacionAhorros((d: DatosEditarRetiro) =>
+    llamar("editar_retiro", {
+      p_movimiento_id: d.id,
+      p_valor: d.valor,
+      p_fecha: d.fecha,
+      p_motivo: d.motivo,
+    }),
+  );
+
+export const useEliminarRetiro = () =>
+  useMutacionAhorros((id: string) => llamar("eliminar_retiro", { p_movimiento_id: id }));
+
 export const useOmitirAporte = () =>
   useMutacionAhorros((id: string) => llamar("omitir_aporte", { p_movimiento_id: id }));

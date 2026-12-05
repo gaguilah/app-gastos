@@ -21,6 +21,8 @@ import { DialogoAporte } from "@/features/ahorros/components/DialogoAporte";
 import { DialogoConfirmarAporte } from "@/features/ahorros/components/DialogoConfirmarAporte";
 import { DialogoDetalleMeta } from "@/features/ahorros/components/DialogoDetalleMeta";
 import { DialogoEditarAporte } from "@/features/ahorros/components/DialogoEditarAporte";
+import { DialogoEditarRetiro } from "@/features/ahorros/components/DialogoEditarRetiro";
+import { DialogoEliminarMovimiento } from "@/features/ahorros/components/DialogoEliminarMovimiento";
 import { DialogoEliminarMeta } from "@/features/ahorros/components/DialogoEliminarMeta";
 import { DialogoOmitirAporte } from "@/features/ahorros/components/DialogoOmitirAporte";
 import { DialogoPausarMeta } from "@/features/ahorros/components/DialogoPausarMeta";
@@ -34,7 +36,7 @@ type Abierta =
   | { accion: "nueva" }
   | { accion: Exclude<AccionMeta, "reanudar">; meta: Meta }
   | { accion: "ajustar" | "omitir"; pendiente: Pendiente }
-  | { accion: "editarAporte"; meta: Meta; movimiento: Movimiento }
+  | { accion: "editarMovimiento" | "eliminarMovimiento"; meta: Meta; movimiento: Movimiento }
   | null;
 
 /** Metas de ahorro: total, aportes del período, pendientes por confirmar y metas (3.15). */
@@ -149,18 +151,22 @@ export function Ahorros() {
           hoy={hoy}
           alAportar={() => setAbierta({ accion: "aportar", meta: metaAbierta })}
           alRetirar={() => setAbierta({ accion: "retirar", meta: metaAbierta })}
-          alEditarAporte={(movimiento) =>
-            setAbierta({ accion: "editarAporte", meta: metaAbierta, movimiento })
+          alEditar={(movimiento) =>
+            setAbierta({ accion: "editarMovimiento", meta: metaAbierta, movimiento })
+          }
+          alEliminar={(movimiento) =>
+            setAbierta({ accion: "eliminarMovimiento", meta: metaAbierta, movimiento })
           }
         />
       )}
-      {metaAbierta && abierta?.accion === "editarAporte" && (
-        // Al cerrar vuelve al detalle de la meta.
-        <DialogoEditarAporte
-          abierta
-          alCambiar={(valor) => !valor && setAbierta({ accion: "detalle", meta: metaAbierta })}
+      {metaAbierta && abierta && "movimiento" in abierta && (
+        // Editar o eliminar un movimiento: al cerrar vuelve al detalle de la meta.
+        <DialogoMovimiento
+          accion={abierta.accion}
+          meta={metaAbierta}
           movimiento={abierta.movimiento}
           hoy={hoy}
+          alCerrar={() => setAbierta({ accion: "detalle", meta: metaAbierta })}
         />
       )}
       {metaAbierta && abierta?.accion === "aportar" && (
@@ -182,5 +188,37 @@ export function Ahorros() {
         <DialogoOmitirAporte abierta alCambiar={cerrar} pendiente={abierta.pendiente} />
       )}
     </main>
+  );
+}
+
+type PropsMovimiento = {
+  accion: "editarMovimiento" | "eliminarMovimiento";
+  meta: Meta;
+  movimiento: Movimiento;
+  hoy: string;
+  alCerrar: () => void;
+};
+
+function DialogoMovimiento({ accion, meta, movimiento, hoy, alCerrar }: PropsMovimiento) {
+  const alCambiar = (valor: boolean) => !valor && alCerrar();
+  if (accion === "eliminarMovimiento")
+    return (
+      <DialogoEliminarMovimiento
+        abierta
+        alCambiar={alCambiar}
+        meta={meta}
+        movimiento={movimiento}
+      />
+    );
+  return movimiento.tipo === "aporte" ? (
+    <DialogoEditarAporte abierta alCambiar={alCambiar} movimiento={movimiento} hoy={hoy} />
+  ) : (
+    <DialogoEditarRetiro
+      abierta
+      alCambiar={alCambiar}
+      meta={meta}
+      movimiento={movimiento}
+      hoy={hoy}
+    />
   );
 }

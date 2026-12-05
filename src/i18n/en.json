@@ -883,7 +883,10 @@
       "eliminada": "Goal deleted.",
       "confirmado": "Contribution confirmed.",
       "aporteEditado": "Contribution updated.",
-      "omitido": "Contribution skipped."
+      "omitido": "Contribution skipped.",
+      "retiroEditado": "Withdrawal updated.",
+      "aporteEliminado": "Contribution deleted.",
+      "retiroEliminado": "Withdrawal deleted."
     },
     "formulario": {
       "nueva": "New savings goal",
@@ -1003,6 +1006,28 @@
       "fechaRequerida": "Choose the contribution date.",
       "fechaFutura": "The date can't be in the future.",
       "guardar": "Save changes"
+    },
+    "editarRetiro": {
+      "titulo": "Edit withdrawal",
+      "boton": "Edit withdrawal from {{fecha}}",
+      "valor": "Amount",
+      "fecha": "Date",
+      "motivo": "Reason (optional)",
+      "destino": "It went to {{destino}}: the entry in that wallet changes too.",
+      "fechaRequerida": "Choose the withdrawal date.",
+      "fechaFutura": "The date can’t be in the future.",
+      "guardar": "Save changes"
+    },
+    "eliminarMovimiento": {
+      "botonAporte": "Delete contribution from {{fecha}}",
+      "botonRetiro": "Delete withdrawal from {{fecha}}",
+      "tituloAporte": "Delete the contribution from {{fecha}}?",
+      "tituloRetiro": "Delete the withdrawal from {{fecha}}?",
+      "aporte": "The goal goes down to {{saldo}}.",
+      "aporteBolsa": "The goal goes down to {{saldo}} and the {{valor}} go back to {{origen}}.",
+      "aportePresupuesto": "The goal goes down to {{saldo}} and the budget gets {{valor}} back.",
+      "retiro": "The {{valor}} go back to the goal, which rises to {{saldo}}, and leave {{destino}}.",
+      "eliminar": "Delete"
     },
     "omitir": {
       "titulo": "Skip the {{fecha}} contribution?",

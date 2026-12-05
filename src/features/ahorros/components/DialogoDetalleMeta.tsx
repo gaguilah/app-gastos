@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,8 +20,9 @@ type Props = {
   hoy: string;
   alAportar: () => void;
   alRetirar: () => void;
-  /** Abre «Editar aporte» en una entrada de aporte (Etapa 9A, S8). */
-  alEditarAporte: (m: Movimiento) => void;
+  /** Editar o eliminar un aporte o un retiro de la meta (Etapa 9A, S8 y S14 a S17). */
+  alEditar: (m: Movimiento) => void;
+  alEliminar: (m: Movimiento) => void;
 };
 
 /** Detalle: avance contra el ritmo ideal, aporte, fecha final, proyección y movimientos. */
@@ -32,7 +33,8 @@ export function DialogoDetalleMeta({
   hoy,
   alAportar,
   alRetirar,
-  alEditarAporte,
+  alEditar,
+  alEliminar,
 }: Props) {
   const { t, i18n } = useTranslation();
   const movimientos = useMovimientosBolsa(meta.bolsaId);
@@ -41,6 +43,9 @@ export function DialogoDetalleMeta({
     const f = fechaCorta(d, hoy, i18n.language);
     return "clave" in f ? t(f.clave) : f.texto;
   };
+  // Aportes que entraron y retiros que salieron de la meta; no los de otras bolsas ni los ajustes.
+  const corregible = (m: Movimiento) =>
+    (m.tipo === "aporte" && m.valor > 0) || (m.tipo === "retiro" && m.valor < 0);
   const titulo = (m: Movimiento) => m.titulo ?? t(`bolsas.movimiento.tipo.${m.tipo}`);
   const detalle = (m: Movimiento) =>
     m.contraparte
@@ -156,17 +161,35 @@ export function DialogoDetalleMeta({
                   >
                     {formatearPesos(m.valor, { signo: true })}
                   </span>
-                  {m.tipo === "aporte" && m.valor > 0 && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={t("ahorros.editarAporte.boton", {
-                        fecha: fechaLarga(m.fecha, i18n.language),
-                      })}
-                      onClick={() => alEditarAporte(m)}
-                    >
-                      <Pencil aria-hidden="true" />
-                    </Button>
+                  {corregible(m) && (
+                    <>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t(
+                          m.tipo === "aporte"
+                            ? "ahorros.editarAporte.boton"
+                            : "ahorros.editarRetiro.boton",
+                          { fecha: fechaLarga(m.fecha, i18n.language) },
+                        )}
+                        onClick={() => alEditar(m)}
+                      >
+                        <Pencil aria-hidden="true" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t(
+                          m.tipo === "aporte"
+                            ? "ahorros.eliminarMovimiento.botonAporte"
+                            : "ahorros.eliminarMovimiento.botonRetiro",
+                          { fecha: fechaLarga(m.fecha, i18n.language) },
+                        )}
+                        onClick={() => alEliminar(m)}
+                      >
+                        <Trash2 aria-hidden="true" />
+                      </Button>
+                    </>
                   )}
                 </span>
               </li>

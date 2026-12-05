@@ -143,7 +143,7 @@ for (const locale of ["es-CO", "en-US"]) {
       await sinViolaciones(page);
     });
 
-    test("el detalle de una meta y el diálogo de editar aporte no tienen violaciones", async ({
+    test("el detalle de una meta y los diálogos de editar y eliminar aporte no tienen violaciones", async ({
       page,
     }) => {
       const meta = `Meta a11y ${marca()}`;
@@ -181,8 +181,17 @@ for (const locale of ["es-CO", "en-US"]) {
       await detalle
         .getByRole("button", { name: /^(Editar aporte del|Edit contribution from)/ })
         .click();
+      const editar = page.getByRole("dialog", { name: /^(Editar aporte|Edit contribution)$/ });
+      await expect(editar).toBeVisible();
+      await sinViolaciones(page);
+      await editar.getByRole("button", { name: /^(Cancelar|Cancel)$/ }).click();
+      await detalle
+        .getByRole("button", { name: /^(Eliminar aporte del|Delete contribution from)/ })
+        .click();
       await expect(
-        page.getByRole("dialog", { name: /^(Editar aporte|Edit contribution)$/ }),
+        page.getByRole("alertdialog", {
+          name: /^(¿Eliminar el aporte del|Delete the contribution)/,
+        }),
       ).toBeVisible();
       await sinViolaciones(page);
     });

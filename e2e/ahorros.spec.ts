@@ -226,4 +226,72 @@ test.describe("Ahorros", () => {
       "Aportes a ahorros",
     );
   });
+
+  test("corregir y deshacer un retiro y deshacer un aporte (Etapa 9A)", async ({ page }) => {
+    const bolsa = `Nequi ${marca()}`;
+    const meta = `Moto ${marca()}`;
+    const bolsaId = await bolsaDePrueba(bolsa, 500_000);
+    const db = await clienteUsuario();
+    const creada = await db.rpc("crear_meta", {
+      p_nombre: meta,
+      p_icono: "bike",
+      p_monto: 1_000_000,
+      p_fecha_final: `${Number(hoyBogota().slice(0, 4)) + 1}-12-31`,
+    });
+    if (creada.error) throw creada.error;
+    const aporte = await db.rpc("aportar_meta", {
+      p_meta_id: creada.data as string,
+      p_valor: 300_000,
+      p_bolsa_id: bolsaId,
+    });
+    if (aporte.error) throw aporte.error;
+    const retiro = await db.rpc("retirar_meta", {
+      p_meta_id: creada.data as string,
+      p_valor: 100_000,
+      p_bolsa_id: bolsaId,
+      p_motivo: "Casco",
+    });
+    if (retiro.error) throw retiro.error;
+
+    await iniciarSesion(page, "/ahorros");
+    await (await elegirAccion(page, meta, "Ver detalle")).click();
+    const detalle = page.getByRole("dialog", { name: "Detalle de la meta" });
+    await expect(detalle).toContainText("$200.000");
+
+    await detalle.getByRole("button", { name: /^Editar retiro del/ }).click();
+    const editar = page.getByRole("dialog", { name: "Editar retiro" });
+    await editar.getByLabel("Valor").fill("400000");
+    await editar.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(editar).toContainText("No puedes retirar más de lo ahorrado ($300.000).");
+    await editar.getByLabel("Valor").fill("50000");
+    await editar.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(page.getByRole("dialog", { name: "Detalle de la meta" })).toContainText(
+      "$250.000",
+    );
+
+    await detalle.getByRole("button", { name: /^Eliminar aporte del/ }).click();
+    const negativa = page.getByRole("alertdialog", { name: /^¿Eliminar el aporte del/ });
+    await negativa.getByRole("button", { name: "Eliminar" }).click();
+    await expect(negativa).toContainText("La meta quedaría en negativo");
+    await negativa.getByRole("button", { name: "Cancelar" }).click();
+
+    await detalle.getByRole("button", { name: /^Eliminar retiro del/ }).click();
+    const quitarRetiro = page.getByRole("alertdialog", { name: /^¿Eliminar el retiro del/ });
+    await expect(quitarRetiro).toContainText("Los $50.000 vuelven a la meta");
+    await quitarRetiro.getByRole("button", { name: "Eliminar" }).click();
+    await expect(detalle.getByRole("button", { name: /^Eliminar retiro del/ })).toHaveCount(0);
+
+    await detalle.getByRole("button", { name: /^Eliminar aporte del/ }).click();
+    const quitarAporte = page.getByRole("alertdialog", { name: /^¿Eliminar el aporte del/ });
+    await expect(quitarAporte).toContainText(`vuelven a ${bolsa}`);
+    await quitarAporte.getByRole("button", { name: "Eliminar" }).click();
+    await expect(detalle).toContainText("Aún no hay movimientos.");
+
+    const filas = await db
+      .from("movimientos_bolsa")
+      .select("id")
+      .eq("meta_id", creada.data as string);
+    expect(filas.data).toEqual([]);
+    await esperarSaldo(page, bolsa, "$500.000");
+  });
 });

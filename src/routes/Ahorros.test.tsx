@@ -323,7 +323,7 @@ describe("Ahorros", () => {
     expect(screen.queryByRole("menuitem", { name: /Registrar aporte/ })).not.toBeInTheDocument();
   });
 
-  describe("editar un aporte confirmado (Etapa 9A, S7 a S9)", () => {
+  describe("editar y eliminar aportes y retiros (Etapa 9A, S7 a S9 y S14 a S17)", () => {
     beforeEach(() => {
       tablas.movimientos_de_bolsa = [
         {
@@ -423,6 +423,62 @@ describe("Ahorros", () => {
       fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar cambios" }));
       expect(within(dialogo).getByText("La fecha no puede ser futura.")).toBeInTheDocument();
       expect(llamadas("editar_aporte")).toHaveLength(0);
+    });
+
+    it("un retiro se corrige sin pasar de lo que había en la meta (S14)", async () => {
+      const detalle = await abrirDetalle();
+      fireEvent.click(await within(detalle).findByRole("button", { name: /^Editar retiro del/ }));
+      const dialogo = await screen.findByRole("dialog", { name: "Editar retiro" });
+      expect(within(dialogo).getByText(/Fue a Efectivo/)).toBeInTheDocument();
+      expect(within(dialogo).getByLabelText("Motivo (opcional)")).toHaveValue("Llantas");
+      fireEvent.change(within(dialogo).getByLabelText("Valor"), { target: { value: "1300000" } });
+      fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar cambios" }));
+      expect(
+        within(dialogo).getByText("No puedes retirar más de lo ahorrado ($1.250.000)."),
+      ).toBeInTheDocument();
+      expect(llamadas("editar_retiro")).toHaveLength(0);
+      fireEvent.change(within(dialogo).getByLabelText("Valor"), { target: { value: "80000" } });
+      fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar cambios" }));
+      await waitFor(() =>
+        expect(rpc).toHaveBeenCalledWith("editar_retiro", {
+          p_movimiento_id: "m-ret",
+          p_valor: 80_000,
+          p_fecha: "2026-10-20",
+          p_motivo: "Llantas",
+        }),
+      );
+    });
+
+    it("eliminar un retiro devuelve el dinero a la meta (S15)", async () => {
+      const detalle = await abrirDetalle();
+      fireEvent.click(await within(detalle).findByRole("button", { name: /^Eliminar retiro del/ }));
+      const dialogo = await screen.findByRole("alertdialog", { name: /^¿Eliminar el retiro del/ });
+      expect(
+        within(dialogo).getByText(
+          "Los $50.000 vuelven a la meta, que sube a $1.250.000, y salen de Efectivo.",
+        ),
+      ).toBeInTheDocument();
+      fireEvent.click(within(dialogo).getByRole("button", { name: "Eliminar" }));
+      await waitFor(() =>
+        expect(rpc).toHaveBeenCalledWith("eliminar_retiro", { p_movimiento_id: "m-ret" }),
+      );
+    });
+
+    it("eliminar un aporte desde una bolsa devuelve el dinero a esa bolsa (S16)", async () => {
+      const detalle = await abrirDetalle();
+      const botones = await within(detalle).findAllByRole("button", {
+        name: /^Eliminar aporte del/,
+      });
+      expect(botones).toHaveLength(2);
+      fireEvent.click(botones[1]!);
+      const dialogo = await screen.findByRole("alertdialog", { name: /^¿Eliminar el aporte del/ });
+      expect(
+        within(dialogo).getByText("La meta baja a $950.000 y los $250.000 vuelven a Nequi."),
+      ).toBeInTheDocument();
+      fireEvent.click(within(dialogo).getByRole("button", { name: "Eliminar" }));
+      await waitFor(() =>
+        expect(rpc).toHaveBeenCalledWith("eliminar_aporte", { p_movimiento_id: "m-neq" }),
+      );
     });
   });
 
