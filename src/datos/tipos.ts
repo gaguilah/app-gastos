@@ -2342,12 +2342,7 @@ export type Database = {
         Returns: undefined;
       };
       editar_retiro: {
-        Args: {
-          p_fecha: string;
-          p_motivo?: string;
-          p_movimiento_id: string;
-          p_valor: number;
-        };
+        Args: { p_fecha: string; p_motivo?: string; p_movimiento_id: string; p_valor: number };
         Returns: {
           afecta_presupuesto: boolean;
           bolsa_id: string;
