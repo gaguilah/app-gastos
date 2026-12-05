@@ -11,7 +11,7 @@ test.describe("Presupuesto y período", () => {
       "Del salario",
       "Ingresos que suman",
       "Presupuesto",
-      "Gastado",
+      "Gastos",
       "Disponible",
     ])
       await expect(enCurso).toContainText(texto);

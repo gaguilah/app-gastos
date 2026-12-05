@@ -17,11 +17,15 @@ type Props = { periodo: Periodo; hoy: string };
  */
 export function TarjetaPeriodoEnCurso({ periodo: p, hoy }: Props) {
   const { t, i18n } = useTranslation();
+  // Gastos y aportes van en líneas aparte (Etapa 9A, S3); la de aportes solo si hay.
   const filas: [string, number, string?][] = [
     [t("presupuesto.enCurso.salarioPresupuesto"), p.salarioPresupuesto],
     [t("presupuesto.enCurso.ingresos"), p.ingresosPresupuesto],
     [t("presupuesto.enCurso.presupuesto"), p.presupuesto, "border-t pt-sm text-title"],
-    [t("presupuesto.enCurso.gastado"), p.usado],
+    [t("presupuesto.enCurso.gastos"), p.gastos],
+    ...(p.aportesPresupuesto > 0
+      ? [[t("presupuesto.enCurso.aportes"), p.aportesPresupuesto] as [string, number]]
+      : []),
     [
       t("presupuesto.enCurso.disponible"),
       p.disponible,

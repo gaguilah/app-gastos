@@ -1751,11 +1751,13 @@ export type Database = {
       };
       movimientos_de_bolsa: {
         Row: {
+          afecta_presupuesto: boolean | null;
           bolsa_id: string | null;
           contraparte: string | null;
           created_at: string | null;
           fecha: string | null;
           id: string | null;
+          medio_id: string | null;
           meta_id: string | null;
           tipo: string | null;
           titulo: string | null;
@@ -2089,7 +2091,12 @@ export type Database = {
         Returns: undefined;
       };
       confirmar_aporte: {
-        Args: { p_en_adelante?: boolean; p_movimiento_id: string; p_valor?: number };
+        Args: {
+          p_afecta_presupuesto?: boolean;
+          p_en_adelante?: boolean;
+          p_movimiento_id: string;
+          p_valor?: number;
+        };
         Returns: {
           afecta_presupuesto: boolean;
           bolsa_id: string;
@@ -2269,6 +2276,42 @@ export type Database = {
         Returns: string;
       };
       dia_en_mes: { Args: { p_dia: number; p_mes: string }; Returns: string };
+      editar_aporte: {
+        Args: {
+          p_afecta_presupuesto?: boolean;
+          p_fecha: string;
+          p_movimiento_id: string;
+          p_nota?: string;
+          p_valor: number;
+        };
+        Returns: {
+          afecta_presupuesto: boolean;
+          bolsa_id: string;
+          created_at: string;
+          enlace_id: string | null;
+          estado: string;
+          fecha: string;
+          fecha_programada: string | null;
+          id: string;
+          medio_id: string | null;
+          meta_id: string | null;
+          nota: string | null;
+          origen_sobrante: string | null;
+          periodo_origen_id: string | null;
+          regla_aporte_id: string | null;
+          saldo_real: number | null;
+          sentido: string;
+          tipo: string;
+          user_id: string;
+          valor: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "movimientos_bolsa";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       editar_cobro: {
         Args: {
           p_bolsa_id?: string;
@@ -2297,6 +2340,36 @@ export type Database = {
           p_valor?: number;
         };
         Returns: undefined;
+      };
+      editar_retiro: {
+        Args: { p_fecha: string; p_motivo?: string; p_movimiento_id: string; p_valor: number };
+        Returns: {
+          afecta_presupuesto: boolean;
+          bolsa_id: string;
+          created_at: string;
+          enlace_id: string | null;
+          estado: string;
+          fecha: string;
+          fecha_programada: string | null;
+          id: string;
+          medio_id: string | null;
+          meta_id: string | null;
+          nota: string | null;
+          origen_sobrante: string | null;
+          periodo_origen_id: string | null;
+          regla_aporte_id: string | null;
+          saldo_real: number | null;
+          sentido: string;
+          tipo: string;
+          user_id: string;
+          valor: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "movimientos_bolsa";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       editar_salario: {
         Args: {
@@ -2335,6 +2408,7 @@ export type Database = {
         };
       };
       eliminar_abono: { Args: { p_abono_id: string; p_hoy?: string }; Returns: undefined };
+      eliminar_aporte: { Args: { p_movimiento_id: string }; Returns: undefined };
       eliminar_bolsa: {
         Args: { p_bolsa_id: string; p_destino?: string; p_fecha?: string };
         Returns: string;
@@ -2354,6 +2428,7 @@ export type Database = {
       eliminar_prestamo: { Args: { p_prestamo_id: string }; Returns: undefined };
       eliminar_recibido: { Args: { p_deuda_id: string }; Returns: undefined };
       eliminar_regla: { Args: { p_regla_id: string }; Returns: undefined };
+      eliminar_retiro: { Args: { p_movimiento_id: string }; Returns: undefined };
       error_origen: {
         Args: {
           p_bolsa_ant?: string;

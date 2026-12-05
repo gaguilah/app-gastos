@@ -1,3 +1,4 @@
+import { Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,10 +20,22 @@ type Props = {
   hoy: string;
   alAportar: () => void;
   alRetirar: () => void;
+  /** Editar o eliminar un aporte o un retiro de la meta (Etapa 9A, S8 y S14 a S17). */
+  alEditar: (m: Movimiento) => void;
+  alEliminar: (m: Movimiento) => void;
 };
 
 /** Detalle: avance contra el ritmo ideal, aporte, fecha final, proyección y movimientos. */
-export function DialogoDetalleMeta({ abierta, alCambiar, meta, hoy, alAportar, alRetirar }: Props) {
+export function DialogoDetalleMeta({
+  abierta,
+  alCambiar,
+  meta,
+  hoy,
+  alAportar,
+  alRetirar,
+  alEditar,
+  alEliminar,
+}: Props) {
   const { t, i18n } = useTranslation();
   const movimientos = useMovimientosBolsa(meta.bolsaId);
   const regla = meta.regla && !meta.regla.pausada ? meta.regla : null;
@@ -30,6 +43,9 @@ export function DialogoDetalleMeta({ abierta, alCambiar, meta, hoy, alAportar, a
     const f = fechaCorta(d, hoy, i18n.language);
     return "clave" in f ? t(f.clave) : f.texto;
   };
+  // Aportes que entraron y retiros que salieron de la meta; no los de otras bolsas ni los ajustes.
+  const corregible = (m: Movimiento) =>
+    (m.tipo === "aporte" && m.valor > 0) || (m.tipo === "retiro" && m.valor < 0);
   const titulo = (m: Movimiento) => m.titulo ?? t(`bolsas.movimiento.tipo.${m.tipo}`);
   const detalle = (m: Movimiento) =>
     m.contraparte
@@ -136,13 +152,45 @@ export function DialogoDetalleMeta({ abierta, alCambiar, meta, hoy, alAportar, a
                   <span className="text-body-md font-medium">{titulo(m)}</span>
                   <span className="text-body-sm text-muted-foreground">{detalle(m)}</span>
                 </span>
-                <span
-                  className={cn(
-                    "font-mono text-label-numeric tabular-nums",
-                    m.valor > 0 && "text-success",
+                <span className="flex shrink-0 items-center gap-xs">
+                  <span
+                    className={cn(
+                      "font-mono text-label-numeric whitespace-nowrap tabular-nums",
+                      m.valor > 0 && "text-success",
+                    )}
+                  >
+                    {formatearPesos(m.valor, { signo: true })}
+                  </span>
+                  {corregible(m) && (
+                    <>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t(
+                          m.tipo === "aporte"
+                            ? "ahorros.editarAporte.boton"
+                            : "ahorros.editarRetiro.boton",
+                          { fecha: fechaLarga(m.fecha, i18n.language) },
+                        )}
+                        onClick={() => alEditar(m)}
+                      >
+                        <Pencil aria-hidden="true" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t(
+                          m.tipo === "aporte"
+                            ? "ahorros.eliminarMovimiento.botonAporte"
+                            : "ahorros.eliminarMovimiento.botonRetiro",
+                          { fecha: fechaLarga(m.fecha, i18n.language) },
+                        )}
+                        onClick={() => alEliminar(m)}
+                      >
+                        <Trash2 aria-hidden="true" />
+                      </Button>
+                    </>
                   )}
-                >
-                  {formatearPesos(m.valor, { signo: true })}
                 </span>
               </li>
             ))}

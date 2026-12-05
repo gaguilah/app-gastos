@@ -143,6 +143,59 @@ for (const locale of ["es-CO", "en-US"]) {
       await sinViolaciones(page);
     });
 
+    test("el detalle de una meta y los diálogos de editar y eliminar aporte no tienen violaciones", async ({
+      page,
+    }) => {
+      const meta = `Meta a11y ${marca()}`;
+      const db = await clienteUsuario();
+      const debito = await db.from("formas_pago").select("id").eq("nombre", "Débito").single();
+      const creada = await db.rpc("crear_meta", {
+        p_nombre: meta,
+        p_icono: "plane",
+        p_monto: 1_000_000,
+        p_fecha_final: `${Number(hoyBogota().slice(0, 4)) + 1}-12-31`,
+      });
+      if (creada.error) throw creada.error;
+      const aporte = await db.rpc("aportar_meta", {
+        p_meta_id: creada.data as string,
+        p_valor: 50_000,
+        p_medio_id: debito.data!.id,
+      });
+      if (aporte.error) throw aporte.error;
+
+      await iniciarSesion(page, "/ahorros");
+      await page
+        .getByRole("button", { name: new RegExp(`(Acciones de|Actions for) .${meta}.`) })
+        .click();
+      await page
+        .getByRole("menuitem", { name: /^(Ver detalle|View details)$/ })
+        .or(
+          page.getByRole("dialog", { name: meta }).getByRole("button", {
+            name: /^(Ver detalle|View details)$/,
+          }),
+        )
+        .click();
+      const detalle = page.getByRole("dialog", { name: /^(Detalle de la meta|Goal details)$/ });
+      await expect(detalle).toContainText("$50.000");
+      await sinViolaciones(page);
+      await detalle
+        .getByRole("button", { name: /^(Editar aporte del|Edit contribution from)/ })
+        .click();
+      const editar = page.getByRole("dialog", { name: /^(Editar aporte|Edit contribution)$/ });
+      await expect(editar).toBeVisible();
+      await sinViolaciones(page);
+      await editar.getByRole("button", { name: /^(Cancelar|Cancel)$/ }).click();
+      await detalle
+        .getByRole("button", { name: /^(Eliminar aporte del|Delete contribution from)/ })
+        .click();
+      await expect(
+        page.getByRole("alertdialog", {
+          name: /^(¿Eliminar el aporte del|Delete the contribution)/,
+        }),
+      ).toBeVisible();
+      await sinViolaciones(page);
+    });
+
     test("los filtros de Gastos no tienen violaciones", async ({ page }) => {
       await iniciarSesion(page, "/gastos");
       await page.getByRole("button", { name: /^(Este período|This period)/ }).click();

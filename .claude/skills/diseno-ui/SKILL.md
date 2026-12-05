@@ -57,6 +57,7 @@ No discutas si algo es molécula u organismo: si es de un solo módulo, va en su
 8. **Acciones destructivas** (borrar categoría, lugar o registro en uso) piden confirmación y explican qué se conserva del historial (3.11, 3.14).
 9. **Textos** siempre desde los archivos de traducción, nunca escritos en el componente. Prueba que el inglés (más corto) y el español (más largo) no rompan el diseño.
 10. **Áreas táctiles** de al menos 44 × 44 px; respeta `env(safe-area-inset-*)` en modo instalado (muesca y barra del sistema).
+11. **Misma forma para los mismos datos** (pedido de Giovanni, 4-dic-2026). Antes de presentar una lista o tarjeta nueva, busca una que ya muestre datos parecidos y copia su estructura. Los pendientes por confirmar (periódicos, aportes de ahorro, cuotas) usan la tarjeta de `features/periodicos/components/TarjetaPendientes.tsx`: ícono, nombre con detalle, insignia y menú arriba; fecha y valor debajo; «Confirmar» al pie; dos columnas desde tablet. Las tarjetas no se desbordan a 360 px.
 
 ## Íconos (Lucide)
 

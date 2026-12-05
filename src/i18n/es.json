@@ -156,6 +156,10 @@
       "aporte_origen_invalido": "Elige de dónde sale el aporte.",
       "aporte_afecta_desde_bolsa": "Un aporte desde una bolsa no afecta el presupuesto.",
       "aporte_no_existe": "Ese aporte ya no existe.",
+      "aporte_meta_negativa": "La meta quedaría en negativo por lo que ya retiraste.",
+      "aporte_fecha_invalida": "Elige la fecha del aporte.",
+      "retiro_no_existe": "Ese retiro ya no existe.",
+      "retiro_fecha_invalida": "Elige la fecha del retiro.",
       "pendiente_ya_confirmado": "Ya se confirmó u omitió.",
       "periodo_abierto": "Ese período sigue abierto. Se puede destinar o volver a cerrar cuando termine.",
       "salario_con_bolsa": "El salario no entra a ninguna bolsa.",
@@ -623,7 +627,7 @@
   },
   "presupuesto": {
     "barra": {
-      "etiqueta": "Gastado {{usado}} de {{base}}",
+      "etiqueta": "Usado {{usado}} de {{base}}",
       "porcentaje": "{{porcentaje}} %"
     },
     "titulo": "Presupuesto y período",
@@ -640,7 +644,7 @@
     "columnas": {
       "periodo": "Período",
       "presupuesto": "Presupuesto",
-      "gastado": "Gastado",
+      "usado": "Usado",
       "uso": "Uso",
       "estado": "Estado"
     },
@@ -675,7 +679,8 @@
       "salarioPresupuesto": "Del salario",
       "ingresos": "Ingresos que suman",
       "presupuesto": "Presupuesto",
-      "gastado": "Gastado",
+      "gastos": "Gastos",
+      "aportes": "Aportes a ahorros",
       "disponible": "Disponible"
     },
     "sinIngresos": {
@@ -821,10 +826,12 @@
       "periodo": "Aportes este período",
       "porConfirmar": "Por confirmar"
     },
+    "aportesPorConfirmar_one": "{{count}} aporte por confirmar",
+    "aportesPorConfirmar_other": "{{count}} aportes por confirmar",
     "pendientes": {
       "titulo": "Aportes por confirmar",
       "aporteA": "Aporte a {{nombre}}",
-      "desde": "{{fecha}} · desde {{origen}}",
+      "desde": "desde {{origen}}",
       "pendiente": "Pendiente",
       "confirmar": "Confirmar",
       "ajustar": "Ajustar valor y confirmar",
@@ -875,7 +882,11 @@
       "reanudada": "Meta reanudada.",
       "eliminada": "Meta eliminada.",
       "confirmado": "Aporte confirmado.",
-      "omitido": "Aporte omitido."
+      "aporteEditado": "Aporte actualizado.",
+      "omitido": "Aporte omitido.",
+      "retiroEditado": "Retiro actualizado.",
+      "aporteEliminado": "Aporte eliminado.",
+      "retiroEliminado": "Retiro eliminado."
     },
     "formulario": {
       "nueva": "Nueva meta de ahorro",
@@ -981,8 +992,42 @@
       },
       "valor": "Aporte de esta vez",
       "reglaDice": "La regla dice {{valor}}.",
-      "enAdelante": "Usar este valor en adelante",
+      "afecta": "Afecta el presupuesto",
+      "enAdelante": "Usar estos cambios en los próximos aportes",
       "guardar": "Confirmar aporte"
+    },
+    "editarAporte": {
+      "titulo": "Editar aporte",
+      "boton": "Editar aporte del {{fecha}}",
+      "valor": "Valor",
+      "fecha": "Fecha",
+      "nota": "Nota (opcional)",
+      "desdeBolsa": "Salió de {{origen}}: la salida de esa bolsa cambia igual. Un aporte desde una bolsa no afecta el presupuesto.",
+      "fechaRequerida": "Elige la fecha del aporte.",
+      "fechaFutura": "La fecha no puede ser futura.",
+      "guardar": "Guardar cambios"
+    },
+    "editarRetiro": {
+      "titulo": "Editar retiro",
+      "boton": "Editar retiro del {{fecha}}",
+      "valor": "Valor",
+      "fecha": "Fecha",
+      "motivo": "Motivo (opcional)",
+      "destino": "Fue a {{destino}}: la entrada en esa bolsa cambia igual.",
+      "fechaRequerida": "Elige la fecha del retiro.",
+      "fechaFutura": "La fecha no puede ser futura.",
+      "guardar": "Guardar cambios"
+    },
+    "eliminarMovimiento": {
+      "botonAporte": "Eliminar aporte del {{fecha}}",
+      "botonRetiro": "Eliminar retiro del {{fecha}}",
+      "tituloAporte": "¿Eliminar el aporte del {{fecha}}?",
+      "tituloRetiro": "¿Eliminar el retiro del {{fecha}}?",
+      "aporte": "La meta baja a {{saldo}}.",
+      "aporteBolsa": "La meta baja a {{saldo}} y los {{valor}} vuelven a {{origen}}.",
+      "aportePresupuesto": "La meta baja a {{saldo}} y el presupuesto recupera {{valor}}.",
+      "retiro": "Los {{valor}} vuelven a la meta, que sube a {{saldo}}, y salen de {{destino}}.",
+      "eliminar": "Eliminar"
     },
     "omitir": {
       "titulo": "¿Omitir el aporte del {{fecha}}?",
