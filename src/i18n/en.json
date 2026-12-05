@@ -156,6 +156,8 @@
       "aporte_origen_invalido": "Choose where the contribution comes from.",
       "aporte_afecta_desde_bolsa": "A contribution from a wallet doesn’t affect the budget.",
       "aporte_no_existe": "That contribution no longer exists.",
+      "aporte_meta_negativa": "With that amount the goal would go negative because of what you already withdrew.",
+      "aporte_fecha_invalida": "Choose the contribution date.",
       "pendiente_ya_confirmado": "It was already confirmed or skipped.",
       "periodo_abierto": "That period is still open. You can allocate or close it again once it ends.",
       "salario_con_bolsa": "Your salary doesn't go into any wallet.",
@@ -876,6 +878,7 @@
       "reanudada": "Goal resumed.",
       "eliminada": "Goal deleted.",
       "confirmado": "Contribution confirmed.",
+      "aporteEditado": "Contribution updated.",
       "omitido": "Contribution skipped."
     },
     "formulario": {
@@ -985,6 +988,17 @@
       "afecta": "Counts against the budget",
       "enAdelante": "Use these changes for future contributions",
       "guardar": "Confirm contribution"
+    },
+    "editarAporte": {
+      "titulo": "Edit contribution",
+      "boton": "Edit contribution from {{fecha}}",
+      "valor": "Amount",
+      "fecha": "Date",
+      "nota": "Note (optional)",
+      "desdeBolsa": "It came from {{origen}}: that wallet's outflow changes too. A contribution from a wallet doesn't affect the budget.",
+      "fechaRequerida": "Choose the contribution date.",
+      "fechaFutura": "The date can't be in the future.",
+      "guardar": "Save changes"
     },
     "omitir": {
       "titulo": "Skip the {{fecha}} contribution?",

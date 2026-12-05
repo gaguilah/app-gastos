@@ -322,6 +322,109 @@ describe("Ahorros", () => {
     expect(screen.queryByRole("menuitem", { name: /Registrar aporte/ })).not.toBeInTheDocument();
   });
 
+  describe("editar un aporte confirmado (Etapa 9A, S7 a S9)", () => {
+    beforeEach(() => {
+      tablas.movimientos_de_bolsa = [
+        {
+          id: "m-deb",
+          tipo: "aporte",
+          fecha: "2026-11-01",
+          titulo: null,
+          valor: 166_667,
+          contraparte: "Débito",
+          medio_id: "deb",
+          afecta_presupuesto: false,
+        },
+        {
+          id: "m-neq",
+          tipo: "aporte",
+          fecha: "2026-10-05",
+          titulo: "Primero",
+          valor: 250_000,
+          contraparte: "Nequi",
+          medio_id: null,
+          afecta_presupuesto: false,
+        },
+        {
+          id: "m-ret",
+          tipo: "retiro",
+          fecha: "2026-10-20",
+          titulo: "Llantas",
+          valor: -50_000,
+          contraparte: "Efectivo",
+          medio_id: null,
+          afecta_presupuesto: false,
+        },
+      ];
+    });
+
+    const abrirDetalle = async () => {
+      abrir();
+      await abrirMenu("Acciones de «Viaje a Cartagena»");
+      await elegir("Ver detalle");
+      return screen.findByRole("dialog", { name: "Detalle de la meta" });
+    };
+
+    it("solo los aportes tienen «Editar»", async () => {
+      const detalle = await abrirDetalle();
+      expect(
+        await within(detalle).findAllByRole("button", { name: /^Editar aporte del/ }),
+      ).toHaveLength(2);
+    });
+
+    it("desde Débito se corrige el valor y se marca que afecta el presupuesto", async () => {
+      const detalle = await abrirDetalle();
+      const [debito] = await within(detalle).findAllByRole("button", {
+        name: /^Editar aporte del/,
+      });
+      fireEvent.click(debito!);
+      const dialogo = await screen.findByRole("dialog", { name: "Editar aporte" });
+      const casilla = within(dialogo).getByRole("checkbox", { name: "Afecta el presupuesto" });
+      expect(casilla).not.toBeChecked();
+      fireEvent.click(casilla);
+      fireEvent.change(within(dialogo).getByLabelText("Valor"), { target: { value: "150000" } });
+      fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar cambios" }));
+      await waitFor(() =>
+        expect(rpc).toHaveBeenCalledWith("editar_aporte", {
+          p_movimiento_id: "m-deb",
+          p_valor: 150_000,
+          p_fecha: "2026-11-01",
+          p_afecta_presupuesto: true,
+          p_nota: "",
+        }),
+      );
+    });
+
+    it("desde una bolsa no hay casilla y explica que la bolsa cambia igual", async () => {
+      const detalle = await abrirDetalle();
+      const botones = await within(detalle).findAllByRole("button", {
+        name: /^Editar aporte del/,
+      });
+      fireEvent.click(botones[1]!);
+      const dialogo = await screen.findByRole("dialog", { name: "Editar aporte" });
+      expect(
+        within(dialogo).queryByRole("checkbox", { name: "Afecta el presupuesto" }),
+      ).not.toBeInTheDocument();
+      expect(within(dialogo).getByText(/Salió de Nequi/)).toBeInTheDocument();
+      expect(within(dialogo).getByLabelText("Nota (opcional)")).toHaveValue("Primero");
+    });
+
+    it("la fecha no puede ser futura", async () => {
+      const detalle = await abrirDetalle();
+      const [debito] = await within(detalle).findAllByRole("button", {
+        name: /^Editar aporte del/,
+      });
+      fireEvent.click(debito!);
+      const dialogo = await screen.findByRole("dialog", { name: "Editar aporte" });
+      fireEvent.change(within(dialogo).getByLabelText("Fecha"), {
+        target: { value: "2026-12-01" },
+      });
+      fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar cambios" }));
+      expect(within(dialogo).getByText("La fecha no puede ser futura.")).toBeInTheDocument();
+      expect(llamadas("editar_aporte")).toHaveLength(0);
+    });
+  });
+
   it("el retiro no pasa de lo ahorrado", async () => {
     abrir();
     await abrirMenu("Acciones de «Viaje a Cartagena»");

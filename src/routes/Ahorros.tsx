@@ -12,6 +12,7 @@ import {
   type Meta,
   type Pendiente,
 } from "@/datos/ahorros";
+import type { Movimiento } from "@/datos/bolsas";
 import { claveErrorDatos } from "@/datos/errores";
 import { periodoEnCurso, usePresupuesto } from "@/datos/presupuesto";
 import { formatearPesos } from "@/dominio/dinero";
@@ -19,6 +20,7 @@ import { diaBogota } from "@/dominio/fechas";
 import { DialogoAporte } from "@/features/ahorros/components/DialogoAporte";
 import { DialogoConfirmarAporte } from "@/features/ahorros/components/DialogoConfirmarAporte";
 import { DialogoDetalleMeta } from "@/features/ahorros/components/DialogoDetalleMeta";
+import { DialogoEditarAporte } from "@/features/ahorros/components/DialogoEditarAporte";
 import { DialogoEliminarMeta } from "@/features/ahorros/components/DialogoEliminarMeta";
 import { DialogoOmitirAporte } from "@/features/ahorros/components/DialogoOmitirAporte";
 import { DialogoPausarMeta } from "@/features/ahorros/components/DialogoPausarMeta";
@@ -32,6 +34,7 @@ type Abierta =
   | { accion: "nueva" }
   | { accion: Exclude<AccionMeta, "reanudar">; meta: Meta }
   | { accion: "ajustar" | "omitir"; pendiente: Pendiente }
+  | { accion: "editarAporte"; meta: Meta; movimiento: Movimiento }
   | null;
 
 /** Metas de ahorro: total, aportes del período, pendientes por confirmar y metas (3.15). */
@@ -146,6 +149,18 @@ export function Ahorros() {
           hoy={hoy}
           alAportar={() => setAbierta({ accion: "aportar", meta: metaAbierta })}
           alRetirar={() => setAbierta({ accion: "retirar", meta: metaAbierta })}
+          alEditarAporte={(movimiento) =>
+            setAbierta({ accion: "editarAporte", meta: metaAbierta, movimiento })
+          }
+        />
+      )}
+      {metaAbierta && abierta?.accion === "editarAporte" && (
+        // Al cerrar vuelve al detalle de la meta.
+        <DialogoEditarAporte
+          abierta
+          alCambiar={(valor) => !valor && setAbierta({ accion: "detalle", meta: metaAbierta })}
+          movimiento={abierta.movimiento}
+          hoy={hoy}
         />
       )}
       {metaAbierta && abierta?.accion === "aportar" && (

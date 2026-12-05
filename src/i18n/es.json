@@ -156,6 +156,8 @@
       "aporte_origen_invalido": "Elige de dónde sale el aporte.",
       "aporte_afecta_desde_bolsa": "Un aporte desde una bolsa no afecta el presupuesto.",
       "aporte_no_existe": "Ese aporte ya no existe.",
+      "aporte_meta_negativa": "Con ese valor la meta quedaría en negativo por lo que ya retiraste.",
+      "aporte_fecha_invalida": "Elige la fecha del aporte.",
       "pendiente_ya_confirmado": "Ya se confirmó u omitió.",
       "periodo_abierto": "Ese período sigue abierto. Se puede destinar o volver a cerrar cuando termine.",
       "salario_con_bolsa": "El salario no entra a ninguna bolsa.",
@@ -876,6 +878,7 @@
       "reanudada": "Meta reanudada.",
       "eliminada": "Meta eliminada.",
       "confirmado": "Aporte confirmado.",
+      "aporteEditado": "Aporte actualizado.",
       "omitido": "Aporte omitido."
     },
     "formulario": {
@@ -985,6 +988,17 @@
       "afecta": "Afecta el presupuesto",
       "enAdelante": "Usar estos cambios en los próximos aportes",
       "guardar": "Confirmar aporte"
+    },
+    "editarAporte": {
+      "titulo": "Editar aporte",
+      "boton": "Editar aporte del {{fecha}}",
+      "valor": "Valor",
+      "fecha": "Fecha",
+      "nota": "Nota (opcional)",
+      "desdeBolsa": "Salió de {{origen}}: la salida de esa bolsa cambia igual. Un aporte desde una bolsa no afecta el presupuesto.",
+      "fechaRequerida": "Elige la fecha del aporte.",
+      "fechaFutura": "La fecha no puede ser futura.",
+      "guardar": "Guardar cambios"
     },
     "omitir": {
       "titulo": "¿Omitir el aporte del {{fecha}}?",

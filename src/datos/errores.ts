@@ -37,6 +37,8 @@ const clavesServidor = [
   "meta.monto_invalido",
   "meta.fecha_invalida",
   "meta.saldo_insuficiente",
+  "aporte.meta_negativa",
+  "aporte.fecha_invalida",
   "meta.destino_requerido",
   "aporte.origen_invalido",
   "aporte.afecta_desde_bolsa",

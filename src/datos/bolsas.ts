@@ -76,6 +76,9 @@ export type Movimiento = {
   valor: number;
   /** La otra bolsa, la meta, la categoría del ingreso o el lugar del gasto. */
   contraparte: string | null;
+  /** Medio directo de un aporte; solo entonces puede afectar el presupuesto (Etapa 9A). */
+  medioId: string | null;
+  afectaPresupuesto: boolean;
 };
 
 /** Todo lo que suma o resta al saldo de una bolsa, del más reciente al más antiguo (supuesto 7). */
@@ -85,7 +88,7 @@ export function useMovimientosBolsa(bolsaId: string) {
     queryFn: async (): Promise<Movimiento[]> => {
       const { data, error } = await supabase
         .from("movimientos_de_bolsa")
-        .select("id, tipo, fecha, titulo, valor, contraparte")
+        .select("id, tipo, fecha, titulo, valor, contraparte, medio_id, afecta_presupuesto")
         .eq("bolsa_id", bolsaId)
         .order("fecha", { ascending: false })
         .order("created_at", { ascending: false });
@@ -97,6 +100,8 @@ export function useMovimientosBolsa(bolsaId: string) {
         titulo: m.titulo,
         valor: m.valor ?? 0,
         contraparte: m.contraparte,
+        medioId: m.medio_id,
+        afectaPresupuesto: m.afecta_presupuesto ?? false,
       }));
     },
   });

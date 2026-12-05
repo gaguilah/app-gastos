@@ -303,5 +303,25 @@ export const useConfirmarAporte = () =>
       }),
   );
 
+export type DatosEditarAporte = {
+  id: string;
+  valor: number;
+  fecha: string;
+  afectaPresupuesto: boolean;
+  nota: string;
+};
+
+/** Corrige un aporte confirmado: valor, fecha, nota y casilla; el origen no cambia (S7). */
+export const useEditarAporte = () =>
+  useMutacionAhorros((d: DatosEditarAporte) =>
+    llamar("editar_aporte", {
+      p_movimiento_id: d.id,
+      p_valor: d.valor,
+      p_fecha: d.fecha,
+      p_afecta_presupuesto: d.afectaPresupuesto,
+      p_nota: d.nota,
+    }),
+  );
+
 export const useOmitirAporte = () =>
   useMutacionAhorros((id: string) => llamar("omitir_aporte", { p_movimiento_id: id }));

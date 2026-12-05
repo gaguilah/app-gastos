@@ -1,3 +1,4 @@
+import { Pencil } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,10 +20,20 @@ type Props = {
   hoy: string;
   alAportar: () => void;
   alRetirar: () => void;
+  /** Abre «Editar aporte» en una entrada de aporte (Etapa 9A, S8). */
+  alEditarAporte: (m: Movimiento) => void;
 };
 
 /** Detalle: avance contra el ritmo ideal, aporte, fecha final, proyección y movimientos. */
-export function DialogoDetalleMeta({ abierta, alCambiar, meta, hoy, alAportar, alRetirar }: Props) {
+export function DialogoDetalleMeta({
+  abierta,
+  alCambiar,
+  meta,
+  hoy,
+  alAportar,
+  alRetirar,
+  alEditarAporte,
+}: Props) {
   const { t, i18n } = useTranslation();
   const movimientos = useMovimientosBolsa(meta.bolsaId);
   const regla = meta.regla && !meta.regla.pausada ? meta.regla : null;
@@ -136,13 +147,27 @@ export function DialogoDetalleMeta({ abierta, alCambiar, meta, hoy, alAportar, a
                   <span className="text-body-md font-medium">{titulo(m)}</span>
                   <span className="text-body-sm text-muted-foreground">{detalle(m)}</span>
                 </span>
-                <span
-                  className={cn(
-                    "font-mono text-label-numeric tabular-nums",
-                    m.valor > 0 && "text-success",
+                <span className="flex shrink-0 items-center gap-xs">
+                  <span
+                    className={cn(
+                      "font-mono text-label-numeric whitespace-nowrap tabular-nums",
+                      m.valor > 0 && "text-success",
+                    )}
+                  >
+                    {formatearPesos(m.valor, { signo: true })}
+                  </span>
+                  {m.tipo === "aporte" && m.valor > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t("ahorros.editarAporte.boton", {
+                        fecha: fechaLarga(m.fecha, i18n.language),
+                      })}
+                      onClick={() => alEditarAporte(m)}
+                    >
+                      <Pencil aria-hidden="true" />
+                    </Button>
                   )}
-                >
-                  {formatearPesos(m.valor, { signo: true })}
                 </span>
               </li>
             ))}

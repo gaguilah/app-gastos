@@ -155,7 +155,7 @@ select lives_ok(
 select throws_ok(
   $$ select public.editar_aporte((select id from pend where nombre = 'Bici' and fecha = '2026-12-01'),
        50000, '2026-12-02', false, null) $$,
-  'P0001', 'meta.saldo_insuficiente', 'bajar el aporte por debajo de lo retirado no se permite');
+  'P0001', 'aporte.meta_negativa', 'bajar el aporte por debajo de lo retirado no se permite');
 
 -- Lo que no se edita.
 select throws_ok(

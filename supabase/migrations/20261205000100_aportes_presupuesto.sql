@@ -85,7 +85,7 @@ begin
   end if;
   select saldo into v_saldo from public.saldos_bolsa where bolsa_id = v.bolsa_id;
   if v_saldo - v.valor + p_valor < 0 then
-    raise exception 'meta.saldo_insuficiente' using errcode = 'P0001';
+    raise exception 'aporte.meta_negativa' using errcode = 'P0001';
   end if;
 
   update public.movimientos_bolsa
