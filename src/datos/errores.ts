@@ -43,6 +43,8 @@ const clavesServidor = [
   "aporte.origen_invalido",
   "aporte.afecta_desde_bolsa",
   "aporte.no_existe",
+  "retiro.no_existe",
+  "retiro.fecha_invalida",
   "pendiente.ya_confirmado",
   "pendiente.no_pendiente",
   "pendiente.no_omitible",
