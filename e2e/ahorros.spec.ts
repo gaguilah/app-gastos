@@ -10,8 +10,24 @@ import {
 } from "./apoyo/datos";
 import { iniciarSesion } from "./apoyo/sesion";
 
-/** Meta con aporte mensual desde la bolsa y un aporte pendiente de hoy, como al abrir la app. */
-async function metaConPendiente(nombre: string, bolsaId: string) {
+/** Id del medio directo Débito del usuario de prueba. */
+async function debito() {
+  const db = await clienteUsuario();
+  const { data, error } = await db
+    .from("formas_pago")
+    .select("id")
+    .eq("nombre", "Débito")
+    .eq("clase", "medio")
+    .single();
+  if (error) throw error;
+  return data.id;
+}
+
+/**
+ * Meta con aporte mensual y un aporte pendiente de hoy, como al abrir la app. El origen es una
+ * bolsa o, con `medio`, un medio directo que afecta el presupuesto.
+ */
+async function metaConPendiente(nombre: string, bolsaId: string | null, medio?: string) {
   const db = await clienteUsuario();
   const hoy = hoyBogota();
   const meta = await db.rpc("crear_meta", {
@@ -22,7 +38,7 @@ async function metaConPendiente(nombre: string, bolsaId: string) {
     p_valor: 250_000,
     p_frecuencia: "mensual",
     p_dia: 1,
-    p_bolsa_id: bolsaId,
+    ...(medio ? { p_medio_id: medio, p_afecta_presupuesto: true } : { p_bolsa_id: bolsaId }),
   });
   if (meta.error) throw meta.error;
   const regla = await db
@@ -34,7 +50,7 @@ async function metaConPendiente(nombre: string, bolsaId: string) {
   if (regla.error) throw regla.error;
   const dia = await db.rpc("ponerse_al_dia");
   if (dia.error) throw dia.error;
-  return regla.data.id;
+  return { reglaId: regla.data.id, metaId: meta.data as string };
 }
 
 /** Acción del menú ⋮ de un aporte pendiente: menú flotante u hoja inferior según el tamaño. */
@@ -104,7 +120,7 @@ test.describe("Ahorros", () => {
   test("un pendiente se ajusta y el valor nuevo queda en la regla", async ({ page }) => {
     const bolsa = `Origen ${marca()}`;
     const meta = `Moto ${marca()}`;
-    const reglaId = await metaConPendiente(meta, await bolsaDePrueba(bolsa, 500_000));
+    const { reglaId } = await metaConPendiente(meta, await bolsaDePrueba(bolsa, 500_000));
     await iniciarSesion(page, "/ahorros");
     const pendientes = page.getByRole("region", { name: "Aportes por confirmar" });
     await expect(pendientes).toContainText(`Aporte a ${meta}`);
@@ -137,5 +153,77 @@ test.describe("Ahorros", () => {
     await dialogo.getByRole("button", { name: "Omitir esta vez" }).click();
     await expect(page.getByText(`Aporte a ${meta}`)).toHaveCount(0);
     await esperarSaldo(page, bolsa, "$500.000");
+  });
+
+  test("un pendiente desde Débito pregunta si afecta el presupuesto (Etapa 9A)", async ({
+    page,
+  }) => {
+    const meta = `Moto ${marca()}`;
+    const { reglaId, metaId } = await metaConPendiente(meta, null, await debito());
+    await iniciarSesion(page, "/ahorros");
+    await registro(page, `Aporte a ${meta}`).getByRole("button", { name: "Confirmar" }).click();
+    const dialogo = page.getByRole("dialog", { name: "Ajustar aporte y confirmar" });
+    const casilla = dialogo.getByRole("checkbox", { name: "Afecta el presupuesto" });
+    await expect(casilla).toBeChecked();
+    await casilla.uncheck();
+    await dialogo.getByRole("button", { name: "Confirmar aporte" }).click();
+    await expect(page.getByText(`Aporte a ${meta}`)).toHaveCount(0);
+
+    const db = await clienteUsuario();
+    const aporte = await db
+      .from("movimientos_bolsa")
+      .select("estado, afecta_presupuesto")
+      .eq("meta_id", metaId)
+      .single();
+    expect(aporte.data).toEqual({ estado: "confirmado", afecta_presupuesto: false });
+    const regla = await db
+      .from("reglas_aporte")
+      .select("afecta_presupuesto")
+      .eq("id", reglaId)
+      .single();
+    expect(regla.data?.afecta_presupuesto).toBe(true);
+  });
+
+  test("editar un aporte confirmado lo cuenta en el presupuesto (Etapa 9A)", async ({ page }) => {
+    const meta = `Bici ${marca()}`;
+    const db = await clienteUsuario();
+    const creada = await db.rpc("crear_meta", {
+      p_nombre: meta,
+      p_icono: "bike",
+      p_monto: 1_000_000,
+      p_fecha_final: `${Number(hoyBogota().slice(0, 4)) + 1}-12-31`,
+    });
+    if (creada.error) throw creada.error;
+    const aporte = await db.rpc("aportar_meta", {
+      p_meta_id: creada.data as string,
+      p_valor: 100_000,
+      p_medio_id: await debito(),
+      p_afecta_presupuesto: false,
+    });
+    if (aporte.error) throw aporte.error;
+
+    await iniciarSesion(page, "/ahorros");
+    await (await elegirAccion(page, meta, "Ver detalle")).click();
+    const detalle = page.getByRole("dialog", { name: "Detalle de la meta" });
+    await detalle.getByRole("button", { name: /^Editar aporte del/ }).click();
+    const dialogo = page.getByRole("dialog", { name: "Editar aporte" });
+    await dialogo.getByLabel("Valor").fill("150000");
+    await dialogo.getByRole("checkbox", { name: "Afecta el presupuesto" }).check();
+    await dialogo.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(page.getByRole("dialog", { name: "Detalle de la meta" })).toContainText(
+      "$150.000",
+    );
+
+    const fila = await db
+      .from("movimientos_bolsa")
+      .select("valor, afecta_presupuesto")
+      .eq("id", aporte.data as string)
+      .single();
+    expect(fila.data).toEqual({ valor: 150_000, afecta_presupuesto: true });
+
+    await page.goto("/presupuesto");
+    await expect(page.getByRole("region", { name: "Período en curso" })).toContainText(
+      "Aportes a ahorros",
+    );
   });
 });
