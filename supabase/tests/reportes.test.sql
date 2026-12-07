@@ -1,7 +1,7 @@
 -- 3.13 Reportes: reporte_periodo para Inicio y Reportes. Etapa 11, issue #16 (S2, S3, S7, S8 y
 -- S9). Diciembre es el período en curso (hoy = 15-dic) y noviembre el anterior. Fechas fijas.
 begin;
-select plan(26);
+select plan(27);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'a@prueba.local'),
@@ -142,11 +142,19 @@ select is((select count(*)::int from public.gastos_reporte('00000000-0000-0000-0
   'el Excel trae solo los gastos que cuentan (sin el pendiente ni el que no afecta)');
 select is((select sum(valor)::bigint from public.gastos_reporte('00000000-0000-0000-0009-000000000012')),
   (select (j->>'gastos')::bigint from r), 'el total del Excel es igual al total de gastos del reporte');
+-- En la prueba todo se inserta en la misma transacción (mismo created_at): se compara por fecha.
 select results_eq(
-  $$ select titulo, subcategoria_nombre, lugar_nombre, origen_nombre
-       from public.gastos_reporte('00000000-0000-0000-0009-000000000012') limit 2 $$,
-  $$ values ('A', null::text, 'Lugar 1', 'Nequi prueba'), ('A sub', 'Sub A', 'Lugar 1', 'Débito prueba') $$,
-  'filas del más antiguo al más nuevo, con subcategoría, lugar y origen');
+  $$ select fecha, titulo, subcategoria_nombre, lugar_nombre, origen_nombre
+       from public.gastos_reporte('00000000-0000-0000-0009-000000000012')
+      where fecha <= '2026-12-03' order by fecha, titulo $$,
+  $$ values ('2026-12-01'::date, 'A', null::text, 'Lugar 1', 'Nequi prueba'),
+            ('2026-12-03'::date, 'A sub', 'Sub A', 'Lugar 1', 'Débito prueba'),
+            ('2026-12-03'::date, 'B', null::text, 'Lugar 2', 'Débito prueba') $$,
+  'filas con subcategoría, lugar y origen');
+select ok((select bool_and(fecha >= anterior) from (
+    select fecha, lag(fecha, 1, fecha) over () as anterior
+      from public.gastos_reporte('00000000-0000-0000-0009-000000000012')) f),
+  'filas del más antiguo al más nuevo');
 
 -- ---------------------------------------------------------------- comparación (S8)
 select results_eq(
