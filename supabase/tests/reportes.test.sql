@@ -110,8 +110,8 @@ select results_eq(
   'las cinco mayores; la subcategoría suma en su categoría');
 select results_eq($$ select (j->'otras'->>'cantidad')::int, (j->'otras'->>'total')::bigint from r $$,
   $$ values (2, 30000::bigint) $$, '«Otras» junta las categorías después de la quinta');
-select is((select (select sum((x->>'total')::bigint) from jsonb_array_elements(j->'categorias') x)
-                  + (j->'otras'->>'total')::bigint from r), 310000::bigint,
+select is((select ((select sum((x->>'total')::bigint) from jsonb_array_elements(j->'categorias') x)
+                   + (j->'otras'->>'total')::bigint)::bigint from r), 310000::bigint,
   'las categorías más «Otras» suman el total de gastos (sin aportes)');
 select is((select j->'categorias'->0->>'color' from r), '#047857', 'cada categoría trae su color');
 
