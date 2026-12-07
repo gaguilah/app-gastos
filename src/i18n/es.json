@@ -1791,5 +1791,49 @@
       "mensaje": "Se quita el ingreso de {{valor}}. La deuda y sus cuotas no cambian.",
       "eliminar": "Eliminar"
     }
+  },
+  "inicio": {
+    "periodoActual": "Período actual",
+    "dia_one": "Día {{dia}} de {{total}} · queda {{count}} día",
+    "dia_other": "Día {{dia}} de {{total}} · quedan {{count}} días",
+    "recargar": "Recargar bolsa",
+    "registrarIngreso": "Registrar ingreso",
+    "errorMensaje": "No pudimos cargar tu panel. Nada se perdió; vuelve a intentarlo en un momento.",
+    "avance": {
+      "titulo": "Avance del presupuesto",
+      "normal": "Normal · {{porcentaje}} %",
+      "advertencia": "Advertencia · {{porcentaje}} %",
+      "nota": "El aviso aparece desde el 70 % ({{valor}}) y la barra pasa a rojo al superar el 100 %."
+    },
+    "vacio": {
+      "titulo": "Aún no hay gastos en este período",
+      "mensaje": "Tienes {{disponible}} disponibles. Registra el primer gasto y aquí verás cuánto llevas, cuánto te queda y en qué se va."
+    },
+    "ultimos": "Últimos gastos",
+    "verTodos": "Ver todos",
+    "top": "Top de categorías",
+    "verResumen": "Ver resumen",
+    "verBolsas": "Ver bolsas",
+    "verMetas": "Ver metas",
+    "meta": "{{saldo}} de {{monto}} · {{estado}}",
+    "elegirBolsa": "¿Qué bolsa quieres recargar?",
+    "kpi": {
+      "titulo": "Resumen del período",
+      "presupuesto": "Presupuesto",
+      "presupuestoContexto": "Salario + ingresos",
+      "usado": "Usado",
+      "usadoContexto": "{{porcentaje}} % del presupuesto",
+      "usadoDesglose": "Gastos {{gastos}} · Aportes {{aportes}}",
+      "disponible": "Disponible",
+      "porDia": "Unos {{valor}} por día hasta el {{dia}}",
+      "excedido": "Te pasaste por {{valor}}",
+      "promedio": "Promedio diario",
+      "promedioContexto_one": "En {{count}} día del período",
+      "promedioContexto_other": "En {{count}} días del período"
+    }
+  },
+  "reportes": {
+    "otras_one": "Otras ({{count}})",
+    "otras_other": "Otras ({{count}})"
   }
 }

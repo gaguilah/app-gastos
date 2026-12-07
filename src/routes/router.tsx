@@ -12,6 +12,7 @@ export type DatosRuta = { titulo: string };
 // Funciones y no objetos: el router completa el objeto `lazy` al cargarlo, y cada router
 // (uno por prueba) necesita el suyo.
 const pantallas: Partial<Record<string, () => RouteObject["lazy"]>> = {
+  "/": () => ({ Component: async () => (await import("./Inicio")).Inicio }),
   "/ahorros": () => ({ Component: async () => (await import("./Ahorros")).Ahorros }),
   "/bolsas": () => ({ Component: async () => (await import("./Bolsas")).Bolsas }),
   "/deudas": () => ({ Component: async () => (await import("./Deudas")).Deudas }),

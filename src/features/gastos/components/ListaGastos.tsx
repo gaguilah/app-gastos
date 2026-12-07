@@ -50,16 +50,16 @@ type Props = {
   gastos: Gasto[];
   hoy: string;
   alElegir: (accion: AccionGasto, gasto: Gasto) => void;
-  /** Solo en computador: la tabla se ordena por fecha o por valor (S9). */
-  orden: Orden;
-  alOrdenar: (orden: Orden) => void;
+  /** Solo en computador: la tabla se ordena por fecha o por valor (S9). Sin `alOrdenar`, no. */
+  orden?: Orden;
+  alOrdenar?: (orden: Orden) => void;
 };
 
 /**
  * Tabla ordenable en computador; tarjetas agrupadas por día con su total en móvil y tablet
  * (DESIGN.md §3). Cada fila: ícono de la categoría, título, «lugar · origen · canal» y valor.
  */
-export function ListaGastos({ gastos, hoy, alElegir, orden, alOrdenar }: Props) {
+export function ListaGastos({ gastos, hoy, alElegir, orden = "fecha", alOrdenar }: Props) {
   const { t, i18n } = useTranslation();
   const esComputador = useEsComputador();
   const fecha = (dia: string) => {
@@ -200,6 +200,7 @@ export function ListaGastos({ gastos, hoy, alElegir, orden, alOrdenar }: Props) 
 
   if (esComputador) {
     const ordenar = (campo: "fecha" | "valor") => {
+      if (!alOrdenar) return t(`gastos.columnas.${campo}`);
       const activo = orden === campo || orden === `${campo}_asc`;
       const Icono = !activo ? ArrowUpDown : orden === campo ? ArrowDown : ArrowUp;
       return (
@@ -220,7 +221,9 @@ export function ListaGastos({ gastos, hoy, alElegir, orden, alOrdenar }: Props) 
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead aria-sort={orden.startsWith("fecha") ? sentido(orden) : undefined}>
+              <TableHead
+                aria-sort={alOrdenar && orden.startsWith("fecha") ? sentido(orden) : undefined}
+              >
                 {ordenar("fecha")}
               </TableHead>
               <TableHead>{t("gastos.columnas.gasto")}</TableHead>
@@ -228,7 +231,7 @@ export function ListaGastos({ gastos, hoy, alElegir, orden, alOrdenar }: Props) 
               <TableHead>{t("gastos.columnas.origen")}</TableHead>
               <TableHead
                 className="text-right"
-                aria-sort={orden.startsWith("valor") ? sentido(orden) : undefined}
+                aria-sort={alOrdenar && orden.startsWith("valor") ? sentido(orden) : undefined}
               >
                 {ordenar("valor")}
               </TableHead>

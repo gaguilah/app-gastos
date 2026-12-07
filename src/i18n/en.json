@@ -1791,5 +1791,49 @@
       "mensaje": "The {{valor}} income is removed. The debt and its installments don't change.",
       "eliminar": "Delete"
     }
+  },
+  "inicio": {
+    "periodoActual": "Current period",
+    "dia_one": "Day {{dia}} of {{total}} · {{count}} day left",
+    "dia_other": "Day {{dia}} of {{total}} · {{count}} days left",
+    "recargar": "Top up wallet",
+    "registrarIngreso": "Log income",
+    "errorMensaje": "We couldn’t load your dashboard. Nothing was lost; try again in a moment.",
+    "avance": {
+      "titulo": "Budget progress",
+      "normal": "On track · {{porcentaje}} %",
+      "advertencia": "Warning · {{porcentaje}} %",
+      "nota": "The warning shows from 70 % ({{valor}}) and the bar turns red past 100 %."
+    },
+    "vacio": {
+      "titulo": "No expenses in this period yet",
+      "mensaje": "You have {{disponible}} available. Log the first expense and you’ll see here how much you’ve spent, what’s left and where it goes."
+    },
+    "ultimos": "Latest expenses",
+    "verTodos": "View all",
+    "top": "Top categories",
+    "verResumen": "View summary",
+    "verBolsas": "View wallets",
+    "verMetas": "View goals",
+    "meta": "{{saldo}} of {{monto}} · {{estado}}",
+    "elegirBolsa": "Which wallet do you want to top up?",
+    "kpi": {
+      "titulo": "Period summary",
+      "presupuesto": "Budget",
+      "presupuestoContexto": "Salary + income",
+      "usado": "Used",
+      "usadoContexto": "{{porcentaje}} % of budget",
+      "usadoDesglose": "Expenses {{gastos}} · Savings {{aportes}}",
+      "disponible": "Available",
+      "porDia": "About {{valor}} per day until the {{dia}}",
+      "excedido": "You went over by {{valor}}",
+      "promedio": "Daily average",
+      "promedioContexto_one": "Over {{count}} day of the period",
+      "promedioContexto_other": "Over {{count}} days of the period"
+    }
+  },
+  "reportes": {
+    "otras_one": "Other ({{count}})",
+    "otras_other": "Other ({{count}})"
   }
 }
