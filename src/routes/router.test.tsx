@@ -42,10 +42,12 @@ describe("rutas protegidas", () => {
   });
 
   it("con sesión, cada módulo muestra su pantalla", async () => {
-    // Un módulo de una etapa futura (Etapa 11).
+    // Desde la Etapa 11 ningún módulo queda «En construcción».
     abrir("/reportes", { sesion: sesionFalsa });
-    expect(await screen.findByRole("heading", { level: 1, name: "Reportes" })).toBeInTheDocument();
-    expect(screen.getByText("En construcción")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Resumen del período" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("En construcción")).not.toBeInTheDocument();
   });
 
   it("con sesión, una ruta desconocida muestra No encontrada", async () => {

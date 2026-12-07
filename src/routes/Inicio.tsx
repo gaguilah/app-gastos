@@ -102,12 +102,14 @@ export function Inicio() {
     <main className="flex flex-col gap-lg p-pagina-movil md:p-pagina-tablet xl:p-pagina-pc">
       <header className="flex flex-wrap items-end justify-between gap-md">
         <div className="flex flex-col gap-xs">
-          <p className="text-label-tag text-muted-foreground uppercase">
-            {t("inicio.periodoActual")}
-          </p>
-          <h1 className="text-headline-lg-movil xl:text-headline-lg">
-            {periodo ? rangoPeriodo(periodo.inicio, periodo.fin, i18n.language) : t("nav.inicio")}
-          </h1>
+          <h1 className="text-headline-lg-movil xl:text-headline-lg">{t("nav.inicio")}</h1>
+          {periodo && (
+            <p className="text-title">
+              {t("inicio.periodoActual", {
+                rango: rangoPeriodo(periodo.inicio, periodo.fin, i18n.language),
+              })}
+            </p>
+          )}
           {r && (
             <p className="text-body-md text-muted-foreground">
               {t("inicio.dia", {

@@ -1793,7 +1793,7 @@
     }
   },
   "inicio": {
-    "periodoActual": "Current period",
+    "periodoActual": "Current period · {{rango}}",
     "dia_one": "Day {{dia}} of {{total}} · {{count}} day left",
     "dia_other": "Day {{dia}} of {{total}} · {{count}} days left",
     "recargar": "Top up wallet",

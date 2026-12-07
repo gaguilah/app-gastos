@@ -1793,7 +1793,7 @@
     }
   },
   "inicio": {
-    "periodoActual": "Período actual",
+    "periodoActual": "Período actual · {{rango}}",
     "dia_one": "Día {{dia}} de {{total}} · queda {{count}} día",
     "dia_other": "Día {{dia}} de {{total}} · quedan {{count}} días",
     "recargar": "Recargar bolsa",
