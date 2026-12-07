@@ -19,7 +19,7 @@ select is_empty($$
     'public.hoy_bogota()', 'public.calcular_periodo(date, integer)', 'public.asegurar_periodos(date)',
     'public.fecha_serie(text, integer, integer, date, integer)', 'public.ajustar_saldo(uuid, bigint, date, text)',
     'public.reanudar_regla(uuid, date)', 'public.confirmar_gasto_pendiente(uuid, bigint, boolean)',
-    'public.generar_plan_cuotas(uuid)', 'public.confirmar_aporte(uuid, bigint, boolean)',
+    'public.generar_plan_cuotas(uuid)', 'public.confirmar_aporte(uuid, bigint, boolean, boolean)',
     'public.omitir_aporte(uuid)', 'public.estado_metas(date)', 'public.ponerse_al_dia()']) f
    where not has_function_privilege('authenticated', f, 'execute') or has_function_privilege('anon', f, 'execute') $$,
   'las funciones de la app son para authenticated y no para anon');

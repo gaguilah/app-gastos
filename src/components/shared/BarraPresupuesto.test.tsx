@@ -5,10 +5,8 @@ describe("BarraPresupuesto", () => {
   it("escribe el porcentaje y lo gastado de la base", () => {
     render(<BarraPresupuesto usado={1984500} base={3200000} />);
     expect(screen.getByText("62 %")).toBeInTheDocument();
-    expect(screen.getByText("Gastado $1.984.500 de $3.200.000")).toBeInTheDocument();
-    expect(screen.getByRole("progressbar")).toHaveAccessibleName(
-      "Gastado $1.984.500 de $3.200.000",
-    );
+    expect(screen.getByText("Usado $1.984.500 de $3.200.000")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAccessibleName("Usado $1.984.500 de $3.200.000");
   });
 
   it("debajo del 70 % usa el color normal", () => {
@@ -30,6 +28,6 @@ describe("BarraPresupuesto", () => {
     expect(container.querySelector('[data-slot="progress-indicator"]')).toHaveClass(
       "bg-alerta-superado",
     );
-    expect(screen.queryByText(/Gastado/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Usado/)).not.toBeInTheDocument();
   });
 });

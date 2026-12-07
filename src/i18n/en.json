@@ -156,6 +156,10 @@
       "aporte_origen_invalido": "Choose where the contribution comes from.",
       "aporte_afecta_desde_bolsa": "A contribution from a wallet doesn’t affect the budget.",
       "aporte_no_existe": "That contribution no longer exists.",
+      "aporte_meta_negativa": "The goal would go negative because of what you already withdrew.",
+      "aporte_fecha_invalida": "Choose the contribution date.",
+      "retiro_no_existe": "That withdrawal no longer exists.",
+      "retiro_fecha_invalida": "Choose the withdrawal date.",
       "pendiente_ya_confirmado": "It was already confirmed or skipped.",
       "periodo_abierto": "That period is still open. You can allocate or close it again once it ends.",
       "salario_con_bolsa": "Your salary doesn't go into any wallet.",
@@ -623,7 +627,7 @@
   },
   "presupuesto": {
     "barra": {
-      "etiqueta": "Spent {{usado}} of {{base}}",
+      "etiqueta": "Used {{usado}} of {{base}}",
       "porcentaje": "{{porcentaje}} %"
     },
     "titulo": "Budget and period",
@@ -640,7 +644,7 @@
     "columnas": {
       "periodo": "Period",
       "presupuesto": "Budget",
-      "gastado": "Spent",
+      "usado": "Used",
       "uso": "Usage",
       "estado": "Status"
     },
@@ -675,7 +679,8 @@
       "salarioPresupuesto": "From salary",
       "ingresos": "Income that adds",
       "presupuesto": "Budget",
-      "gastado": "Spent",
+      "gastos": "Expenses",
+      "aportes": "Savings contributions",
       "disponible": "Available"
     },
     "sinIngresos": {
@@ -821,10 +826,12 @@
       "periodo": "Contributed this period",
       "porConfirmar": "To confirm"
     },
+    "aportesPorConfirmar_one": "{{count}} contribution to confirm",
+    "aportesPorConfirmar_other": "{{count}} contributions to confirm",
     "pendientes": {
       "titulo": "Contributions to confirm",
       "aporteA": "Contribution to {{nombre}}",
-      "desde": "{{fecha}} · from {{origen}}",
+      "desde": "from {{origen}}",
       "pendiente": "Pending",
       "confirmar": "Confirm",
       "ajustar": "Adjust amount and confirm",
@@ -875,7 +882,11 @@
       "reanudada": "Goal resumed.",
       "eliminada": "Goal deleted.",
       "confirmado": "Contribution confirmed.",
-      "omitido": "Contribution skipped."
+      "aporteEditado": "Contribution updated.",
+      "omitido": "Contribution skipped.",
+      "retiroEditado": "Withdrawal updated.",
+      "aporteEliminado": "Contribution deleted.",
+      "retiroEliminado": "Withdrawal deleted."
     },
     "formulario": {
       "nueva": "New savings goal",
@@ -981,8 +992,42 @@
       },
       "valor": "This contribution",
       "reglaDice": "The rule says {{valor}}.",
-      "enAdelante": "Use this amount from now on",
+      "afecta": "Counts against the budget",
+      "enAdelante": "Use these changes for future contributions",
       "guardar": "Confirm contribution"
+    },
+    "editarAporte": {
+      "titulo": "Edit contribution",
+      "boton": "Edit contribution from {{fecha}}",
+      "valor": "Amount",
+      "fecha": "Date",
+      "nota": "Note (optional)",
+      "desdeBolsa": "It came from {{origen}}: that wallet's outflow changes too. A contribution from a wallet doesn't affect the budget.",
+      "fechaRequerida": "Choose the contribution date.",
+      "fechaFutura": "The date can't be in the future.",
+      "guardar": "Save changes"
+    },
+    "editarRetiro": {
+      "titulo": "Edit withdrawal",
+      "boton": "Edit withdrawal from {{fecha}}",
+      "valor": "Amount",
+      "fecha": "Date",
+      "motivo": "Reason (optional)",
+      "destino": "It went to {{destino}}: the entry in that wallet changes too.",
+      "fechaRequerida": "Choose the withdrawal date.",
+      "fechaFutura": "The date can’t be in the future.",
+      "guardar": "Save changes"
+    },
+    "eliminarMovimiento": {
+      "botonAporte": "Delete contribution from {{fecha}}",
+      "botonRetiro": "Delete withdrawal from {{fecha}}",
+      "tituloAporte": "Delete the contribution from {{fecha}}?",
+      "tituloRetiro": "Delete the withdrawal from {{fecha}}?",
+      "aporte": "The goal goes down to {{saldo}}.",
+      "aporteBolsa": "The goal goes down to {{saldo}} and the {{valor}} go back to {{origen}}.",
+      "aportePresupuesto": "The goal goes down to {{saldo}} and the budget gets {{valor}} back.",
+      "retiro": "The {{valor}} go back to the goal, which rises to {{saldo}}, and leave {{destino}}.",
+      "eliminar": "Delete"
     },
     "omitir": {
       "titulo": "Skip the {{fecha}} contribution?",

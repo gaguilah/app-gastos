@@ -30,7 +30,7 @@ type Props = {
   usado: number;
   /** Presupuesto + ingresos al presupuesto, como en las alertas (3.2). */
   base: number;
-  /** Muestra «Gastado $X de $Y» debajo de la barra. */
+  /** Muestra «Usado $X de $Y» debajo de la barra. */
   conDetalle?: boolean;
   className?: string;
 };

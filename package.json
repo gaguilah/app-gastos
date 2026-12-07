@@ -21,6 +21,7 @@
     "db:test": "supabase test db",
     "db:ejemplo": "docker exec -i supabase_db_app-gastos psql -U postgres -v ON_ERROR_STOP=1 < supabase/datos-ejemplo.sql",
     "db:ejemplo9": "docker exec -i supabase_db_app-gastos psql -U postgres -v ON_ERROR_STOP=1 < supabase/datos-ejemplo-etapa9.sql",
+    "db:ejemplo9a": "docker exec -i supabase_db_app-gastos psql -U postgres -v ON_ERROR_STOP=1 < supabase/datos-ejemplo-etapa9a.sql",
     "db:types": "supabase gen types typescript --local > src/datos/tipos.ts && prettier --write src/datos/tipos.ts"
   },
   "dependencies": {

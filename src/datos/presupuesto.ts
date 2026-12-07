@@ -12,6 +12,10 @@ export type Periodo = {
   ingresosPresupuesto: number;
   /** Parte del salario + ingresos que suman: la base de las alertas (3.2). */
   presupuesto: number;
+  /** Gastos confirmados que afectan el presupuesto. */
+  gastos: number;
+  /** Aportes a ahorros que afectan el presupuesto (3.15); no son gastos. */
+  aportesPresupuesto: number;
   /** presupuesto − disponible: gastos y aportes que afectan el presupuesto. */
   usado: number;
   disponible: number;
@@ -42,7 +46,7 @@ async function leerPresupuesto(): Promise<Presupuesto> {
     supabase
       .from("disponible_periodo")
       .select(
-        "periodo_id, fecha_inicio, fecha_fin, presupuesto, ingresos_presupuesto, disponible, salario, salario_presupuesto",
+        "periodo_id, fecha_inicio, fecha_fin, presupuesto, ingresos_presupuesto, gastado, aportes_presupuesto, disponible, salario, salario_presupuesto",
       ),
     supabase.from("periodos").select("id, cerrado_at, recerrado_at"),
   ]);
@@ -67,6 +71,8 @@ async function leerPresupuesto(): Promise<Presupuesto> {
           salarioPresupuesto: d.salario_presupuesto ?? 0,
           ingresosPresupuesto: d.ingresos_presupuesto ?? 0,
           presupuesto,
+          gastos: d.gastado ?? 0,
+          aportesPresupuesto: d.aportes_presupuesto ?? 0,
           usado: presupuesto - disponible,
           disponible,
           cerrado: Boolean(p?.cerrado_at),

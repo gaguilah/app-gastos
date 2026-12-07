@@ -165,4 +165,5 @@ Cada sección se implementa como una tarea propia (sub-issue de su etapa), con s
 | Gastos (formulario, lista por día o tabla, detalle, eliminar, filtros en hoja, panel o barra; ver plan §7, Etapa 7) | 7 · Gastos y filtros |
 | Gastos periódicos (pendientes en tarjetas como las de reglas, reglas en tabla o tarjetas, formulario en hoja o diálogo; pendientes en Gastos con insignia; contador en el menú; ver plan §3.6) | 8 · Gastos periódicos |
 | Préstamos que hago, Deudas (tabla en computador y tarjetas en tablet y móvil como las de reglas; detalle con pagos, cuotas, abonos y dinero recibido en filas de una sola forma: texto que se corta con «…» a la izquierda, valor y estado a la derecha, botón de ícono al final; cuotas por confirmar en tarjetas con «Confirmar cuota»; ver plan §3.7 y §3.8) | 9 · Préstamos y deudas |
+| Ahorros (pendientes en tarjetas como las de periódicos; detalle de la meta con lápiz y papelera en aportes y retiros; diálogo de confirmar con la casilla de presupuesto), Presupuesto («Gastos» y «Aportes a ahorros»; «Usado» en la tabla y la barra) | 9A · Aportes de ahorro en el presupuesto |
 | Panel, Resumen | 11 · Panel, reportes y exportación |

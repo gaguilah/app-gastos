@@ -42,10 +42,15 @@ export type Pendiente = {
   valor: number;
   metaId: string;
   metaNombre: string;
+  metaIcono: string;
   frecuencia: Frecuencia;
   /** Valor de la regla hoy, para «La regla dice $250.000». */
   valorRegla: number;
   origenNombre: string | null;
+  /** Sale de un medio directo: solo entonces puede afectar el presupuesto (3.15). */
+  desdeMedio: boolean;
+  /** Lo que dice la regla hoy; es lo que se propone al confirmar (Etapa 9A, S5). */
+  afectaPresupuesto: boolean;
 };
 
 export type Medio = { id: string; nombre: string };
@@ -106,6 +111,9 @@ async function leerMetas(): Promise<Meta[]> {
 export const useMetas = () => useQuery({ queryKey: claveAhorros, queryFn: leerMetas });
 
 /** Aportes periódicos generados que esperan confirmación (3.15), del más antiguo al más nuevo. */
+/** Aportes por confirmar, para el contador del menú (Etapa 9A). */
+export const useNumeroAportesPendientes = () => usePendientes().data?.length ?? 0;
+
 export function usePendientes() {
   return useQuery({
     queryKey: [...claveAhorros, "pendientes"],
@@ -113,7 +121,7 @@ export function usePendientes() {
       const { data, error } = await supabase
         .from("movimientos_bolsa")
         .select(
-          "id, fecha, valor, meta_id, meta:metas_ahorro(nombre), regla:reglas_aporte(valor, frecuencia, bolsa:bolsas(nombre), medio:formas_pago(nombre))",
+          "id, fecha, valor, meta_id, medio_id, afecta_presupuesto, meta:metas_ahorro(nombre, icono), regla:reglas_aporte(valor, frecuencia, bolsa:bolsas(nombre), medio:formas_pago(nombre))",
         )
         .eq("estado", "pendiente")
         .not("regla_aporte_id", "is", null)
@@ -125,9 +133,12 @@ export function usePendientes() {
         valor: p.valor,
         metaId: p.meta_id!,
         metaNombre: p.meta?.nombre ?? "",
+        metaIcono: p.meta?.icono ?? "piggy-bank",
         frecuencia: (p.regla?.frecuencia ?? "mensual") as Frecuencia,
         valorRegla: p.regla?.valor ?? p.valor,
         origenNombre: p.regla?.bolsa?.nombre ?? p.regla?.medio?.nombre ?? null,
+        desdeMedio: p.medio_id !== null,
+        afectaPresupuesto: p.afecta_presupuesto,
       }));
     },
   });
@@ -287,13 +298,52 @@ export const useEliminarMeta = () =>
   );
 
 export const useConfirmarAporte = () =>
-  useMutacionAhorros((d: { id: string; valor?: number; enAdelante?: boolean }) =>
-    llamar("confirmar_aporte", {
+  useMutacionAhorros(
+    (d: { id: string; valor?: number; enAdelante?: boolean; afectaPresupuesto?: boolean }) =>
+      llamar("confirmar_aporte", {
+        p_movimiento_id: d.id,
+        ...(d.valor !== undefined && { p_valor: d.valor }),
+        p_en_adelante: d.enAdelante ?? false,
+        ...(d.afectaPresupuesto !== undefined && { p_afecta_presupuesto: d.afectaPresupuesto }),
+      }),
+  );
+
+export type DatosEditarAporte = {
+  id: string;
+  valor: number;
+  fecha: string;
+  afectaPresupuesto: boolean;
+  nota: string;
+};
+
+/** Corrige un aporte confirmado: valor, fecha, nota y casilla; el origen no cambia (S7). */
+export const useEditarAporte = () =>
+  useMutacionAhorros((d: DatosEditarAporte) =>
+    llamar("editar_aporte", {
       p_movimiento_id: d.id,
-      ...(d.valor !== undefined && { p_valor: d.valor }),
-      p_en_adelante: d.enAdelante ?? false,
+      p_valor: d.valor,
+      p_fecha: d.fecha,
+      p_afecta_presupuesto: d.afectaPresupuesto,
+      p_nota: d.nota,
     }),
   );
+
+export const useEliminarAporte = () =>
+  useMutacionAhorros((id: string) => llamar("eliminar_aporte", { p_movimiento_id: id }));
+
+export type DatosEditarRetiro = { id: string; valor: number; fecha: string; motivo: string };
+export const useEditarRetiro = () =>
+  useMutacionAhorros((d: DatosEditarRetiro) =>
+    llamar("editar_retiro", {
+      p_movimiento_id: d.id,
+      p_valor: d.valor,
+      p_fecha: d.fecha,
+      p_motivo: d.motivo,
+    }),
+  );
+
+export const useEliminarRetiro = () =>
+  useMutacionAhorros((id: string) => llamar("eliminar_retiro", { p_movimiento_id: id }));
 
 export const useOmitirAporte = () =>
   useMutacionAhorros((id: string) => llamar("omitir_aporte", { p_movimiento_id: id }));

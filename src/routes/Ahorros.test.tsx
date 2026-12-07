@@ -64,7 +64,9 @@ function datos() {
         fecha: "2026-11-05",
         valor: 250_000,
         meta_id: "viaje",
-        meta: { nombre: "Viaje a Cartagena" },
+        medio_id: null,
+        afecta_presupuesto: false,
+        meta: { nombre: "Viaje a Cartagena", icono: "plane" },
         regla: { valor: 250_000, frecuencia: "mensual", bolsa: { nombre: "Nequi" }, medio: null },
       },
     ],
@@ -206,7 +208,8 @@ describe("Ahorros", () => {
   it("confirma un aporte pendiente con el valor de la regla", async () => {
     abrir();
     const pendientes = await screen.findByRole("region", { name: "Aportes por confirmar" });
-    expect(within(pendientes).getByText("5 nov · desde Nequi")).toBeInTheDocument();
+    expect(within(pendientes).getByText("desde Nequi")).toBeInTheDocument();
+    expect(within(pendientes).getByText("5 nov")).toBeInTheDocument();
     expect(within(pendientes).getByText("Pendiente")).toBeInTheDocument();
     fireEvent.click(within(pendientes).getByRole("button", { name: "Confirmar" }));
     await waitFor(() =>
@@ -226,7 +229,9 @@ describe("Ahorros", () => {
     fireEvent.change(within(dialogo).getByLabelText("Aporte de esta vez"), {
       target: { value: "300000" },
     });
-    fireEvent.click(within(dialogo).getByRole("checkbox", { name: "Usar este valor en adelante" }));
+    fireEvent.click(
+      within(dialogo).getByRole("checkbox", { name: "Usar estos cambios en los próximos aportes" }),
+    );
     fireEvent.click(within(dialogo).getByRole("button", { name: "Confirmar aporte" }));
     await waitFor(() =>
       expect(rpc).toHaveBeenCalledWith("confirmar_aporte", {
@@ -235,6 +240,66 @@ describe("Ahorros", () => {
         p_en_adelante: true,
       }),
     );
+  });
+
+  it("desde una bolsa el diálogo no pregunta por el presupuesto (Etapa 9A, S5)", async () => {
+    abrir();
+    await abrirMenu("Acciones del aporte a «Viaje a Cartagena»");
+    await elegir("Ajustar valor y confirmar");
+    const dialogo = await screen.findByRole("dialog", { name: "Ajustar aporte y confirmar" });
+    expect(
+      within(dialogo).queryByRole("checkbox", { name: "Afecta el presupuesto" }),
+    ).not.toBeInTheDocument();
+  });
+
+  describe("pendiente desde un medio directo (Etapa 9A, S5 y S6)", () => {
+    beforeEach(() => {
+      tablas.pendientes = [
+        {
+          id: "p2",
+          fecha: "2026-12-01",
+          valor: 166_667,
+          meta_id: "viaje",
+          medio_id: "deb",
+          afecta_presupuesto: true,
+          meta: { nombre: "Viaje a Cartagena", icono: "plane" },
+          regla: {
+            valor: 166_667,
+            frecuencia: "mensual",
+            bolsa: null,
+            medio: { nombre: "Débito" },
+          },
+        },
+      ];
+    });
+
+    it("«Confirmar» abre el diálogo con la casilla de la regla marcada", async () => {
+      abrir();
+      const pendientes = await screen.findByRole("region", { name: "Aportes por confirmar" });
+      fireEvent.click(within(pendientes).getByRole("button", { name: "Confirmar" }));
+      const dialogo = await screen.findByRole("dialog", { name: "Ajustar aporte y confirmar" });
+      expect(rpc).not.toHaveBeenCalledWith("confirmar_aporte", expect.anything());
+      expect(
+        within(dialogo).getByRole("checkbox", { name: "Afecta el presupuesto" }),
+      ).toBeChecked();
+    });
+
+    it("desmarcar la casilla confirma sin afectar el presupuesto", async () => {
+      abrir();
+      const pendientes = await screen.findByRole("region", { name: "Aportes por confirmar" });
+      fireEvent.click(within(pendientes).getByRole("button", { name: "Confirmar" }));
+      const dialogo = await screen.findByRole("dialog", { name: "Ajustar aporte y confirmar" });
+      fireEvent.click(within(dialogo).getByRole("checkbox", { name: "Afecta el presupuesto" }));
+      fireEvent.click(within(dialogo).getByRole("button", { name: "Confirmar aporte" }));
+      await waitFor(() =>
+        expect(rpc).toHaveBeenCalledWith("confirmar_aporte", {
+          p_movimiento_id: "p2",
+          p_valor: 166_667,
+          p_en_adelante: false,
+          p_afecta_presupuesto: false,
+        }),
+      );
+    });
   });
 
   it("omitir avisa que la fecha final no cambia", async () => {
@@ -256,6 +321,165 @@ describe("Ahorros", () => {
       await screen.findByRole("menuitem", { name: /Retirar para usarlo/ }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: /Registrar aporte/ })).not.toBeInTheDocument();
+  });
+
+  describe("editar y eliminar aportes y retiros (Etapa 9A, S7 a S9 y S14 a S17)", () => {
+    beforeEach(() => {
+      tablas.movimientos_de_bolsa = [
+        {
+          id: "m-deb",
+          tipo: "aporte",
+          fecha: "2026-11-01",
+          titulo: null,
+          valor: 166_667,
+          contraparte: "Débito",
+          medio_id: "deb",
+          afecta_presupuesto: false,
+        },
+        {
+          id: "m-neq",
+          tipo: "aporte",
+          fecha: "2026-10-05",
+          titulo: "Primero",
+          valor: 250_000,
+          contraparte: "Nequi",
+          medio_id: null,
+          afecta_presupuesto: false,
+        },
+        {
+          id: "m-ret",
+          tipo: "retiro",
+          fecha: "2026-10-20",
+          titulo: "Llantas",
+          valor: -50_000,
+          contraparte: "Efectivo",
+          medio_id: null,
+          afecta_presupuesto: false,
+        },
+      ];
+    });
+
+    const abrirDetalle = async () => {
+      abrir();
+      await abrirMenu("Acciones de «Viaje a Cartagena»");
+      await elegir("Ver detalle");
+      return screen.findByRole("dialog", { name: "Detalle de la meta" });
+    };
+
+    it("solo los aportes tienen «Editar»", async () => {
+      const detalle = await abrirDetalle();
+      expect(
+        await within(detalle).findAllByRole("button", { name: /^Editar aporte del/ }),
+      ).toHaveLength(2);
+    });
+
+    it("desde Débito se corrige el valor y se marca que afecta el presupuesto", async () => {
+      const detalle = await abrirDetalle();
+      const [debito] = await within(detalle).findAllByRole("button", {
+        name: /^Editar aporte del/,
+      });
+      fireEvent.click(debito!);
+      const dialogo = await screen.findByRole("dialog", { name: "Editar aporte" });
+      const casilla = within(dialogo).getByRole("checkbox", { name: "Afecta el presupuesto" });
+      expect(casilla).not.toBeChecked();
+      fireEvent.click(casilla);
+      fireEvent.change(within(dialogo).getByLabelText("Valor"), { target: { value: "150000" } });
+      fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar cambios" }));
+      await waitFor(() =>
+        expect(rpc).toHaveBeenCalledWith("editar_aporte", {
+          p_movimiento_id: "m-deb",
+          p_valor: 150_000,
+          p_fecha: "2026-11-01",
+          p_afecta_presupuesto: true,
+          p_nota: "",
+        }),
+      );
+    });
+
+    it("desde una bolsa no hay casilla y explica que la bolsa cambia igual", async () => {
+      const detalle = await abrirDetalle();
+      const botones = await within(detalle).findAllByRole("button", {
+        name: /^Editar aporte del/,
+      });
+      fireEvent.click(botones[1]!);
+      const dialogo = await screen.findByRole("dialog", { name: "Editar aporte" });
+      expect(
+        within(dialogo).queryByRole("checkbox", { name: "Afecta el presupuesto" }),
+      ).not.toBeInTheDocument();
+      expect(within(dialogo).getByText(/Salió de Nequi/)).toBeInTheDocument();
+      expect(within(dialogo).getByLabelText("Nota (opcional)")).toHaveValue("Primero");
+    });
+
+    it("la fecha no puede ser futura", async () => {
+      const detalle = await abrirDetalle();
+      const [debito] = await within(detalle).findAllByRole("button", {
+        name: /^Editar aporte del/,
+      });
+      fireEvent.click(debito!);
+      const dialogo = await screen.findByRole("dialog", { name: "Editar aporte" });
+      fireEvent.change(within(dialogo).getByLabelText("Fecha"), {
+        target: { value: "2026-12-01" },
+      });
+      fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar cambios" }));
+      expect(within(dialogo).getByText("La fecha no puede ser futura.")).toBeInTheDocument();
+      expect(llamadas("editar_aporte")).toHaveLength(0);
+    });
+
+    it("un retiro se corrige sin pasar de lo que había en la meta (S14)", async () => {
+      const detalle = await abrirDetalle();
+      fireEvent.click(await within(detalle).findByRole("button", { name: /^Editar retiro del/ }));
+      const dialogo = await screen.findByRole("dialog", { name: "Editar retiro" });
+      expect(within(dialogo).getByText(/Fue a Efectivo/)).toBeInTheDocument();
+      expect(within(dialogo).getByLabelText("Motivo (opcional)")).toHaveValue("Llantas");
+      fireEvent.change(within(dialogo).getByLabelText("Valor"), { target: { value: "1300000" } });
+      fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar cambios" }));
+      expect(
+        within(dialogo).getByText("No puedes retirar más de lo ahorrado ($1.250.000)."),
+      ).toBeInTheDocument();
+      expect(llamadas("editar_retiro")).toHaveLength(0);
+      fireEvent.change(within(dialogo).getByLabelText("Valor"), { target: { value: "80000" } });
+      fireEvent.click(within(dialogo).getByRole("button", { name: "Guardar cambios" }));
+      await waitFor(() =>
+        expect(rpc).toHaveBeenCalledWith("editar_retiro", {
+          p_movimiento_id: "m-ret",
+          p_valor: 80_000,
+          p_fecha: "2026-10-20",
+          p_motivo: "Llantas",
+        }),
+      );
+    });
+
+    it("eliminar un retiro devuelve el dinero a la meta (S15)", async () => {
+      const detalle = await abrirDetalle();
+      fireEvent.click(await within(detalle).findByRole("button", { name: /^Eliminar retiro del/ }));
+      const dialogo = await screen.findByRole("alertdialog", { name: /^¿Eliminar el retiro del/ });
+      expect(
+        within(dialogo).getByText(
+          "Los $50.000 vuelven a la meta, que sube a $1.250.000, y salen de Efectivo.",
+        ),
+      ).toBeInTheDocument();
+      fireEvent.click(within(dialogo).getByRole("button", { name: "Eliminar" }));
+      await waitFor(() =>
+        expect(rpc).toHaveBeenCalledWith("eliminar_retiro", { p_movimiento_id: "m-ret" }),
+      );
+    });
+
+    it("eliminar un aporte desde una bolsa devuelve el dinero a esa bolsa (S16)", async () => {
+      const detalle = await abrirDetalle();
+      const botones = await within(detalle).findAllByRole("button", {
+        name: /^Eliminar aporte del/,
+      });
+      expect(botones).toHaveLength(2);
+      fireEvent.click(botones[1]!);
+      const dialogo = await screen.findByRole("alertdialog", { name: /^¿Eliminar el aporte del/ });
+      expect(
+        within(dialogo).getByText("La meta baja a $950.000 y los $250.000 vuelven a Nequi."),
+      ).toBeInTheDocument();
+      fireEvent.click(within(dialogo).getByRole("button", { name: "Eliminar" }));
+      await waitFor(() =>
+        expect(rpc).toHaveBeenCalledWith("eliminar_aporte", { p_movimiento_id: "m-neq" }),
+      );
+    });
   });
 
   it("el retiro no pasa de lo ahorrado", async () => {

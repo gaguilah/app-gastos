@@ -151,6 +151,7 @@ npm run db:reset             # aplica migraciones y semilla desde cero
 npm run db:test              # pruebas pgTAP de supabase/tests/
 npm run db:ejemplo           # carga datos de ejemplo (supabase/datos-ejemplo.sql) tras db:reset; las E2E no los usan
 npm run db:ejemplo9          # agrega préstamos y deudas de ejemplo (supabase/datos-ejemplo-etapa9.sql) tras db:ejemplo
+npm run db:ejemplo9a         # agrega metas con aportes pendientes y confirmados (supabase/datos-ejemplo-etapa9a.sql) tras db:ejemplo
 ```
 
 - El CI (`.github/workflows/ci.yml`) corre cuatro trabajos que bloquean la fusión: `estatica`, `unitarias`, `base-de-datos` y `e2e`.

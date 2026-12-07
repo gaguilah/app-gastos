@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { CargandoApp } from "@/components/shared/CargandoApp";
 import { ContadorPendientes } from "./ContadorPendientes";
+import { esModuloConPendientes } from "./modulosPendientes";
 import { barraInferior, listaMas, menuLateral } from "./navegacion";
 
 // Clase fija (no función): el Slot del tooltip no combina funciones. El activo se marca con
@@ -34,7 +35,7 @@ function MenuLateral() {
               <NavLink to={ruta} end className={cn(claseItemLateral, "relative")}>
                 <Icono className="size-icono-nav shrink-0" aria-hidden="true" />
                 <span className="truncate md:max-xl:sr-only">{t(etiqueta)}</span>
-                {(ruta === "/periodicos" || ruta === "/deudas") && (
+                {esModuloConPendientes(ruta) && (
                   <ContadorPendientes
                     modulo={ruta}
                     className="ml-auto md:max-xl:absolute md:max-xl:-top-xs md:max-xl:-right-xs"
