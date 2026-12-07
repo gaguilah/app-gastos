@@ -62,26 +62,25 @@ test.describe("Inicio y Reportes (Etapa 11)", () => {
   test("Reportes: categorías, métodos de pago y el Excel suman lo mismo; el PDF trae las secciones", async ({
     page,
   }) => {
-    await gastosDeHoy(`Reporte ${marca()}`, 2);
+    const prefijo = `Reporte ${marca()}`;
+    await gastosDeHoy(prefijo, 2);
     await iniciarSesion(page, "/reportes");
     await expect(
       page.getByRole("heading", { level: 1, name: "Resumen del período" }),
     ).toBeVisible();
 
-    // Otras pruebas registran gastos en paralelo: se repite hasta leer todo en el mismo estado.
-    await expect(async () => {
-      await page.reload();
-      const categorias = await sumaBarras(
-        page.getByRole("region", { name: "Gasto por categoría" }),
-      );
-      const metodos = await sumaBarras(page.getByRole("region", { name: "Métodos de pago" }));
-      expect(categorias).toBeGreaterThan(0);
-      expect(metodos).toBe(categorias);
-      const excel = await leerExcel(await descargar(page, "Exportar a Excel"));
-      expect(excel.total).toBe(categorias);
-      expect(excel.valores.reduce((a, b) => a + b, 0)).toBe(excel.total);
-      expect(excel.filasDatos).toBe(excel.valores.length);
-    }).toPass({ timeout: 60_000 });
+    // Categorías y métodos salen del mismo reporte en pantalla.
+    const categorias = await sumaBarras(page.getByRole("region", { name: "Gasto por categoría" }));
+    const metodos = await sumaBarras(page.getByRole("region", { name: "Métodos de pago" }));
+    expect(categorias).toBeGreaterThan(0);
+    expect(metodos).toBe(categorias);
+    // Otras pruebas registran gastos en paralelo, así que el total del Excel no se compara con la
+    // pantalla (esa igualdad la prueba pgTAP en reportes.test.sql): trae los gastos de esta prueba
+    // y su total es la suma de sus filas.
+    const excel = await leerExcel(await descargar(page, "Exportar a Excel"));
+    expect(excel.titulos).toEqual(expect.arrayContaining([`${prefijo} 1`, `${prefijo} 2`]));
+    expect(excel.valores.reduce((a, b) => a + b, 0)).toBe(excel.total);
+    expect(excel.filasDatos).toBe(excel.valores.length);
 
     const pdf = await descargar(page, "Exportar a PDF");
     expect(pdf.suggestedFilename()).toMatch(/^reporte-\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}\.pdf$/);
