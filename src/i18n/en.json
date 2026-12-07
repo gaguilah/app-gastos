@@ -1910,6 +1910,9 @@
       "canal": "Channel",
       "valor": "Amount",
       "descripcion": "Description"
-    }
+    },
+    "pdf": "Export to PDF",
+    "sinDatos": "There's nothing to summarize in this period.",
+    "generado": "Generated: {{fecha}}"
   }
 }

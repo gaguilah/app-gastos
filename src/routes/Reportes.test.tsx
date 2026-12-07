@@ -145,6 +145,9 @@ describe("Reportes (Etapa 11, S7 y S8)", () => {
     const excel = screen.getByRole("button", { name: "Exportar a Excel" });
     expect(excel).toBeDisabled();
     expect(excel).toHaveAccessibleDescription("No hay gastos para exportar.");
+    const pdf = screen.getByRole("button", { name: "Exportar a PDF" });
+    expect(pdf).toBeDisabled();
+    expect(pdf).toHaveAccessibleDescription("No hay nada que resumir en este período.");
   });
 
   it("«Exportar a Excel» descarga los gastos del período mostrado", async () => {

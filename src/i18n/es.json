@@ -1910,6 +1910,9 @@
       "canal": "Canal",
       "valor": "Valor",
       "descripcion": "Descripción"
-    }
+    },
+    "pdf": "Exportar a PDF",
+    "sinDatos": "No hay nada que resumir en este período.",
+    "generado": "Generado: {{fecha}}"
   }
 }

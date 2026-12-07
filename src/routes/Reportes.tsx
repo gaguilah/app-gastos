@@ -11,6 +11,7 @@ import { gastosReporte, useReporte } from "@/datos/reportes";
 import { diaBogota, fechaCorta, rangoPeriodo } from "@/dominio/fechas";
 import { BarrasCategorias, ListaBarras } from "@/features/reportes/components/BarrasCategorias";
 import { Bloque } from "@/features/reportes/components/Bloque";
+import { BotonPdf } from "@/features/reportes/components/BotonPdf";
 import { Comparacion } from "@/features/reportes/components/Comparacion";
 import { GraficaAcumulado } from "@/features/reportes/components/GraficaAcumulado";
 import { ParaCerrar } from "@/features/reportes/components/ParaCerrar";
@@ -90,6 +91,7 @@ export function Reportes() {
                 hasta: r.periodo.fin,
               })}
             />
+            <BotonPdf reporte={r} hoy={hoy} />
           </div>
         )}
       </header>
