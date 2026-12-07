@@ -1801,8 +1801,6 @@
     "errorMensaje": "We couldn’t load your dashboard. Nothing was lost; try again in a moment.",
     "avance": {
       "titulo": "Budget progress",
-      "normal": "On track · {{porcentaje}} %",
-      "advertencia": "Warning · {{porcentaje}} %",
       "nota": "The warning shows from 70 % ({{valor}}) and the bar turns red past 100 %."
     },
     "vacio": {
@@ -1834,6 +1832,65 @@
   },
   "reportes": {
     "otras_one": "Other ({{count}})",
-    "otras_other": "Other ({{count}})"
+    "otras_other": "Other ({{count}})",
+    "titulo": "Period summary",
+    "periodo": "Period",
+    "enCurso": "Day {{dia}} of {{total}} · closes {{fin}}",
+    "cerrado": "Closed period",
+    "terminado": "Finished period",
+    "errorMensaje": "We couldn’t build the summary. Your expenses are saved; try again in a moment.",
+    "vacio": {
+      "titulo": "Nothing to summarize yet",
+      "mensaje": "Once you log expenses in this period, the charts and the comparison with the previous one show up here."
+    },
+    "sinGastos": "No expenses in this period yet.",
+    "acumulado": {
+      "titulo": "Running total vs. budget",
+      "actual": "This period",
+      "anterior": "Previous period",
+      "presupuesto": "Budget · {{valor}}",
+      "resumen": "of the budget with {{transcurrido}} % of the period gone."
+    },
+    "comparacion": {
+      "titulo": "Versus previous period",
+      "alDia": "{{mes}}, through day {{dia}}",
+      "mas": "more",
+      "menos": "less",
+      "cerro": "{{mes}} closed at {{valor}}",
+      "sinAnterior": "There’s no previous period to compare with."
+    },
+    "nivel": {
+      "normal": "On track · {{porcentaje}} %",
+      "advertencia": "Warning · {{porcentaje}} %",
+      "superado": "Over · {{porcentaje}} %"
+    },
+    "categorias": "Spending by category",
+    "metodos": "Payment methods",
+    "lugares": {
+      "titulo": "Top places",
+      "lugar": "Place",
+      "categoria": "Category",
+      "gastos": "Expenses",
+      "valor": "Amount",
+      "cantidad_one": "{{count}} expense",
+      "cantidad_other": "{{count}} expenses",
+      "vacio": "No expense in this period has a place."
+    },
+    "cerrar": {
+      "titulo": "To close the period",
+      "descripcion": "What’s still open before {{fin}}.",
+      "prestamos": "Loans to collect",
+      "cuotas": "Pending debt installments",
+      "acordado": "Due {{fecha}}",
+      "sinFecha": "No agreed date",
+      "pago": "paid {{valor}}",
+      "cuota": "Installment {{n}} of {{total}} · due {{fecha}}",
+      "porConfirmar": "To confirm",
+      "estado": {
+        "pendiente": "Pending",
+        "parcial": "Partial"
+      },
+      "nada": "Nothing is left open in this period."
+    }
   }
 }

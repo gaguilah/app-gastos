@@ -23,7 +23,8 @@ import { filtrosIniciales, useGastos, useRangoFiltro } from "@/datos/gastos";
 import { usePendientes } from "@/datos/periodicos";
 import { periodoEnCurso, usePresupuesto } from "@/datos/presupuesto";
 import { useReporte } from "@/datos/reportes";
-import { formatearPesos, porcentajeUsado, umbralAlerta } from "@/dominio/dinero";
+import { formatearPesos, porcentajeUsado } from "@/dominio/dinero";
+import { insigniaNivel, nivelPresupuesto } from "@/dominio/reportes";
 import { diaBogota, rangoPeriodo } from "@/dominio/fechas";
 import { BarraMeta } from "@/features/ahorros/components/BarraMeta";
 import { DialogoConfirmarAporte } from "@/features/ahorros/components/DialogoConfirmarAporte";
@@ -88,7 +89,7 @@ export function Inicio() {
   const listaMetas = (metas.data ?? []).filter((m) => m.estado !== "cumplida").slice(0, METAS);
   const r = reporte.data;
   const sinGastos = r !== undefined && r.gastos === 0 && ultimos.length === 0;
-  const umbral = periodo ? umbralAlerta(porcentajeUsado(periodo.usado, periodo.presupuesto)) : null;
+  const nivel = nivelPresupuesto(periodo ? porcentajeUsado(periodo.usado, periodo.presupuesto) : 0);
 
   const registrarGasto = (
     <Button onClick={acciones.registrar}>
@@ -155,8 +156,8 @@ export function Inicio() {
                 id="titulo-avance"
                 titulo={t("inicio.avance.titulo")}
                 extra={
-                  <Badge variant={umbral ? "pending" : "ok"}>
-                    {t(umbral ? "inicio.avance.advertencia" : "inicio.avance.normal", {
+                  <Badge variant={insigniaNivel[nivel]}>
+                    {t(`reportes.nivel.${nivel}`, {
                       porcentaje: porcentajeUsado(periodo.usado, periodo.presupuesto),
                     })}
                   </Badge>

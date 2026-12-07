@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   filasAcumulado,
   montoEje,
+  nivelPresupuesto,
   nombreArchivo,
   porDiaRestante,
   porcentaje,
@@ -78,5 +79,14 @@ describe("nombreArchivo", () => {
     expect(nombreArchivo("gastos", "2026-12-01", "2026-12-31", "xlsx")).toBe(
       "gastos-2026-12-01_2026-12-31.xlsx",
     );
+  });
+});
+
+describe("nivelPresupuesto", () => {
+  it("normal bajo el 70 %, advertencia desde el 70 % y superado pasado el 100 %", () => {
+    expect(nivelPresupuesto(69)).toBe("normal");
+    expect(nivelPresupuesto(70)).toBe("advertencia");
+    expect(nivelPresupuesto(100)).toBe("advertencia");
+    expect(nivelPresupuesto(101)).toBe("superado");
   });
 });

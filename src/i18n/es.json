@@ -1801,8 +1801,6 @@
     "errorMensaje": "No pudimos cargar tu panel. Nada se perdió; vuelve a intentarlo en un momento.",
     "avance": {
       "titulo": "Avance del presupuesto",
-      "normal": "Normal · {{porcentaje}} %",
-      "advertencia": "Advertencia · {{porcentaje}} %",
       "nota": "El aviso aparece desde el 70 % ({{valor}}) y la barra pasa a rojo al superar el 100 %."
     },
     "vacio": {
@@ -1834,6 +1832,65 @@
   },
   "reportes": {
     "otras_one": "Otras ({{count}})",
-    "otras_other": "Otras ({{count}})"
+    "otras_other": "Otras ({{count}})",
+    "titulo": "Resumen del período",
+    "periodo": "Período",
+    "enCurso": "Día {{dia}} de {{total}} · cierra el {{fin}}",
+    "cerrado": "Período cerrado",
+    "terminado": "Período terminado",
+    "errorMensaje": "No pudimos armar el resumen. Tus gastos están guardados; vuelve a intentarlo en un momento.",
+    "vacio": {
+      "titulo": "Todavía no hay nada que resumir",
+      "mensaje": "Cuando registres gastos en este período verás aquí las gráficas y la comparación con el anterior."
+    },
+    "sinGastos": "Aún no hay gastos en este período.",
+    "acumulado": {
+      "titulo": "Acumulado contra el presupuesto",
+      "actual": "Este período",
+      "anterior": "Período anterior",
+      "presupuesto": "Presupuesto · {{valor}}",
+      "resumen": "del presupuesto con el {{transcurrido}} % del período transcurrido."
+    },
+    "comparacion": {
+      "titulo": "Frente al período anterior",
+      "alDia": "{{mes}}, al día {{dia}}",
+      "mas": "más",
+      "menos": "menos",
+      "cerro": "{{mes}} cerró en {{valor}}",
+      "sinAnterior": "No hay un período anterior con qué comparar."
+    },
+    "nivel": {
+      "normal": "Normal · {{porcentaje}} %",
+      "advertencia": "Advertencia · {{porcentaje}} %",
+      "superado": "Superado · {{porcentaje}} %"
+    },
+    "categorias": "Gasto por categoría",
+    "metodos": "Métodos de pago",
+    "lugares": {
+      "titulo": "Top de lugares",
+      "lugar": "Lugar",
+      "categoria": "Categoría",
+      "gastos": "Gastos",
+      "valor": "Valor",
+      "cantidad_one": "{{count}} gasto",
+      "cantidad_other": "{{count}} gastos",
+      "vacio": "Ningún gasto del período tiene lugar."
+    },
+    "cerrar": {
+      "titulo": "Para cerrar el período",
+      "descripcion": "Lo que queda abierto antes del {{fin}}.",
+      "prestamos": "Préstamos por cobrar",
+      "cuotas": "Cuotas de deuda pendientes",
+      "acordado": "Acordado para el {{fecha}}",
+      "sinFecha": "Sin fecha acordada",
+      "pago": "pagó {{valor}}",
+      "cuota": "Cuota {{n}} de {{total}} · vence el {{fecha}}",
+      "porConfirmar": "Por confirmar",
+      "estado": {
+        "pendiente": "Pendiente",
+        "parcial": "Parcial"
+      },
+      "nada": "No queda nada abierto en este período."
+    }
   }
 }

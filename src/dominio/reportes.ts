@@ -51,3 +51,18 @@ export function filasAcumulado(diasTotal: number, actual: Punto[], anterior: Pun
 export function nombreArchivo(prefijo: string, inicio: string, fin: string, extension: string) {
   return `${prefijo}-${inicio}_${fin}.${extension}`;
 }
+
+export type Nivel = "normal" | "advertencia" | "superado";
+
+/** Nivel del presupuesto para la insignia (3.2): advertencia desde el 70 %, superado pasado el 100 %. */
+export function nivelPresupuesto(porcentajeUsado: number): Nivel {
+  if (porcentajeUsado > 100) return "superado";
+  return porcentajeUsado >= 70 ? "advertencia" : "normal";
+}
+
+/** Variante de la insignia para cada nivel. */
+export const insigniaNivel = {
+  normal: "ok",
+  advertencia: "pending",
+  superado: "superado",
+} as const;

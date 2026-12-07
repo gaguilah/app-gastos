@@ -13,6 +13,7 @@ export type DatosRuta = { titulo: string };
 // (uno por prueba) necesita el suyo.
 const pantallas: Partial<Record<string, () => RouteObject["lazy"]>> = {
   "/": () => ({ Component: async () => (await import("./Inicio")).Inicio }),
+  "/reportes": () => ({ Component: async () => (await import("./Reportes")).Reportes }),
   "/ahorros": () => ({ Component: async () => (await import("./Ahorros")).Ahorros }),
   "/bolsas": () => ({ Component: async () => (await import("./Bolsas")).Bolsas }),
   "/deudas": () => ({ Component: async () => (await import("./Deudas")).Deudas }),
