@@ -23,6 +23,8 @@ async function gastosDeHoy(prefijo: string, cantidad: number, categoria = "Trans
 
 /** Suma el primer monto de cada fila de una lista de barras. */
 async function sumaBarras(bloque: Locator) {
+  // allTextContents no espera: primero, que la lista esté pintada tras recargar.
+  await expect(bloque.getByRole("listitem").first()).toBeVisible();
   const filas = await bloque.getByRole("listitem").allTextContents();
   return filas.reduce((suma, f) => suma + pesos(/[−-]?\$[\d.]+/.exec(f)?.[0] ?? "0"), 0);
 }
