@@ -2529,6 +2529,20 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      gastos_reporte: {
+        Args: { p_periodo_id: string };
+        Returns: {
+          canal_nombre: string;
+          categoria_nombre: string;
+          descripcion: string;
+          fecha: string;
+          lugar_nombre: string;
+          origen_nombre: string;
+          subcategoria_nombre: string;
+          titulo: string;
+          valor: number;
+        }[];
+      };
       generar_aportes_de: { Args: { p_hoy: string; p_user_id: string }; Returns: number };
       generar_cuotas_de: { Args: { p_hoy: string; p_user_id: string }; Returns: number };
       generar_cuotas_deuda: { Args: { p_deuda_id: string; p_hoy?: string }; Returns: number };

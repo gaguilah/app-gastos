@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { GastoExcel } from "@/dominio/reportes";
 import { claveBolsas } from "./bolsas";
 import { claveCierre } from "./cierre";
 import { advertenciaSobrante } from "./ingresos";
@@ -108,6 +109,64 @@ export function useRangoFiltro(filtros: Pick<Filtros, "periodo" | "desde" | "has
  */
 export type PaginaGastos = { gastos: Gasto[]; total: number; confirmados: number; suma: number };
 
+/** Una página de buscar_gastos: filas y los totales de todo lo filtrado (S8). */
+async function buscarGastos(
+  rango: Rango,
+  filtros: Filtros,
+  pagina: { limite: number; desplazamiento: number },
+): Promise<PaginaGastos> {
+  const { data, error } = await supabase.rpc("buscar_gastos", {
+    p_desde: rango.desde,
+    p_hasta: rango.hasta,
+    p_categorias: filtros.categorias.length ? filtros.categorias : undefined,
+    p_formas: filtros.formas.length ? filtros.formas : undefined,
+    p_lugar: filtros.lugarId ?? undefined,
+    p_monto_min: filtros.montoMin ?? undefined,
+    p_monto_max: filtros.montoMax ?? undefined,
+    p_texto: filtros.texto.trim() || undefined,
+    p_orden: filtros.orden,
+    p_limite: pagina.limite,
+    p_desplazamiento: pagina.desplazamiento,
+  });
+  if (error) throw error;
+  return {
+    gastos: data.map((g) => ({
+      id: g.id,
+      titulo: g.titulo,
+      fecha: g.fecha,
+      valor: g.valor,
+      descripcion: g.descripcion,
+      creadoEn: g.created_at,
+      categoriaId: g.categoria_id,
+      subcategoriaId: g.subcategoria_id,
+      categoriaNombre: g.categoria_nombre,
+      subcategoriaNombre: g.subcategoria_nombre,
+      categoriaIcono: g.categoria_icono,
+      categoriaColor: g.categoria_color,
+      lugarId: g.lugar_id,
+      lugarNombre: g.lugar_nombre,
+      bolsaId: g.bolsa_id,
+      medioId: g.medio_id,
+      canalId: g.canal_id,
+      origenNombre: g.origen_nombre,
+      canalNombre: g.canal_nombre,
+      esAjuste: g.es_ajuste,
+      deOtroModulo: g.de_otro_modulo,
+      estado: g.estado === "pendiente" ? ("pendiente" as const) : ("confirmado" as const),
+      reglaId: g.regla_id,
+      reglaFrecuencia: g.regla_frecuencia as Frecuencia | null,
+      prestamoId: g.prestamo_id,
+      deudaId: g.deuda_id,
+      cuotaNumero: g.cuota_numero,
+      numCuotas: g.num_cuotas,
+      entidadNombre: g.entidad_nombre,
+    })),
+    total: data[0]?.total_filas ?? 0,
+    confirmados: data[0]?.total_gastos ?? 0,
+    suma: data[0]?.total_valor ?? 0,
+  };
+}
+
 /** Una página de gastos filtrados, con el conteo y la suma de todo lo filtrado (S8). */
 export function useGastos(
   rango: Rango | undefined,
@@ -118,59 +177,37 @@ export function useGastos(
     queryKey: [...claveGastos, "lista", rango, filtros, pagina],
     enabled: Boolean(rango),
     placeholderData: keepPreviousData,
-    queryFn: async (): Promise<PaginaGastos> => {
-      const { data, error } = await supabase.rpc("buscar_gastos", {
-        p_desde: rango!.desde,
-        p_hasta: rango!.hasta,
-        p_categorias: filtros.categorias.length ? filtros.categorias : undefined,
-        p_formas: filtros.formas.length ? filtros.formas : undefined,
-        p_lugar: filtros.lugarId ?? undefined,
-        p_monto_min: filtros.montoMin ?? undefined,
-        p_monto_max: filtros.montoMax ?? undefined,
-        p_texto: filtros.texto.trim() || undefined,
-        p_orden: filtros.orden,
-        p_limite: pagina.limite,
-        p_desplazamiento: pagina.desplazamiento,
-      });
-      if (error) throw error;
-      return {
-        gastos: data.map((g) => ({
-          id: g.id,
-          titulo: g.titulo,
-          fecha: g.fecha,
-          valor: g.valor,
-          descripcion: g.descripcion,
-          creadoEn: g.created_at,
-          categoriaId: g.categoria_id,
-          subcategoriaId: g.subcategoria_id,
-          categoriaNombre: g.categoria_nombre,
-          subcategoriaNombre: g.subcategoria_nombre,
-          categoriaIcono: g.categoria_icono,
-          categoriaColor: g.categoria_color,
-          lugarId: g.lugar_id,
-          lugarNombre: g.lugar_nombre,
-          bolsaId: g.bolsa_id,
-          medioId: g.medio_id,
-          canalId: g.canal_id,
-          origenNombre: g.origen_nombre,
-          canalNombre: g.canal_nombre,
-          esAjuste: g.es_ajuste,
-          deOtroModulo: g.de_otro_modulo,
-          estado: g.estado === "pendiente" ? ("pendiente" as const) : ("confirmado" as const),
-          reglaId: g.regla_id,
-          reglaFrecuencia: g.regla_frecuencia as Frecuencia | null,
-          prestamoId: g.prestamo_id,
-          deudaId: g.deuda_id,
-          cuotaNumero: g.cuota_numero,
-          numCuotas: g.num_cuotas,
-          entidadNombre: g.entidad_nombre,
-        })),
-        total: data[0]?.total_filas ?? 0,
-        confirmados: data[0]?.total_gastos ?? 0,
-        suma: data[0]?.total_valor ?? 0,
-      };
-    },
+    queryFn: () => buscarGastos(rango!, filtros, pagina),
   });
+}
+
+/** Máximo de filas por llamada que acepta buscar_gastos. */
+const tandaExportar = 200;
+
+/**
+ * Todos los gastos confirmados con los filtros activos, en el orden de la lista, para el Excel
+ * (Etapa 11, S10): recorre todas las páginas; los pendientes no cuentan en la suma de la lista.
+ */
+export async function gastosParaExcel(rango: Rango, filtros: Filtros): Promise<GastoExcel[]> {
+  const filas: Gasto[] = [];
+  for (let desplazamiento = 0; ; desplazamiento += tandaExportar) {
+    const pagina = await buscarGastos(rango, filtros, { limite: tandaExportar, desplazamiento });
+    filas.push(...pagina.gastos);
+    if (pagina.gastos.length < tandaExportar) break;
+  }
+  return filas
+    .filter((g) => g.estado === "confirmado")
+    .map((g) => ({
+      fecha: g.fecha,
+      titulo: g.titulo,
+      categoria: g.categoriaNombre,
+      subcategoria: g.subcategoriaNombre,
+      lugar: g.lugarNombre,
+      origen: g.origenNombre,
+      canal: g.canalNombre,
+      valor: g.valor,
+      descripcion: g.descripcion,
+    }));
 }
 
 export type FormaPago = { id: string; nombre: string };

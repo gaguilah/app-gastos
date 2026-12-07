@@ -126,5 +126,30 @@ as $$
   from p join public.disponible_periodo d on d.periodo_id = p.id;
 $$;
 
-revoke all on function public.usado_por_dia(uuid), public.reporte_periodo(uuid, date) from public, anon;
-grant execute on function public.usado_por_dia(uuid), public.reporte_periodo(uuid, date) to authenticated;
+-- Gastos del período que cuentan en el reporte, para el Excel de Reportes (S10): los mismos que
+-- suma reporte_periodo (confirmados que afectan el presupuesto), del más antiguo al más nuevo.
+create function public.gastos_reporte(p_periodo_id uuid)
+returns table (
+  fecha date, titulo text, categoria_nombre text, subcategoria_nombre text, lugar_nombre text,
+  origen_nombre text, canal_nombre text, valor bigint, descripcion text
+)
+language sql
+stable
+set search_path = ''
+as $$
+  select g.fecha, g.titulo, g.categoria_nombre, g.subcategoria_nombre, l.nombre,
+         coalesce(b.nombre, m.nombre), c.nombre, g.valor, g.descripcion
+    from public.periodos p
+    join public.gastos g on g.user_id = p.user_id and g.fecha between p.fecha_inicio and p.fecha_fin
+    left join public.lugares l on l.id = g.lugar_id
+    left join public.bolsas b on b.id = g.bolsa_id
+    left join public.formas_pago m on m.id = g.medio_id
+    left join public.formas_pago c on c.id = g.canal_id
+   where p.id = p_periodo_id and g.estado = 'confirmado' and g.afecta_presupuesto
+   order by g.fecha, g.created_at, g.id;
+$$;
+
+revoke all on function public.usado_por_dia(uuid), public.reporte_periodo(uuid, date), public.gastos_reporte(uuid)
+  from public, anon;
+grant execute on function public.usado_por_dia(uuid), public.reporte_periodo(uuid, date), public.gastos_reporte(uuid)
+  to authenticated;

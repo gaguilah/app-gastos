@@ -4,9 +4,16 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BotonExcel } from "@/components/shared/BotonExcel";
 import { Estado, EstadoCarga, EstadoError } from "@/components/shared/Estado";
 import { Ventana } from "@/components/shared/Ventana";
-import { filtrosIniciales, useGastos, useRangoFiltro, type Filtros } from "@/datos/gastos";
+import {
+  filtrosIniciales,
+  gastosParaExcel,
+  useGastos,
+  useRangoFiltro,
+  type Filtros,
+} from "@/datos/gastos";
 import { formatearPesos } from "@/dominio/dinero";
 import { diaBogota, rangoPeriodo } from "@/dominio/fechas";
 import { ListaGastos } from "@/features/gastos/components/ListaGastos";
@@ -117,7 +124,7 @@ export function Gastos() {
         </Button>
       </header>
 
-      <div className="flex flex-col gap-sm md:flex-row md:items-end">
+      <div className="flex flex-col gap-sm md:flex-row md:items-start">
         <label className="relative flex-1">
           <span className="sr-only">{t("gastos.buscar")}</span>
           <Search
@@ -140,6 +147,16 @@ export function Gastos() {
           <SlidersHorizontal aria-hidden="true" />
           {resumenFiltros}
         </Button>
+        {rango.data && consulta.data && (
+          <BotonExcel
+            sinGastos={confirmados === 0}
+            obtener={async () => ({
+              gastos: await gastosParaExcel(rango.data, filtros),
+              desde: rango.data.desde,
+              hasta: rango.data.hasta,
+            })}
+          />
+        )}
       </div>
       {verFiltros && !esMovil && (
         <section

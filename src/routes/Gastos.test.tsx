@@ -7,6 +7,9 @@ import { supabase } from "@/datos/supabase";
 import { ponerMovil } from "@/test/setup";
 import { Gastos } from "./Gastos";
 
+const descargarExcel = vi.fn();
+vi.mock("@/lib/excel", () => ({ descargarExcel: (o: unknown) => descargarExcel(o) }));
+
 const categoria = (id: string, nombre: string, tipo: string) => ({
   id,
   nombre,
@@ -363,6 +366,44 @@ describe("Lista de gastos", () => {
         expect.objectContaining({ p_orden: "valor", p_limite: 25, p_desplazamiento: 0 }),
       ),
     );
+  });
+
+  it("«Exportar a Excel» trae todas las páginas con los filtros y solo los confirmados", async () => {
+    const lista = filas;
+    const tanda = Array.from({ length: 200 }, (_, i) =>
+      fila({ id: `t${i}`, titulo: `Gasto ${i}`, fecha: "2026-11-20", valor: 1_000 }),
+    );
+    const resto = [
+      fila({
+        id: "p",
+        titulo: "Pendiente",
+        fecha: "2026-11-19",
+        valor: 9_000,
+        estado: "pendiente",
+      }),
+      fila({ id: "u", titulo: "Último", fecha: "2026-11-18", valor: 2_000 }),
+    ];
+    const base = rpc.getMockImplementation()!;
+    rpc.mockImplementation((nombre: string, args?: Record<string, unknown>) => {
+      if (nombre === "buscar_gastos")
+        filas = args?.p_limite !== 200 ? lista : args.p_desplazamiento === 0 ? tanda : resto;
+      return base(nombre, args);
+    });
+    abrir("/gastos?q=a");
+    fireEvent.click(await screen.findByRole("button", { name: "Exportar a Excel" }));
+    await waitFor(() => expect(descargarExcel).toHaveBeenCalled());
+    const llamadas = rpc.mock.calls.filter(([n, a]) => n === "buscar_gastos" && a.p_limite === 200);
+    expect(llamadas.map(([, a]) => [a.p_desplazamiento, a.p_texto])).toEqual([
+      [0, "a"],
+      [200, "a"],
+    ]);
+    const { gastos, nombre } = descargarExcel.mock.calls[0]![0] as {
+      gastos: { titulo: string; origen: string }[];
+      nombre: string;
+    };
+    expect(gastos).toHaveLength(201);
+    expect(gastos.at(-1)).toMatchObject({ titulo: "Último", origen: "Débito" });
+    expect(nombre).toBe("gastos-2026-11-01_2026-11-30.xlsx");
   });
 
   it("vacío: invita a registrar", async () => {

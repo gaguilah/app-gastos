@@ -1892,5 +1892,24 @@
       },
       "nada": "Nothing is left open in this period."
     }
+  },
+  "exportar": {
+    "excel": "Export to Excel",
+    "generando": "Generating…",
+    "error": "We couldn't create the file. Try again.",
+    "sinGastos": "There are no expenses to export.",
+    "total": "Total",
+    "formatoFecha": "yyyy-mm-dd",
+    "columnas": {
+      "fecha": "Date",
+      "titulo": "Title",
+      "categoria": "Category",
+      "subcategoria": "Subcategory",
+      "lugar": "Place",
+      "origen": "Source",
+      "canal": "Channel",
+      "valor": "Amount",
+      "descripcion": "Description"
+    }
   }
 }

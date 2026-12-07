@@ -1,7 +1,7 @@
 -- 3.13 Reportes: reporte_periodo para Inicio y Reportes. Etapa 11, issue #16 (S2, S3, S7, S8 y
 -- S9). Diciembre es el período en curso (hoy = 15-dic) y noviembre el anterior. Fechas fijas.
 begin;
-select plan(22);
+select plan(26);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'a@prueba.local'),
@@ -137,6 +137,17 @@ select results_eq(
   $$ values (1, 50000::bigint), (2, 50000::bigint), (3, 150000::bigint), (5, 190000::bigint), (15, 350000::bigint) $$,
   'usado acumulado sin huecos, con el aporte que afecta; el último día es igual a lo usado');
 
+-- ---------------------------------------------------------------- Excel de Reportes (S10)
+select is((select count(*)::int from public.gastos_reporte('00000000-0000-0000-0009-000000000012')), 8,
+  'el Excel trae solo los gastos que cuentan (sin el pendiente ni el que no afecta)');
+select is((select sum(valor)::bigint from public.gastos_reporte('00000000-0000-0000-0009-000000000012')),
+  (select (j->>'gastos')::bigint from r), 'el total del Excel es igual al total de gastos del reporte');
+select results_eq(
+  $$ select titulo, subcategoria_nombre, lugar_nombre, origen_nombre
+       from public.gastos_reporte('00000000-0000-0000-0009-000000000012') limit 2 $$,
+  $$ values ('A', null::text, 'Lugar 1', 'Nequi prueba'), ('A sub', 'Sub A', 'Lugar 1', 'Débito prueba') $$,
+  'filas del más antiguo al más nuevo, con subcategoría, lugar y origen');
+
 -- ---------------------------------------------------------------- comparación (S8)
 select results_eq(
   $$ select (j->'anterior'->>'usado')::bigint, (j->'anterior'->>'usado_al_dia')::bigint,
@@ -181,6 +192,8 @@ select is(public.reporte_periodo('00000000-0000-0000-0009-000000000012', '2026-1
   'otro usuario no ve el reporte de A');
 select is((select count(*)::int from public.usado_por_dia('00000000-0000-0000-0009-000000000012')), 0,
   'ni su serie diaria');
+select is((select count(*)::int from public.gastos_reporte('00000000-0000-0000-0009-000000000012')), 0,
+  'ni sus gastos');
 reset role;
 
 insert into public.periodos (id, user_id, fecha_inicio, fecha_fin) values
@@ -192,7 +205,8 @@ select results_eq(
   'sin gastos, listas vacías y usado 0');
 
 select is_empty($$
-  select f from unnest(array['public.reporte_periodo(uuid, date)', 'public.usado_por_dia(uuid)']) f
+  select f from unnest(array['public.reporte_periodo(uuid, date)', 'public.usado_por_dia(uuid)',
+                             'public.gastos_reporte(uuid)']) f
    where not has_function_privilege('authenticated', f, 'execute') or has_function_privilege('anon', f, 'execute') $$,
   'las funciones de la Etapa 11 son para authenticated y no para anon');
 

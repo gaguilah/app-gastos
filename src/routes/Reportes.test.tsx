@@ -1,8 +1,12 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router";
 import { claveReporte, leerReporte } from "@/datos/reportes";
+import { supabase } from "@/datos/supabase";
 import { Reportes } from "./Reportes";
+
+const descargarExcel = vi.fn();
+vi.mock("@/lib/excel", () => ({ descargarExcel: (o: unknown) => descargarExcel(o) }));
 
 // La caché llega llena: la prueba verifica lo que se muestra, no a Supabase.
 const HOY = "2026-12-15";
@@ -137,6 +141,37 @@ describe("Reportes (Etapa 11, S7 y S8)", () => {
     expect(screen.getByRole("link", { name: "Registrar gasto" })).toHaveAttribute(
       "href",
       "/gastos/nuevo",
+    );
+    const excel = screen.getByRole("button", { name: "Exportar a Excel" });
+    expect(excel).toBeDisabled();
+    expect(excel).toHaveAccessibleDescription("No hay gastos para exportar.");
+  });
+
+  it("«Exportar a Excel» descarga los gastos del período mostrado", async () => {
+    const gasto = {
+      fecha: "2026-12-01",
+      titulo: "Almuerzo",
+      categoria_nombre: "Cat A",
+      subcategoria_nombre: null,
+      lugar_nombre: "Lugar 1",
+      origen_nombre: "Débito",
+      canal_nombre: null,
+      valor: 50_000,
+      descripcion: null,
+    };
+    const rpc = vi.fn(() => Promise.resolve({ data: [gasto], error: null }));
+    Object.assign(supabase, { rpc });
+    abrir();
+    fireEvent.click(screen.getByRole("button", { name: "Exportar a Excel" }));
+    await waitFor(() => expect(descargarExcel).toHaveBeenCalled());
+    expect(rpc).toHaveBeenCalledWith("gastos_reporte", { p_periodo_id: "dic" });
+    expect(descargarExcel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        nombre: "gastos-2026-12-01_2026-12-31.xlsx",
+        gastos: [
+          expect.objectContaining({ titulo: "Almuerzo", categoria: "Cat A", valor: 50_000 }),
+        ],
+      }),
     );
   });
 });

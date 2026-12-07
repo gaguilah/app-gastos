@@ -1892,5 +1892,24 @@
       },
       "nada": "No queda nada abierto en este período."
     }
+  },
+  "exportar": {
+    "excel": "Exportar a Excel",
+    "generando": "Generando…",
+    "error": "No pudimos generar el archivo. Vuelve a intentarlo.",
+    "sinGastos": "No hay gastos para exportar.",
+    "total": "Total",
+    "formatoFecha": "dd/mm/yyyy",
+    "columnas": {
+      "fecha": "Fecha",
+      "titulo": "Título",
+      "categoria": "Categoría",
+      "subcategoria": "Subcategoría",
+      "lugar": "Lugar",
+      "origen": "Origen",
+      "canal": "Canal",
+      "valor": "Valor",
+      "descripcion": "Descripción"
+    }
   }
 }

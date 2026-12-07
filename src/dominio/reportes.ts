@@ -66,3 +66,53 @@ export const insigniaNivel = {
   advertencia: "pending",
   superado: "superado",
 } as const;
+
+/** Un gasto tal como va al Excel (S10), con los nombres copiados en el gasto. */
+export type GastoExcel = {
+  fecha: string;
+  titulo: string;
+  categoria: string;
+  subcategoria: string | null;
+  lugar: string | null;
+  origen: string | null;
+  canal: string | null;
+  valor: number;
+  descripcion: string | null;
+};
+
+/** Valor de una celda: texto, número o vacío; la fecha va como `AAAA-MM-DD`. */
+export type CeldaExcel = string | number | null;
+
+/**
+ * Filas del Excel (S10) en el orden recibido, en las columnas Fecha, Título, Categoría, Subcategoría,
+ * Lugar, Origen, Canal, Valor y Descripción, y el total de la columna Valor.
+ */
+export function filasExcel(gastos: GastoExcel[]): { filas: CeldaExcel[][]; total: number } {
+  return {
+    filas: gastos.map((g) => [
+      g.fecha,
+      g.titulo,
+      g.categoria,
+      g.subcategoria,
+      g.lugar,
+      g.origen,
+      g.canal,
+      g.valor,
+      g.descripcion,
+    ]),
+    total: gastos.reduce((suma, g) => suma + g.valor, 0),
+  };
+}
+
+/** Columnas del Excel, en orden; la de Valor lleva formato COP. */
+export const columnasExcel = [
+  "fecha",
+  "titulo",
+  "categoria",
+  "subcategoria",
+  "lugar",
+  "origen",
+  "canal",
+  "valor",
+  "descripcion",
+] as const;

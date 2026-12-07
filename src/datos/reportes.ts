@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { clavePresupuesto } from "./presupuesto";
+import type { GastoExcel } from "@/dominio/reportes";
 import { supabase } from "./supabase";
 
 // Reporte de un período (Etapa 11, S9): todo lo calcula reporte_periodo en SQL.
@@ -145,4 +146,21 @@ export function useReporte(periodoId: string | undefined, hoy: string) {
       return leerReporte(data as Fila);
     },
   });
+}
+
+/** Gastos del período que suma el reporte, para el Excel de Reportes (S10). */
+export async function gastosReporte(periodoId: string): Promise<GastoExcel[]> {
+  const { data, error } = await supabase.rpc("gastos_reporte", { p_periodo_id: periodoId });
+  if (error) throw error;
+  return data.map((g) => ({
+    fecha: g.fecha,
+    titulo: g.titulo,
+    categoria: g.categoria_nombre,
+    subcategoria: g.subcategoria_nombre,
+    lugar: g.lugar_nombre,
+    origen: g.origen_nombre,
+    canal: g.canal_nombre,
+    valor: g.valor,
+    descripcion: g.descripcion,
+  }));
 }

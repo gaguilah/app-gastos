@@ -4,9 +4,10 @@ import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { BotonExcel } from "@/components/shared/BotonExcel";
 import { Estado, EstadoCarga, EstadoError } from "@/components/shared/Estado";
 import { periodoEnCurso, usePresupuesto } from "@/datos/presupuesto";
-import { useReporte } from "@/datos/reportes";
+import { gastosReporte, useReporte } from "@/datos/reportes";
 import { diaBogota, fechaCorta, rangoPeriodo } from "@/dominio/fechas";
 import { BarrasCategorias, ListaBarras } from "@/features/reportes/components/BarrasCategorias";
 import { Bloque } from "@/features/reportes/components/Bloque";
@@ -77,6 +78,18 @@ export function Reportes() {
                 </option>
               ))}
             </select>
+          </div>
+        )}
+        {r && (
+          <div className="flex w-full flex-wrap gap-sm md:w-auto">
+            <BotonExcel
+              sinGastos={r.gastos === 0}
+              obtener={async () => ({
+                gastos: await gastosReporte(r.periodo.id),
+                desde: r.periodo.inicio,
+                hasta: r.periodo.fin,
+              })}
+            />
           </div>
         )}
       </header>

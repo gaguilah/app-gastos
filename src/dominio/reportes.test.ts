@@ -3,6 +3,7 @@ import {
   filasAcumulado,
   montoEje,
   nivelPresupuesto,
+  filasExcel,
   nombreArchivo,
   porDiaRestante,
   porcentaje,
@@ -88,5 +89,45 @@ describe("nivelPresupuesto", () => {
     expect(nivelPresupuesto(70)).toBe("advertencia");
     expect(nivelPresupuesto(100)).toBe("advertencia");
     expect(nivelPresupuesto(101)).toBe("superado");
+  });
+});
+
+describe("filasExcel", () => {
+  const gasto = {
+    fecha: "2026-12-03",
+    titulo: "Almuerzo",
+    categoria: "Alimentación",
+    subcategoria: "Restaurantes",
+    lugar: "Crepes",
+    origen: "Nequi",
+    canal: null,
+    valor: 35000,
+    descripcion: null,
+  };
+
+  it("conserva el orden recibido, una columna por campo, y suma el total", () => {
+    const { filas, total } = filasExcel([
+      gasto,
+      { ...gasto, fecha: "2026-12-01", titulo: "Taxi", valor: 12000, subcategoria: null },
+    ]);
+    expect(filas).toEqual([
+      [
+        "2026-12-03",
+        "Almuerzo",
+        "Alimentación",
+        "Restaurantes",
+        "Crepes",
+        "Nequi",
+        null,
+        35000,
+        null,
+      ],
+      ["2026-12-01", "Taxi", "Alimentación", null, "Crepes", "Nequi", null, 12000, null],
+    ]);
+    expect(total).toBe(47000);
+  });
+
+  it("sin gastos no hay filas y el total es cero", () => {
+    expect(filasExcel([])).toEqual({ filas: [], total: 0 });
   });
 });
