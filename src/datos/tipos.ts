@@ -2936,6 +2936,7 @@ export type Database = {
         Args: { p_deuda_id: string; p_hoy?: string; p_modo: string };
         Returns: number;
       };
+      reporte_periodo: { Args: { p_hoy?: string; p_periodo_id: string }; Returns: Json };
       resumen_completo: { Args: { p_periodo_id: string }; Returns: Json };
       resumen_dinero: { Args: { p_periodo_id: string }; Returns: Json };
       retirar_meta: {
@@ -2992,6 +2993,15 @@ export type Database = {
       unir_formas_pago: { Args: { p_destino: string; p_origen: string }; Returns: undefined };
       unir_lugares: { Args: { p_destino: string; p_origen: string }; Returns: undefined };
       unir_personas: { Args: { p_destino: string; p_origen: string }; Returns: undefined };
+      usado_por_dia: {
+        Args: { p_periodo_id: string };
+        Returns: {
+          aportes: number;
+          dia: number;
+          fecha: string;
+          gastos: number;
+        }[];
+      };
       vista_previa_periodos: {
         Args: { p_dia: number; p_hoy?: string };
         Returns: {
