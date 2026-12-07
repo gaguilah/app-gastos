@@ -54,12 +54,12 @@ export function ParaCerrar({ datos, hoy }: Props) {
     return <p className="text-body-md text-muted-foreground">{t("reportes.cerrar.nada")}</p>;
 
   return (
-    <div className="grid gap-lg md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-lg md:grid-cols-2">
       {grupos.map((g) => (
         <section
           key={g.clave}
           aria-labelledby={`titulo-cerrar-${g.clave}`}
-          className="flex flex-col gap-sm"
+          className="flex min-w-0 flex-col gap-sm"
         >
           <header className="flex items-baseline justify-between gap-sm">
             <h3 id={`titulo-cerrar-${g.clave}`} className="text-body-md font-semibold">

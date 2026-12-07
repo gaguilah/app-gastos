@@ -152,7 +152,7 @@ export function Inicio() {
         <>
           <TarjetasKpi periodo={periodo} diasTotal={r.diasTotal} diaActual={r.diaActual} />
 
-          <div className="grid items-start gap-md md:grid-cols-2 xl:grid-cols-3 xl:gap-lg">
+          <div className="grid grid-cols-1 items-start gap-md md:grid-cols-2 xl:grid-cols-3 xl:gap-lg">
             <div className="flex min-w-0 flex-col gap-md md:col-span-2 xl:gap-lg">
               <Bloque
                 id="titulo-avance"

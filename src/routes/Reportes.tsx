@@ -117,7 +117,7 @@ export function Reportes() {
           </Button>
         </Estado>
       ) : (
-        <div className="grid items-start gap-md md:grid-cols-2 xl:grid-cols-3 xl:gap-lg">
+        <div className="grid grid-cols-1 items-start gap-md md:grid-cols-2 xl:grid-cols-3 xl:gap-lg">
           <div className="contents xl:col-span-2 xl:flex xl:min-w-0 xl:flex-col xl:gap-lg">
             <Bloque
               id="titulo-acumulado"
