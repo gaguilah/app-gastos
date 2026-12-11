@@ -58,6 +58,7 @@ for (const locale of ["es-CO", "en-US"]) {
         "/periodicos",
         "/prestamos",
         "/deudas",
+        "/reportes",
         "/ruta-que-no-existe",
         ...(esMovil(info.project.name) ? ["/mas"] : []),
       ];

@@ -1791,5 +1791,128 @@
       "mensaje": "The {{valor}} income is removed. The debt and its installments don't change.",
       "eliminar": "Delete"
     }
+  },
+  "inicio": {
+    "periodoActual": "Current period · {{rango}}",
+    "dia_one": "Day {{dia}} of {{total}} · {{count}} day left",
+    "dia_other": "Day {{dia}} of {{total}} · {{count}} days left",
+    "recargar": "Top up wallet",
+    "registrarIngreso": "Log income",
+    "errorMensaje": "We couldn’t load your dashboard. Nothing was lost; try again in a moment.",
+    "avance": {
+      "titulo": "Budget progress",
+      "nota": "The warning shows from 70 % ({{valor}}) and the bar turns red past 100 %."
+    },
+    "vacio": {
+      "titulo": "No expenses in this period yet",
+      "mensaje": "You have {{disponible}} available. Log the first expense and you’ll see here how much you’ve spent, what’s left and where it goes."
+    },
+    "ultimos": "Latest expenses",
+    "verTodos": "View all",
+    "top": "Top categories",
+    "verResumen": "View summary",
+    "verBolsas": "View wallets",
+    "verMetas": "View goals",
+    "meta": "{{saldo}} of {{monto}} · {{estado}}",
+    "elegirBolsa": "Which wallet do you want to top up?",
+    "kpi": {
+      "titulo": "Period summary",
+      "presupuesto": "Budget",
+      "presupuestoContexto": "Salary + income",
+      "usado": "Used",
+      "usadoContexto": "{{porcentaje}} % of budget",
+      "usadoDesglose": "Expenses {{gastos}} · Savings {{aportes}}",
+      "disponible": "Available",
+      "porDia": "About {{valor}} per day until the {{dia}}",
+      "excedido": "You went over by {{valor}}",
+      "promedio": "Daily average",
+      "promedioContexto_one": "Over {{count}} day of the period",
+      "promedioContexto_other": "Over {{count}} days of the period"
+    }
+  },
+  "reportes": {
+    "otras_one": "Other ({{count}})",
+    "otras_other": "Other ({{count}})",
+    "titulo": "Period summary",
+    "periodo": "Period",
+    "enCurso": "Day {{dia}} of {{total}} · closes {{fin}}",
+    "cerrado": "Closed period",
+    "terminado": "Finished period",
+    "errorMensaje": "We couldn’t build the summary. Your expenses are saved; try again in a moment.",
+    "vacio": {
+      "titulo": "Nothing to summarize yet",
+      "mensaje": "Once you log expenses in this period, the charts and the comparison with the previous one show up here."
+    },
+    "sinGastos": "No expenses in this period yet.",
+    "acumulado": {
+      "titulo": "Running total vs. budget",
+      "actual": "This period",
+      "anterior": "Previous period",
+      "presupuesto": "Budget · {{valor}}",
+      "resumen": "of the budget with {{transcurrido}} % of the period gone."
+    },
+    "comparacion": {
+      "titulo": "Versus previous period",
+      "alDia": "{{mes}}, through day {{dia}}",
+      "mas": "more",
+      "menos": "less",
+      "cerro": "{{mes}} closed at {{valor}}",
+      "sinAnterior": "There’s no previous period to compare with."
+    },
+    "nivel": {
+      "normal": "On track · {{porcentaje}} %",
+      "advertencia": "Warning · {{porcentaje}} %",
+      "superado": "Over · {{porcentaje}} %"
+    },
+    "categorias": "Spending by category",
+    "metodos": "Payment methods",
+    "lugares": {
+      "titulo": "Top places",
+      "lugar": "Place",
+      "categoria": "Category",
+      "gastos": "Expenses",
+      "valor": "Amount",
+      "cantidad_one": "{{count}} expense",
+      "cantidad_other": "{{count}} expenses",
+      "vacio": "No expense in this period has a place."
+    },
+    "cerrar": {
+      "titulo": "To close the period",
+      "descripcion": "What’s still open before {{fin}}.",
+      "prestamos": "Loans to collect",
+      "cuotas": "Pending debt installments",
+      "acordado": "Due {{fecha}}",
+      "sinFecha": "No agreed date",
+      "pago": "paid {{valor}}",
+      "cuota": "Installment {{n}} of {{total}} · due {{fecha}}",
+      "porConfirmar": "To confirm",
+      "estado": {
+        "pendiente": "Pending",
+        "parcial": "Partial"
+      },
+      "nada": "Nothing is left open in this period."
+    }
+  },
+  "exportar": {
+    "excel": "Export to Excel",
+    "generando": "Generating…",
+    "error": "We couldn't create the file. Try again.",
+    "sinGastos": "There are no expenses to export.",
+    "total": "Total",
+    "formatoFecha": "yyyy-mm-dd",
+    "columnas": {
+      "fecha": "Date",
+      "titulo": "Title",
+      "categoria": "Category",
+      "subcategoria": "Subcategory",
+      "lugar": "Place",
+      "origen": "Source",
+      "canal": "Channel",
+      "valor": "Amount",
+      "descripcion": "Description"
+    },
+    "pdf": "Export to PDF",
+    "sinDatos": "There's nothing to summarize in this period.",
+    "generado": "Generated: {{fecha}}"
   }
 }

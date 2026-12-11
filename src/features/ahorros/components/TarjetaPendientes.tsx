@@ -28,10 +28,10 @@ export function TarjetaPendientes({ pendientes, hoy, alAjustar, alOmitir }: Prop
 
   return (
     <section
-      aria-labelledby="titulo-pendientes"
+      aria-labelledby="titulo-aportes-pendientes"
       className="flex flex-col gap-sm rounded-card border bg-warning-soft p-md"
     >
-      <h2 id="titulo-pendientes" className="text-title">
+      <h2 id="titulo-aportes-pendientes" className="text-title">
         {t("ahorros.pendientes.titulo")}
       </h2>
       {/* Misma forma que los pendientes de Gastos periódicos: ícono, nombre, insignia y menú
